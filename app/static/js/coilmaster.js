@@ -5,8 +5,12 @@
  *   検索ボックス       → /filter
  *   一覧の選択の変更   → /select
  *   コピーして閲覧を開く → 包装仕様書№をコピーし閲覧 URL を開く（VBA の包装仕様書№クリックと同じ）
- *   最新に更新         → Access から読み直し、検索文字と選択中の№を復元
- *   タブを移って戻ったとき → 前の画面状態をそのまま表示（Access は読まない）
+ *   最新に更新         → DB から読み直し、検索文字と選択中の№を復元
+ *   タブを移って戻ったとき → 前の画面状態をそのまま表示（DB は読まない）
+ *   データの鮮度        → 一定間隔と画面に戻ったときに /freshness で確かめる
+ *                         （他の PC での更新・日付の変化・設定の変更）。
+ *                         戻ったとき・10 分以上操作が無いときは自動で読み直し、
+ *                         操作中は案内だけ出す（操作中に内容を変えない）
  */
 (function () {
   'use strict';
@@ -47,7 +51,7 @@
     try { return JSON.parse(sessionStorage.getItem(STORE_KEY) || 'null'); } catch (e) { return null; }
   }
 
-  /* 前の画面状態があればそれを表示（Access は読まない）。無ければ新しく開く */
+  /* 前の画面状態があればそれを表示（DB は読まない）。無ければ新しく開く */
   function resumeOrOpen() {
     var saved = loadSession();
     if (!saved || !saved.id) { return openForm(); }
@@ -59,11 +63,12 @@
         var row = i >= 0 ? $('lb' + lb + '-r' + i) : null;
         if (row) { row.scrollIntoView({ block: 'nearest' }); }
       });
+      checkFreshness(true);   // 別の画面（マスタ整備など）から戻ったとき、その間の変更を反映
     }, function () { return openForm(); });
   }
 
   function openForm(notice, keep, refresh) {
-    setLoading(true, refresh ? 'Access から最新のデータを読み込んでいます…' : '包装仕様マスタを読み込んでいます…');
+    setLoading(true, refresh ? '最新のデータを読み込んでいます…' : '包装仕様マスタを読み込んでいます…');
     return UI.post('/api/coilmaster/open', { refresh: !!refresh }).then(function (s) {
       apply(s);
       setLoading(false);
@@ -108,6 +113,8 @@
     st = s;
     formId = s.form_id;
     saveSession();
+    hideFresh();
+    startFreshTimer();
     lastFilterText = s.search_text || '';
     if ($('txSearch').value !== lastFilterText) { $('txSearch').value = lastFilterText; }
     renderHeaders('lb1-head', s.lb1_headers);
@@ -130,7 +137,8 @@
   function renderInfo() {
     var d = st.data_info;
     $('data-info').textContent = d ? '読込 ' + (d.loaded_at || '').slice(11) + '（' + d.rows + ' 件）' : '';
-    $('data-info').title = d ? '読込元: ' + d.source + '\n読込時間: ' + d.read_ms + ' ms' +
+    $('data-info').title = d ? '読込元: ' + (d.label ? d.label + ' ' : '') + d.source + '\n読込時刻: ' + d.loaded_at +
+      '\n読込時間: ' + d.read_ms + ' ms' +
       (d.warnings && d.warnings.length ? '\n注意: ' + d.warnings.join(' / ') : '') : '';
   }
 
@@ -471,10 +479,57 @@
     });
   }
 
+  /* ---------------- データの鮮度（古いデータを使い続けない） ---------------- */
+  var freshTimer = null;
+  var freshBusy = false;
+  var hiddenAt = 0;
+  var RETURN_MIN_MS = 60 * 1000;   // これ以上離れていて戻ったときは、変更があれば自動で読み直す
+  var IDLE_AUTO_MS = 10 * 60 * 1000; // 表示したまま誰も操作していなければ、変更があれば自動で読み直す
+  var lastInputAt = Date.now();
+  ['pointerdown', 'keydown', 'wheel'].forEach(function (t) {
+    document.addEventListener(t, function () { lastInputAt = Date.now(); }, { capture: true, passive: true });
+  });
+
+  function showFresh(text) {
+    var b = $('fresh-banner');
+    b.querySelector('.fresh-text').textContent = text;
+    b.hidden = false;
+  }
+  function hideFresh() { $('fresh-banner').hidden = true; }
+
+  function startFreshTimer() {
+    var sec = (st && st.freshness_check_sec) || 0;
+    if (freshTimer) { clearInterval(freshTimer); freshTimer = null; }
+    if (sec > 0) { freshTimer = setInterval(function () { checkFreshness(false); }, sec * 1000); }
+  }
+
+  /* returning=true: 画面に戻った直後（自動で読み直してよい） */
+  function checkFreshness(returning) {
+    if (!formId || reopening || freshBusy || document.visibilityState === 'hidden') { return; }
+    if (!st || !st.freshness_check_sec) { return; }
+    freshBusy = true;
+    UI.get('/api/coilmaster/' + formId + '/freshness').then(function (f) {
+      freshBusy = false;
+      var reasons = [];
+      if (f.settings_changed) { reasons.push('データの場所・よく使う№の設定が変更されました'); }
+      if (f.master_changed) { reasons.push('他の PC で包装仕様マスタが更新されました'); }
+      if (f.date_changed) { reasons.push('日付が変わりました（' + String(f.loaded_at || '').slice(0, 10) + ' に読み込んだデータです）'); }
+      if (!reasons.length) { hideFresh(); return; }
+      if (returning || Date.now() - lastInputAt >= IDLE_AUTO_MS) {
+        reopen(reasons[0] + '。最新のデータに更新しました', true);
+        return;
+      }
+      showFresh(reasons.join('／') + '。');
+    }, function (e) {
+      freshBusy = false;
+      if (e && e.code === 'form_not_found') { reopen('画面の状態が無くなっていたため、開き直しました（最新データを再読込）'); }
+    });
+  }
+
   /* ---------------- 起動・復帰 ---------------- */
   function onResume() {
     if (!formId) { return; }
-    UI.get('/api/coilmaster/' + formId + '/state').then(function () { /* 保持されている */ }, function (e) {
+    UI.get('/api/coilmaster/' + formId + '/state').then(function () { checkFreshness(true); }, function (e) {
       if (e.code === 'form_not_found') { reopen('サーバー側の画面状態が無くなっていたため、開き直しました（最新データを再読込）'); }
     });
   }
@@ -485,7 +540,14 @@
     bindSearch();
     $('btn-open').addEventListener('click', function () { copyAndOpen(true); });
     $('btn-copy').addEventListener('click', function () { copyAndOpen(false); });
-    $('btn-refresh').addEventListener('click', function () { reopen('Access から最新のデータを読み込みました', true); });
+    $('btn-refresh').addEventListener('click', function () { reopen('最新のデータを読み込みました', true); });
+    $('btn-fresh').addEventListener('click', function () { reopen('最新のデータを読み込みました', true); });
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+      var away = hiddenAt ? Date.now() - hiddenAt : 0;
+      hiddenAt = 0;
+      checkFreshness(away >= RETURN_MIN_MS);
+    });
     ConnectionMonitor.on('restart', function () {
       reopen('アプリ（サーバー）が再起動されたため、画面を開き直しました（最新データを再読込）');
     });

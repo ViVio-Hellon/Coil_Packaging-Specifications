@@ -13,7 +13,7 @@ from app_core.web import HttpError, Request, Response, WebApp
 from app_core.winapi import shell_open
 
 from ..repositories.access_repository import AccessReadError
-from ..repositories.settings_repository import update_json
+from ..repositories.settings_repository import ConfigBusy, ConfigConflict, update_json
 
 _BAD_PATH_CHARS = re.compile(r'[<>"|?*\x00-\x1f]')
 
@@ -31,7 +31,7 @@ def _exists_with_timeout(path: str, timeout: float = 3.0):
     return result.get("v")  # None = 時間内に応答なし
 
 
-def _validate_db_path(body) -> tuple:
+def _validate_db_path(body, allowed=(".accdb", ".mdb"), label="Access") -> tuple:
     folder = body.get("db_folder")
     name = body.get("db_file")
     if not isinstance(folder, str) or not isinstance(name, str):
@@ -44,8 +44,9 @@ def _validate_db_path(body) -> tuple:
         raise HttpError(400, "パスに使えない文字が含まれています", "bad_path")
     if "\\" in name.replace("/", "\\") or ":" in name:
         raise HttpError(400, "ファイル名にフォルダーを含めないでください", "bad_path")
-    if not name.lower().endswith((".accdb", ".mdb")):
-        raise HttpError(400, "ファイル名は .accdb（または .mdb）を指定してください", "bad_path")
+    if not name.lower().endswith(tuple(allowed)):
+        raise HttpError(400, "%s のファイル名は %s のどれかで終わるように指定してください" % (label, " / ".join(allowed)),
+                        "bad_path")
     if not folder.endswith(("\\", "/")):
         folder += "\\"     # VBA と同じく「フォルダー & ファイル名」で連結するため末尾に区切りを付ける
     return folder, name
@@ -144,9 +145,32 @@ def register(web: WebApp, services) -> None:
     applog = core.loggers["app"]
 
     def path_info():
+        services.refresh_settings()
         return {"ok": True, "db_folder": cm.db_folder, "db_file": cm.db_file,
                 "db_path": cm.db_path, "table_name": cm.table_name,
-                "data_source": cm.data_source}
+                "data_source": cm.data_source, "label": cm.source_label,
+                "extensions": list(cm.allowed_extensions)}
+
+    def save_config(changes, body):
+        """設定を保存。画面に表示した後に他の人が同じ項目を保存していたら 409 で知らせる。"""
+        before = body.get("before")
+        expected = None
+        if isinstance(before, dict):
+            expected = {k: before[k] for k in changes if k in before}
+        try:
+            backup = update_json(config_dir() / "coilmaster.json", changes, core.paths.backup, expected)
+        except ConfigConflict:
+            raise HttpError(409, "他の人（または別の画面）が先にこの設定を変更していました。"
+                                 "最新の設定を表示し直しますので、内容を確かめてからもう一度保存してください。",
+                            "config_conflict")
+        except ConfigBusy:
+            raise HttpError(409, "他の PC が設定を保存している最中です。少し待ってからもう一度保存してください。",
+                            "config_busy")
+        except (OSError, ValueError) as exc:
+            raise HttpError(500, "設定ファイルに保存できませんでした（書き込み権限を確認してください）: %s" % exc,
+                            "save_failed")
+        services.refresh_settings()        # 保存した内容を読み直して反映（同時に他の項目の変更も取り込む）
+        return backup
 
     @web.router.route("GET", "/api/maintenance/db-path")
     def get_db_path(req: Request) -> Response:
@@ -154,7 +178,7 @@ def register(web: WebApp, services) -> None:
 
     @web.router.route("POST", "/api/maintenance/db-path/test")
     def test_db_path(req: Request) -> Response:
-        folder, name = _validate_db_path(req.json_obj())
+        folder, name = _validate_db_path(req.json_obj(), cm.allowed_extensions, cm.source_label)
         path = folder + name
         exists = _exists_with_timeout(path)
         result = {"ok": True, "db_path": path, "exists": exists, "data_source": cm.data_source}
@@ -167,22 +191,17 @@ def register(web: WebApp, services) -> None:
                 result.update(connected=True, rows=len(t.rows), fields=len(t.field_names), read_ms=t.read_ms,
                               warnings=t.warnings)
             except AccessReadError as exc:
-                result.update(connected=False, error="Err=%s / %s" % (exc.number, exc.description))
+                result.update(connected=False, error=exc.description if exc.number == -1
+                              else "Err=%s / %s" % (exc.number, exc.description))
         applog.info("[パス設定] 接続確認 %s → %s", path, "OK" if result.get("connected") else result.get("error"))
         return Response.json(result)
 
     @web.router.route("POST", "/api/maintenance/db-path")
     def save_db_path(req: Request) -> Response:
-        folder, name = _validate_db_path(req.json_obj())
+        body = req.json_obj()
+        folder, name = _validate_db_path(body, cm.allowed_extensions, cm.source_label)
         before = cm.db_path
-        try:
-            backup = update_json(config_dir() / "coilmaster.json", {"db_folder": folder, "db_file": name},
-                                 core.paths.backup)
-        except OSError as exc:
-            raise HttpError(500, "設定ファイルに保存できませんでした（書き込み権限を確認してください）: %s" % exc,
-                            "save_failed")
-        cm.db_folder = folder
-        cm.db_file = name
+        backup = save_config({"db_folder": folder, "db_file": name}, body)
         applog.info("[パス設定] 変更 %s → %s（変更前の設定: %s）", before, cm.db_path, backup)
         data = path_info()
         data.update(before=before, backup=str(backup))
@@ -194,7 +213,8 @@ def register(web: WebApp, services) -> None:
 
     @web.router.route("GET", "/api/maintenance/filter-nos")
     def get_filter_nos(req: Request) -> Response:
-        return Response.json({"ok": True, "nos": split_nos(cm.filter_nos)})
+        services.refresh_settings()
+        return Response.json({"ok": True, "nos": split_nos(cm.filter_nos), "raw": cm.filter_nos})
 
     @web.router.route("POST", "/api/maintenance/filter-nos/check")
     def check_filter_nos(req: Request) -> Response:
@@ -205,7 +225,8 @@ def register(web: WebApp, services) -> None:
             try:
                 t = services.reader.read_table(cm.db_path, cm.table_name)
             except AccessReadError as exc:
-                raise HttpError(502, "データを読み込めません: %s（Err=%s）" % (exc.description, exc.number), "read_failed")
+                raise HttpError(502, "データを読み込めません: %s%s" % (
+                    exc.description, "" if exc.number == -1 else "（Err=%s）" % exc.number), "read_failed")
         try:
             ci = [services.engine.compare(f, "包装仕様書№") for f in t.field_names].index(0)
             cn = [services.engine.compare(f, "納入先名") for f in t.field_names].index(0)
@@ -219,20 +240,16 @@ def register(web: WebApp, services) -> None:
 
     @web.router.route("POST", "/api/maintenance/filter-nos")
     def save_filter_nos(req: Request) -> Response:
-        nos = split_nos(str(req.json_obj().get("text", "")))
+        body = req.json_obj()
+        nos = split_nos(str(body.get("text", "")))
         if not nos:
             raise HttpError(400, "包装仕様書№を 1 つ以上入力してください", "empty")
         if len(nos) > 500 or any(len(n) > 40 or "," in n for n in nos):
             raise HttpError(400, "包装仕様書№の指定が正しくありません", "bad_nos")
         text = ",".join(nos)
-        try:
-            backup = update_json(config_dir() / "coilmaster.json", {"filter_nos": text}, core.paths.backup)
-        except OSError as exc:
-            raise HttpError(500, "設定ファイルに保存できませんでした（書き込み権限を確認してください）: %s" % exc,
-                            "save_failed")
-        cm.filter_nos = text
+        backup = save_config({"filter_nos": text}, body)
         applog.info("[指定№] 変更 %d 件（変更前の設定: %s）", len(nos), backup)
-        return Response.json({"ok": True, "nos": nos, "backup": str(backup)})
+        return Response.json({"ok": True, "nos": nos, "raw": cm.filter_nos, "backup": str(backup)})
 
     @web.router.route("GET", "/api/maintenance/settings")
     def settings(req: Request) -> Response:

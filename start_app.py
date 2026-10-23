@@ -45,10 +45,10 @@ def _print(diagnose: bool, text: str) -> None:
 
 
 def diagnose_checks(cfg, paths, log) -> bool:
-    """診断起動時の追加チェック（Access 読込まで確認する）。"""
+    """診断起動時の追加チェック（DB 読込まで確認する）。"""
     ok = True
     from app_core.winapi import IS_WINDOWS
-    _print(True, "\n[診断] 業務設定・Access 接続を確認します")
+    _print(True, "\n[診断] 業務設定・データベース接続を確認します")
     try:
         from app.settings import load_coilmaster_settings, load_maintenance_settings, load_vba_compat_settings
         st = load_coilmaster_settings()
@@ -69,7 +69,9 @@ def diagnose_checks(cfg, paths, log) -> bool:
     except Exception as exc:
         _print(True, "  文字列比較: NG  %s" % exc)
         ok = False
-    if st.data_source == "access":
+    if st.data_source == "sqlite":
+        ok = _diagnose_sqlite(st, log) and ok
+    elif st.data_source == "access":
         _print(True, "  DB パス: %s" % st.db_path)
         _print(True, "  DB ファイル: %s" % ("あり" if os.path.exists(st.db_path) else "見つからない／アクセス不可"))
         from app.repositories.access_repository import AccessReadError, AccessTableReader
@@ -86,6 +88,52 @@ def diagnose_checks(cfg, paths, log) -> bool:
     else:
         _print(True, "  データ: %s（開発・デモ用ファイル）" % st.dump_file)
     return ok
+
+
+def _diagnose_sqlite(st, log) -> bool:
+    import sqlite3
+
+    from app.repositories.access_repository import AccessReadError
+    from app.repositories.sqlite_repository import SqliteTableReader, file_signature
+
+    _print(True, "  DB パス: %s" % st.db_path)
+    _print(True, "  SQLite（Python 標準 sqlite3）: %s" % sqlite3.sqlite_version)
+    exists = os.path.isfile(st.db_path)
+    _print(True, "  DB ファイル: %s" % ("あり" if exists else "見つからない／アクセス不可"))
+    if not exists:
+        return False
+    for suffix, text in (("-journal", "書き込み中、または書き込み途中で止まった跡（-journal）があります"),
+                         ("-wal", "WAL モードのファイル（-wal）があります。共有フォルダーでは DELETE モードを推奨")):
+        if os.path.exists(st.db_path + suffix):
+            _print(True, "  注意: %s" % text)
+    sig = file_signature(st.db_path)
+    if sig and sig[2] < 0:
+        _print(True, "  注意: SQLite のファイルとして認識できません（先頭の形式が違います）")
+    reader = SqliteTableReader(st.sqlite_busy_timeout_sec, st.sqlite_retries, log, st.sqlite_retry_wait_sec)
+    try:
+        t = reader.read_table(st.db_path, st.table_name)
+    except AccessReadError as exc:
+        _print(True, "  SQLite 読込: NG  段階=%s / %s" % (exc.stage, exc.description))
+        return False
+    _print(True, "  SQLite 読込: OK  %d 件 / %d 項目 / %d ms（journal_mode=%s・読み取り専用）"
+           % (len(t.rows), len(t.field_names), t.read_ms, t.extra.get("journal_mode", "")))
+    _print(True, "  項目: %s" % ", ".join(t.field_names))
+    for w in t.warnings:
+        _print(True, "  注意: %s" % w)
+    # ファイルが壊れていないか（読み取り専用の簡易検査。書き込みはしない）
+    try:
+        from app.repositories.sqlite_repository import sqlite_uri
+        con = sqlite3.connect(sqlite_uri(st.db_path), uri=True, timeout=st.sqlite_busy_timeout_sec)
+        try:
+            res = [r[0] for r in con.execute("PRAGMA quick_check").fetchall()]
+        finally:
+            con.close()
+        _print(True, "  整合性（quick_check）: %s" % ("OK" if res == ["ok"] else "NG  " + " / ".join(res[:5])))
+        if res != ["ok"]:
+            return False
+    except sqlite3.Error as exc:
+        _print(True, "  整合性（quick_check）: 確認できません  %s" % exc)
+    return True
 
 
 def main(argv=None) -> int:

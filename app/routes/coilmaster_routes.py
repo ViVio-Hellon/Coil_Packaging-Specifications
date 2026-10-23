@@ -5,6 +5,8 @@
 """
 from __future__ import annotations
 
+import time
+
 from app_core.web import HttpError, Request, Response, WebApp
 from app_core.winapi import set_clipboard_text, shell_open
 
@@ -29,8 +31,9 @@ def register(web: WebApp, services) -> None:
 
     @web.router.route("POST", "/api/coilmaster/open")
     def open_form(req: Request) -> Response:
-        """UserForm_Initialize（開くたびに Access から最新を読み込む）。"""
+        """UserForm_Initialize（一時保存が古い・マスタが更新された・［最新に更新］のときは DB から読む）。"""
         body = req.json_obj()
+        services.refresh_settings()
         form = CoilMasterForm(services.settings, services.reader, services.engine, applog)
         with core.jobs.track("包装仕様マスタ読込"):
             form.initialize(force=bool(body.get("refresh")))
@@ -46,6 +49,27 @@ def register(web: WebApp, services) -> None:
             data = form.state()
         data["ok"] = True
         return Response.json(data)
+
+    @web.router.route("GET", "/api/coilmaster/{form_id}/freshness")
+    def freshness(req: Request) -> Response:
+        """画面のデータが古くなっていないか（他の PC での更新・日付の変化・設定の変更）。
+
+        ファイルの状態を見るだけで DB は開かない（ロックを取らない）ので、頻繁に呼んでも書き込み側の邪魔をしない。"""
+        form = get_form(req)
+        services.refresh_settings()
+        with form.lock:
+            table = form.table
+            loaded_path = form.loaded_path
+            loaded_at = form.loaded_at
+            settings_changed = form.loaded_settings is not None and form.loaded_settings != form.settings_key()
+        master_changed = None
+        if table is not None:
+            master_changed = services.reader.is_changed(loaded_path, table.signature)
+        today = time.strftime("%Y/%m/%d")
+        return Response.json({"ok": True, "loaded_at": loaded_at, "today": today,
+                              "master_changed": master_changed,
+                              "date_changed": bool(loaded_at) and loaded_at[:10] != today,
+                              "settings_changed": settings_changed})
 
     @web.router.route("POST", "/api/coilmaster/{form_id}/filter")
     def filter_lb1(req: Request) -> Response:

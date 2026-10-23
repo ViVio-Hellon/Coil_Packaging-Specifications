@@ -180,6 +180,7 @@
     $('db-folder').value = p.db_folder;
     $('db-file').value = p.db_file;
     $('db-table').textContent = p.table_name + (p.data_source === 'dump_file' ? '（開発用データで動作中）' : '');
+    $('db-kind').textContent = (p.label || '') + ' ファイル（' + (p.extensions || []).join(' / ') + '）';
     markChanged();
   }
 
@@ -211,16 +212,28 @@
 
   function savePath() {
     var body = pathBody();
+    if (savedPath) { body.before = { db_folder: savedPath.db_folder, db_file: savedPath.db_file }; }
     UI.post('/api/maintenance/db-path', body).then(function (r) {
       showPath(r);
-      pathMessage('保存しました: ' + r.db_path + '\n（変更前: ' + r.before + '）\n次に包装仕様表示画面を開いたときから使われます。');
-    }, function (e) { pathMessage(e.message, 'warn'); });
+      pathMessage('保存しました: ' + r.db_path + '\n（変更前: ' + r.before + '）\n包装仕様表示画面に戻ると、新しい場所から読み込みます。');
+    }, function (e) {
+      pathMessage(e.message, 'warn');
+      if (e.code === 'config_conflict') {   // 他の人が先に変更 → 最新の設定を表示（入力した内容はメッセージに残す）
+        var typed = body.db_folder + body.db_file;
+        UI.get('/api/maintenance/db-path').then(function (p) {
+          showPath(p);
+          pathMessage(e.message + '\n現在の設定: ' + p.db_path + '\nあなたが入力した場所: ' + typed, 'warn');
+        }, function () {});
+      }
+    });
   }
 
   /* ---------------- よく使う包装仕様書№ ---------------- */
   var savedNos = '';
+  var savedNosRaw = null;
 
-  function showNos(nos) {
+  function showNos(nos, raw) {
+    savedNosRaw = raw === undefined ? null : raw;
     savedNos = nos.join('\n');
     $('nos').value = savedNos;
     $('nos').classList.remove('changed');
@@ -254,15 +267,25 @@
   }
 
   function saveNos() {
-    UI.post('/api/maintenance/filter-nos', { text: $('nos').value }).then(function (r) {
-      showNos(r.nos);
-      $('nos-result').textContent = r.nos.length + ' 件を保存しました。次に包装仕様表示画面を開いたときから使われます。';
-    }, function (e) { $('nos-result').textContent = e.message; });
+    var body = { text: $('nos').value };
+    if (savedNosRaw !== null) { body.before = { filter_nos: savedNosRaw }; }
+    UI.post('/api/maintenance/filter-nos', body).then(function (r) {
+      showNos(r.nos, r.raw);
+      $('nos-result').textContent = r.nos.length + ' 件を保存しました。包装仕様表示画面に戻ると反映されます。';
+    }, function (e) {
+      $('nos-result').textContent = e.message;
+      if (e.code === 'config_conflict') {
+        UI.showMessage({ kind: 'exclamation', title: 'よく使う包装仕様書№',
+          text: e.message + '\n\nあなたが入力した内容:\n' + body.text }).then(function () {
+          UI.get('/api/maintenance/filter-nos').then(function (r) { showNos(r.nos, r.raw); }, function () {});
+        });
+      }
+    });
   }
 
   document.addEventListener('DOMContentLoaded', function () {
     ConnectionMonitor.start();
-    UI.get('/api/maintenance/filter-nos').then(function (r) { showNos(r.nos); }, function () {});
+    UI.get('/api/maintenance/filter-nos').then(function (r) { showNos(r.nos, r.raw); }, function () {});
     $('nos').addEventListener('input', function () { $('nos').classList.toggle('changed', $('nos').value !== savedNos); });
     $('btn-nos-check').addEventListener('click', checkNos);
     $('btn-nos-save').addEventListener('click', saveNos);

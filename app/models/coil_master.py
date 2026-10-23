@@ -17,6 +17,8 @@ class MasterTable:
     loaded_at: str = ""
     read_ms: int = 0
     warnings: List[str] = field(default_factory=list)
+    signature: Optional[tuple] = None          # 読込時点のファイルの状態（変更検知用）
+    extra: Dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass

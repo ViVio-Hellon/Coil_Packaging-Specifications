@@ -142,6 +142,10 @@ class AccessTableReader:
                 found.append(expanded)
         return found
 
+    def signature(self, db_path: str):
+        from .sqlite_repository import signature_with_timeout
+        return signature_with_timeout(db_path)
+
     def read_table(self, db_path: str, table: str) -> MasterTable:
         if not IS_WINDOWS:
             raise AccessReadError("CSCRIPT", -1, "Access 読込は Windows（cscript.exe）でのみ実行できます", "")
@@ -196,6 +200,10 @@ class DumpFileReader:
         self.path = path
         self.log = logger
 
+    def signature(self, db_path: str):
+        from .sqlite_repository import signature_with_timeout
+        return signature_with_timeout(str(self.path))
+
     def read_table(self, db_path: str, table: str) -> MasterTable:
         if not self.path.is_file():
             raise AccessReadError("CONNECT", -2147467259, "ファイルが見つかりません: %s" % self.path, "DumpFileReader")
@@ -211,40 +219,73 @@ class DumpFileReader:
 
 
 class CachedReader:
-    """直近に読んだテーブルを一定時間使い回す（画面を開くたびに Access を読まないため）。
+    """直近に読んだテーブルを使い回す（画面を開くたびに DB を読まないため）。
 
-    force=True（［最新に更新］）のときは必ず読み直す。場所やテーブル名が変われば読み直す。
+    * force=True（［最新に更新］）のときは必ず読み直す
+    * 場所やテーブル名が変われば読み直す
+    * 読込元がファイルの状態（signature）を返せる場合は、それが変わっていれば（他の PC が書き込んだ）
+      保存期間内でも読み直す。古いデータを使い続けない
+    * 日付が変わったら読み直す（前日に読んだデータを翌日に使わない）
     """
 
-    def __init__(self, reader, ttl_sec: float, logger: logging.Logger, clock=time.monotonic):
+    def __init__(self, reader, ttl_sec: float, logger: logging.Logger, clock=time.monotonic,
+                 today=lambda: time.strftime("%Y/%m/%d")):
         import threading
 
         self.reader = reader
         self.ttl_sec = ttl_sec
         self.log = logger
         self._clock = clock
+        self._today = today
         self._lock = threading.Lock()
         self._key = None
         self._table: Optional[MasterTable] = None
         self._at = 0.0
+        self._day = ""
 
     def invalidate(self) -> None:
         with self._lock:
             self._table = None
 
+    def signature(self, db_path: str):
+        fn = getattr(self.reader, "signature", None)
+        return fn(db_path) if fn else None
+
+    def is_changed(self, db_path: str, signature) -> Optional[bool]:
+        """読込時点から DB ファイルが変わったか。分からなければ None。"""
+        if signature is None:
+            return None
+        now = self.signature(db_path)
+        if now is None:
+            return None
+        return now != signature
+
     def read_table(self, db_path: str, table: str, force: bool = False) -> MasterTable:
         key = (db_path, table)
         with self._lock:
-            fresh = (self._table is not None and self._key == key and self.ttl_sec > 0
-                     and self._clock() - self._at < self.ttl_sec)
-            if fresh and not force:
-                self.log.info("[LoadFromAccdb] 一時保存のデータを使用（%s 読込分）", self._table.loaded_at)
-                return self._table
+            cached = self._table if self._key == key else None
+            at, day = self._at, self._day
+        if cached is not None and not force and self.ttl_sec > 0 and self._clock() - at < self.ttl_sec:
+            reason = ""
+            if day != self._today():
+                reason = "日付が変わったため"
+            elif cached.signature is not None:
+                now = self.signature(db_path)
+                if now is not None and now != cached.signature:
+                    reason = "他の PC でマスタが更新されたため"
+            if not reason:
+                self.log.info("[LoadFromAccdb] 一時保存のデータを使用（%s 読込分）", cached.loaded_at)
+                return cached
+            self.log.info("[LoadFromAccdb] %s読み直します", reason)
+        sig = self.signature(db_path)      # 読む前に取る（読込中に書き込まれても次回に検知できる）
         data = self.reader.read_table(db_path, table)
+        if data.signature is None:
+            data.signature = sig
         if not data.loaded_at:
             data.loaded_at = time.strftime("%Y/%m/%d %H:%M:%S")
         with self._lock:
             self._key = key
             self._table = data
             self._at = self._clock()
+            self._day = self._today()
         return data

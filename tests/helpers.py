@@ -90,6 +90,23 @@ def sample_reader() -> DumpFileReader:
     return DumpFileReader(SAMPLE, null_logger("reader"))
 
 
+def make_sample_sqlite(path: Path, table: str = "コイル包装仕様マスタ", journal_mode: str = "delete") -> Path:
+    """サンプル（TSV）と同じ内容の SQLite を作る。実データと同じく型なしの列・値はすべて文字列。"""
+    import sqlite3
+
+    t = sample_reader().read_table("", table)
+    con = sqlite3.connect(str(path))
+    try:
+        con.execute("PRAGMA journal_mode=%s" % journal_mode)
+        cols = ", ".join('"%s"' % n.replace('"', '""') for n in t.field_names)
+        con.execute('CREATE TABLE "%s" (%s)' % (table, cols))
+        con.executemany('INSERT INTO "%s" VALUES (%s)' % (table, ",".join("?" * len(t.field_names))), t.rows)
+        con.commit()
+    finally:
+        con.close()
+    return path
+
+
 class TempEnv:
     """設定フォルダーとローカル領域を一時フォルダーへ向ける。"""
 
@@ -126,5 +143,5 @@ class TempEnv:
         shutil.rmtree(self.dir, ignore_errors=True)
 
 
-__all__ = ["engine", "FallbackEngine", "FakeReader", "FakeSettings", "sample_reader", "null_logger",
+__all__ = ["make_sample_sqlite", "engine", "FallbackEngine", "FakeReader", "FakeSettings", "sample_reader", "null_logger",
            "capture_logger", "TempEnv", "ROOT", "SAMPLE", "FILTER_NOS", "AccessReadError"]

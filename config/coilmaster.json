@@ -1,7 +1,7 @@
 {
-  "data_source": "access",
+  "data_source": "sqlite",
   "db_folder": "\\\\nlmsrvngy03\\各課共有\\0130_日軽稲沢\\梱包課\\AIM\\【■】_参照用ファイル\\",
-  "db_file": "梱包資材マスタ.accdb",
+  "db_file": "梱包資材マスタ.sqlite3",
   "table_name": "コイル包装仕様マスタ",
   "provider": "Microsoft.ACE.OLEDB.12.0",
   "target_url": "http://nlmfangysysv:9084/NgyPkgWeb/#!/home?mode=hosoShiyoshoEtsuran",
@@ -20,5 +20,11 @@
     "用途名",
     "包装仕様書№"
   ],
-  "data_cache_minutes": 10
+  "data_cache_minutes": 10,
+  "sqlite": {
+    "busy_timeout_sec": 5,
+    "retries": 3,
+    "retry_wait_sec": 1
+  },
+  "freshness_check_sec": 60
 }

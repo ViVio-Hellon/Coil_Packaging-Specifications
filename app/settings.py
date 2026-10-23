@@ -22,7 +22,7 @@ def _str(data: dict, key: str, path: Path, default=None, allow_empty: bool = Fal
 
 @dataclass
 class CoilMasterSettings:
-    data_source: str                 # access / dump_file（開発・デモ用）
+    data_source: str                 # sqlite / access / dump_file（開発・デモ用）
     db_folder: str                   # VBA: PATH_AIM_参照
     db_file: str                     # VBA: DB_FILE
     table_name: str                  # VBA: TBL_NAME
@@ -35,6 +35,22 @@ class CoilMasterSettings:
     lb1_index_mode: str              # selected_row（修正） / vba_raw_index（VBA と同じ不具合を再現。照合用）
     search_fields: List[str] = field(default_factory=lambda: ["納入先名", "用途名", "包装仕様書№"])
     data_cache_minutes: float = 10.0  # 画面を開いたときに直近の読込データを使う時間（0 = 毎回読む）
+    sqlite_busy_timeout_sec: float = 5.0    # 他の PC が書き込み中のとき 1 回の読込で待つ秒数
+    sqlite_retries: int = 3                 # それでも読めないときのやり直し回数
+    sqlite_retry_wait_sec: float = 1.0      # やり直しの間隔（1 回目 1 秒、2 回目 2 秒…）
+    freshness_check_sec: int = 60           # 画面がマスタの更新・日付の変化を確かめる間隔（0 = 確かめない）
+
+    @property
+    def source_label(self) -> str:
+        return {"sqlite": "SQLite", "access": "Access"}.get(self.data_source, "開発用ファイル")
+
+    @property
+    def allowed_extensions(self) -> tuple:
+        if self.data_source == "sqlite":
+            return (".sqlite3", ".sqlite", ".db")
+        if self.data_source == "access":
+            return (".accdb", ".mdb")
+        return (".sqlite3", ".sqlite", ".db", ".accdb", ".mdb", ".tsv", ".txt")
 
     @property
     def db_path(self) -> str:
@@ -71,6 +87,16 @@ def _minutes(data: dict, key: str, path: Path, default: float) -> float:
     return float(value)
 
 
+def config_revision(name: str) -> str:
+    """設定ファイルの版（内容のハッシュ）。他の人が先に変更したかの確認に使う。"""
+    from .repositories.settings_repository import revision_of
+
+    try:
+        return revision_of((config_dir() / name).read_bytes())
+    except OSError:
+        return ""
+
+
 def _str_list(data: dict, key: str, path: Path, default: List[str]) -> List[str]:
     value = data.get(key, default)
     if not isinstance(value, list) or not value or not all(isinstance(v, str) and v for v in value):
@@ -81,9 +107,20 @@ def _str_list(data: dict, key: str, path: Path, default: List[str]) -> List[str]
 def load_coilmaster_settings() -> CoilMasterSettings:
     data = load_json("coilmaster.json")
     path = config_dir() / "coilmaster.json"
-    source = _str(data, "data_source", path, "access")
-    if source not in ("access", "dump_file"):
-        raise ConfigError(path, "data_source は access または dump_file を指定してください")
+    source = _str(data, "data_source", path, "sqlite")
+    if source not in ("sqlite", "access", "dump_file"):
+        raise ConfigError(path, "data_source は sqlite / access / dump_file のいずれかを指定してください")
+    sq = data.get("sqlite", {})
+    if not isinstance(sq, dict):
+        raise ConfigError(path, "sqlite はオブジェクトで指定してください")
+    busy = _minutes(sq, "busy_timeout_sec", path, 5.0)
+    retry_wait = _minutes(sq, "retry_wait_sec", path, 1.0)
+    retries = sq.get("retries", 3)
+    if isinstance(retries, bool) or not isinstance(retries, int) or not 0 <= retries <= 20:
+        raise ConfigError(path, "sqlite.retries は 0～20 の整数で指定してください")
+    fresh = data.get("freshness_check_sec", 60)
+    if isinstance(fresh, bool) or not isinstance(fresh, int) or fresh < 0:
+        raise ConfigError(path, "freshness_check_sec は 0 以上の整数で指定してください")
     cs = data.get("cscript", {})
     if not isinstance(cs, dict):
         raise ConfigError(path, "cscript はオブジェクトで指定してください")
@@ -113,6 +150,10 @@ def load_coilmaster_settings() -> CoilMasterSettings:
         lb1_index_mode=mode,
         search_fields=_str_list(data, "search_fields", path, ["納入先名", "用途名", "包装仕様書№"]),
         data_cache_minutes=_minutes(data, "data_cache_minutes", path, 10.0),
+        sqlite_busy_timeout_sec=busy,
+        sqlite_retries=retries,
+        sqlite_retry_wait_sec=retry_wait,
+        freshness_check_sec=fresh,
     )
 
 

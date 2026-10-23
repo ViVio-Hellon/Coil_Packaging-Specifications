@@ -400,6 +400,11 @@ def build_reader(settings, work_dir: Path):
     log.addHandler(logging.NullHandler())
     if settings.data_source == "dump_file":
         return DumpFileReader(settings.dump_file, log)
+    if settings.data_source == "sqlite":
+        # VBA（Access を読む）と Python（SQLite を読む）の結果が同じなら、移行したデータも同じと確認できる
+        from app.repositories.sqlite_repository import SqliteTableReader
+        return SqliteTableReader(settings.sqlite_busy_timeout_sec, settings.sqlite_retries, log,
+                                 settings.sqlite_retry_wait_sec)
     return AccessTableReader(work_dir, settings.cscript_paths, settings.cscript_timeout_sec, settings.provider, log)
 
 

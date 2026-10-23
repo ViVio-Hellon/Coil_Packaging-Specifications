@@ -17,10 +17,14 @@ from app_core.paths import RuntimePaths
 from app_core.web import AppHTTPServer
 
 
-class ApiTest(unittest.TestCase):
+class ServerTestBase(unittest.TestCase):
+    """テスト内でサーバーを起動する共通部分。ENV に TempEnv の引数を指定する。"""
+
+    ENV: dict = {}
+
     @classmethod
     def setUpClass(cls):
-        cls.env = TempEnv().__enter__()
+        cls.env = TempEnv(**cls.ENV).__enter__()
         from app import create_app
 
         cfg = load_app_config()
@@ -62,6 +66,8 @@ class ApiTest(unittest.TestCase):
         parsed = json.loads(payload.decode("utf-8")) if "json" in ctype and payload else payload
         return res.status, parsed, res
 
+
+class ApiTest(ServerTestBase):
     # ------------------------------------------------------------------ 基盤
     def test_health(self):
         st, data, _ = self.req("GET", "/api/health")
@@ -184,7 +190,7 @@ class ApiTest(unittest.TestCase):
         from app_core.config import config_dir
         st, r, _ = self.req("GET", "/api/maintenance/db-path")
         self.assertEqual(st, 200)
-        self.assertTrue(r["db_path"].endswith("梱包資材マスタ.accdb"))
+        self.assertTrue(r["db_path"].endswith("梱包資材マスタ.sqlite3"))
         original = (r["db_folder"], r["db_file"])
         # 入力チェック
         for bad in ({"db_folder": "", "db_file": "a.accdb"}, {"db_folder": "C:\\x", "db_file": "a.xlsx"},

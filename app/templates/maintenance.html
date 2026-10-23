@@ -28,8 +28,8 @@
     <p class="muted">包装仕様表示の設定（データの場所・よく使う包装仕様書№）と、取込前データの整形を行います。</p>
 
     <h2>包装仕様表示で使うデータの場所</h2>
-    <p class="muted">包装仕様表示画面が読み込む Access ファイルです（VBA の PATH_AIM_参照 ＋ DB_FILE）。
-      保存すると、次に包装仕様表示画面を開いたとき（再読込を含む）から使われます。変更前の設定はバックアップされます。</p>
+    <p class="muted">包装仕様表示画面が読み込むファイルです（VBA の PATH_AIM_参照 ＋ DB_FILE）。種類: <span id="db-kind"></span>。
+      保存すると、包装仕様表示画面に戻ったときから使われます（起動中の他の PC にも次の確認で反映）。変更前の設定はバックアップされます。</p>
     <div class="pathform">
       <label for="db-folder">フォルダー</label>
       <input type="text" id="db-folder" spellcheck="false" autocomplete="off">

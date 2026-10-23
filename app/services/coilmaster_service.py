@@ -3,7 +3,7 @@
 VBA UserForm「coilmaster」の良い点はそのまま残し、不具合・使いにくい点は改善している。
 
 残した点（VBA と同じ）
-  * 画面を開くたびに Access から最新を読む（SELECT * FROM [コイル包装仕様マスタ]）
+  * 画面を開いたとき包装仕様マスタを読む（一時保存は DB が変わっていなければ使う。SELECT * FROM コイル包装仕様マスタ）
   * 納入先名の並び順（Windows の日本語比較＝VBA の StrComp vbTextCompare、同名は DB の順）
   * 右の一覧「よく使う包装仕様書№」（FILTER_NOS の順、Trim、大小・全半角を区別せず一致、最初の行）
   * 詳細 14 項目と指導書メッセージの連結規則、包装仕様書№のクリックでコピー＋閲覧 URL
@@ -96,6 +96,10 @@ class VbaError(Exception):
 ERR_SUBSCRIPT = (9, "選択した行が見つかりません。画面を再読込してください。")
 
 
+def _label(settings) -> str:
+    return getattr(settings, "source_label", "Access")
+
+
 class CoilMasterForm:
     """1 画面分の状態。"""
 
@@ -108,6 +112,8 @@ class CoilMasterForm:
         self.lock = threading.RLock()
         self.last_access = time.monotonic()
         self.loaded_at = ""
+        self.loaded_path = ""
+        self.loaded_settings: Optional[tuple] = None
         self.data: List[List[Optional[str]]] = []
         self.field_map: Optional[VbaDictionary] = None
         self.table: Optional[MasterTable] = None
@@ -135,10 +141,11 @@ class CoilMasterForm:
             self.log.info("[LoadFromAccdb] エラー Err=%s / %s（段階=%s）", exc.number, exc.description, exc.stage)
             self.messages.append(UiMessage(
                 "critical", "データを読み込めません",
-                "包装仕様マスタ（Access）を読み込めませんでした。\n\n場所: %s\nテーブル: %s\n内容: %s（Err=%s）\n\n"
+                "包装仕様マスタ（%s）を読み込めませんでした。\n\n場所: %s\nテーブル: %s\n内容: %s%s\n\n"
                 "ネットワークや共有フォルダーに接続できるか確認してください。場所が変わった場合は、"
                 "マスタ整備画面の「包装仕様表示で使うデータの場所」で変更できます。"
-                % (path, self.settings.table_name, exc.description, exc.number)))
+                % (_label(self.settings), path, self.settings.table_name, exc.description,
+                   "（Err=%s）" % exc.number if exc.number != -1 else "")))
             return
         except Exception as exc:  # 想定外の不具合も画面に案内を出す
             self.log.error("[coilmaster] 想定外エラー\n%s", traceback.format_exc())
@@ -156,6 +163,8 @@ class CoilMasterForm:
         else:
             table = self.reader.read_table(db_path, self.settings.table_name)
         self.table = table
+        self.loaded_path = db_path
+        self.loaded_settings = self.settings_key()
         self.loaded_at = table.loaded_at or time.strftime("%Y/%m/%d %H:%M:%S")
         for w in table.warnings:
             self.log.warning("[LoadFromAccdb] %s", w)
@@ -299,6 +308,11 @@ class CoilMasterForm:
         self.log.info("[OnLabel88Click] コピー値=%s", txt)
         return txt, self.settings.target_url
 
+    def settings_key(self) -> tuple:
+        """画面の内容に影響する設定（変わったら開き直しが必要）。"""
+        s = self.settings
+        return (s.db_path, s.table_name, s.filter_nos, getattr(s, "data_source", ""))
+
     # ------------------------------------------------------------------ 画面へ渡す状態
     def state(self, include_messages: bool = False) -> Dict[str, Any]:
         st: Dict[str, Any] = {
@@ -329,7 +343,10 @@ class CoilMasterForm:
                 "read_ms": self.table.read_ms,
                 "loaded_at": self.loaded_at,
                 "warnings": self.warnings,
+                "label": _label(self.settings),
+                "journal_mode": self.table.extra.get("journal_mode", ""),
             }
+        st["freshness_check_sec"] = getattr(self.settings, "freshness_check_sec", 0)
         if include_messages:
             st["messages"] = [m.to_json() for m in self.messages]
         return st

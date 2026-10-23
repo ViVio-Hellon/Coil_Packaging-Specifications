@@ -8,7 +8,7 @@ from typing import List
 from app_core.config import ConfigError, config_dir, load_json
 from app_core.paths import APP_ROOT
 
-from .services.vba_compat import INSTR_MODES, STRCONV_MODES
+from .services.vba_compat import DICT_MODES, INSTR_MODES, STRCONV_MODES
 
 
 def _str(data: dict, key: str, path: Path, default=None, allow_empty: bool = False) -> str:
@@ -46,7 +46,8 @@ class VbaCompatSettings:
     locale: str = ""                 # "" = ユーザー既定（VBA と同じ）
     instr_mode: str = "window"
     strconv_mode: str = "ansi_roundtrip"
-    trim_chars: str = " 　"
+    trim_chars: str = " \u3000"
+    dict_mode: str = "text_compare"   # Dictionary のキー比較: text_compare（StrComp と同じ）/ ignore_case
 
 
 @dataclass
@@ -103,8 +104,11 @@ def load_vba_compat_settings() -> VbaCompatSettings:
         locale=_str(data, "locale", path, "", allow_empty=True),
         instr_mode=_str(data, "instr_mode", path, "window"),
         strconv_mode=_str(data, "strconv_mode", path, "ansi_roundtrip"),
-        trim_chars=_str(data, "trim_chars", path, " 　"),
+        trim_chars=_str(data, "trim_chars", path, " \u3000"),
+        dict_mode=_str(data, "dict_mode", path, "text_compare"),
     )
+    if s.dict_mode not in DICT_MODES:
+        raise ConfigError(path, "dict_mode は %s を指定してください" % " / ".join(DICT_MODES))
     if s.text_engine not in ("auto", "windows", "fallback"):
         raise ConfigError(path, "text_engine は auto / windows / fallback を指定してください")
     if s.instr_mode not in INSTR_MODES:

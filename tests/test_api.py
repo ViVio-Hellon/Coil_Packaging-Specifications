@@ -155,6 +155,38 @@ class ApiTest(unittest.TestCase):
         st, r, _ = self.req("GET", "/api/coilmaster/%s/state" % fid)
         self.assertEqual((st, r["code"]), (404, "form_not_found"))
 
+    # ------------------------------------------------------------------ パス設定（マスタ整備画面）
+    def test_db_path_setting(self):
+        from app_core.config import config_dir
+        st, r, _ = self.req("GET", "/api/maintenance/db-path")
+        self.assertEqual(st, 200)
+        self.assertTrue(r["db_path"].endswith("梱包資材マスタ.accdb"))
+        original = (r["db_folder"], r["db_file"])
+        # 入力チェック
+        for bad in ({"db_folder": "", "db_file": "a.accdb"}, {"db_folder": "C:\\x", "db_file": "a.xlsx"},
+                    {"db_folder": "C:\\x", "db_file": "sub\\a.accdb"}, {"db_folder": "C:\\x|y", "db_file": "a.accdb"}):
+            st, r, _ = self.req("POST", "/api/maintenance/db-path", bad)
+            self.assertEqual(st, 400, bad)
+        # 接続確認（存在しないパス）
+        st, r, _ = self.req("POST", "/api/maintenance/db-path/test",
+                            {"db_folder": str(self.env.dir / "nowhere"), "db_file": "x.accdb"})
+        self.assertEqual((st, r["connected"], r["exists"]), (200, False, False))
+        # 保存（末尾の区切りは自動で付く）→ 設定ファイルと次に開く画面に反映
+        folder = "\\\\server2\\share\\新フォルダー"
+        st, r, _ = self.req("POST", "/api/maintenance/db-path", {"db_folder": folder, "db_file": "新マスタ.accdb"})
+        self.assertEqual(st, 200)
+        self.assertEqual(r["db_path"], folder + "\\新マスタ.accdb")
+        saved = json.loads((config_dir() / "coilmaster.json").read_text(encoding="utf-8"))
+        self.assertEqual((saved["db_folder"], saved["db_file"]), (folder + "\\", "新マスタ.accdb"))
+        self.assertIn("filter_nos", saved)                    # 他の設定は残る
+        self.assertTrue(Path(r["backup"]).is_file())
+        log = (self.core.paths.logs / "app.log").read_text(encoding="utf-8")
+        self.req("POST", "/api/coilmaster/open", {})
+        log = (self.core.paths.logs / "app.log").read_text(encoding="utf-8")
+        self.assertIn("[LoadFromAccdb] パス=" + folder + "\\新マスタ.accdb", log)
+        # 元に戻す
+        self.req("POST", "/api/maintenance/db-path", {"db_folder": original[0], "db_file": original[1]})
+
     # ------------------------------------------------------------------ マスタ整備
     def test_maintenance_flow(self):
         header = ",".join("H%d" % i for i in range(1, 94))

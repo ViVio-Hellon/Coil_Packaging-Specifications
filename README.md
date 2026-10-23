@@ -24,7 +24,7 @@ Python の場所を固定したい場合は `config\launcher.ini.sample` を `la
 | 画面 | VBA | 内容 |
 |---|---|---|
 | 包装仕様表示 `/` | UserForm coilmaster | 納入先一覧（検索あり）・指定包装仕様書№一覧・詳細（指導書／外装／内装／管理情報）。包装仕様書№クリックでコピー＋包装仕様書閲覧 URL を開く |
-| マスタ整備 `/maintenance` | DeleteRowsWithMultipleConditions / SuperCleanColumn93 | CSV を取り込み、条件削除・重複削除・93 列目の日付表記整形を実行。結果は PC のフォルダーへ保存（ダウンロードは使わない） |
+| マスタ整備 `/maintenance` | DeleteRowsWithMultipleConditions / SuperCleanColumn93、定数 PATH_AIM_参照・DB_FILE | 包装仕様表示が読む Access の場所の確認・接続テスト・変更。CSV を取り込み、条件削除・重複削除・93 列目の日付表記整形を実行。結果は PC のフォルダーへ保存（ダウンロードは使わない） |
 | 状態 `/system` | （新規・基盤） | 起動情報、接続中のブラウザー、自動終了の抑制状況、ログの場所 |
 
 ## 構成

@@ -26,7 +26,7 @@ SAMPLE = ROOT / "data" / "sample" / "coil_master_sample.tsv"
 FILTER_NOS = json.loads((ROOT / "config" / "coilmaster.json").read_text(encoding="utf-8"))["filter_nos"]
 
 
-def engine(instr_mode: str = "window", strconv_mode: str = "ansi_roundtrip", trim_chars: str = " 　") -> TextEngine:
+def engine(instr_mode: str = "window", strconv_mode: str = "ansi_roundtrip", trim_chars: str = " \u3000") -> TextEngine:
     """テスト用エンジン。環境変数 TEST_ENGINE=windows で Windows NLS を強制。"""
     prefer = os.environ.get("TEST_ENGINE", "fallback")
     return create_engine("", instr_mode, strconv_mode, trim_chars, prefer)

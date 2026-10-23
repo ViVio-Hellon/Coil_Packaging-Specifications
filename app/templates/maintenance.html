@@ -13,8 +13,6 @@
   <nav class="appnav" aria-label="メニュー">
     <a href="/">包装仕様表示</a>
     <a href="/maintenance" aria-current="page">マスタ整備</a>
-    <span class="nav-disabled" title="VBA の UFPrintManager（点検表）のソースが未提供のため未移植">点検表<small>未移植</small></span>
-    <span class="nav-disabled" title="VBA の UserFormSS（写真）のソースが未提供のため未移植">写真<small>未移植</small></span>
     <a href="/system">状態</a>
   </nav>
   <div id="conn" class="conn" role="status" data-state="wait"><span class="dot" aria-hidden="true"></span><span class="conn-text">接続確認中</span></div>
@@ -30,6 +28,24 @@
     <p class="muted">VBA「modCoilMaster」の <b>DeleteRowsWithMultipleConditions</b>（条件削除・重複削除）と
       <b>SuperCleanColumn93</b>（93列目の日付表記の整形）を Web 化したものです。
       Excel で開いていたシートを CSV で保存して取り込んでください。結果はこの PC のフォルダーへ保存します（ブラウザーのダウンロードは使いません）。</p>
+
+    <h2>包装仕様表示で使うデータの場所</h2>
+    <p class="muted">包装仕様表示画面が読み込む Access ファイルです（VBA の PATH_AIM_参照 ＋ DB_FILE）。
+      保存すると、次に包装仕様表示画面を開いたとき（再読込を含む）から使われます。変更前の設定はバックアップされます。</p>
+    <div class="pathform">
+      <label for="db-folder">フォルダー</label>
+      <input type="text" id="db-folder" spellcheck="false" autocomplete="off">
+      <label for="db-file">ファイル名</label>
+      <input type="text" id="db-file" spellcheck="false" autocomplete="off">
+      <span class="muted">テーブル</span>
+      <span id="db-table" class="muted"></span>
+    </div>
+    <div class="btnrow">
+      <button type="button" class="btn" id="btn-path-test">接続を確認</button>
+      <button type="button" class="btn primary" id="btn-path-save">保存</button>
+      <button type="button" class="btn" id="btn-path-reset">現在の設定に戻す</button>
+    </div>
+    <div id="path-result" class="muted" aria-live="polite"></div>
 
     <h2>1. 取込</h2>
     <div class="btnrow">

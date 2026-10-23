@@ -101,7 +101,7 @@ class LoadAndSort(unittest.TestCase):
         fields = ["用途名", "外装形態区分名", "包装仕様書№"]
         f = make_form([["b", "x", "1"], ["a", "y", "2"]], fields=fields)
         self.assertEqual([m.text for m in f.messages], [LB1_MISSING_TEXT])
-        self.assertEqual(f.messages[0].kind, "exclamation")
+        self.assertEqual((f.messages[0].kind, f.messages[0].title), ("exclamation", "Microsoft Excel"))
         self.assertEqual(f.lb1, [])
         self.assertIsNone(f.lb2)                     # Exit Sub で LB2 は作られない
         self.assertIsNotNone(f.captions)             # BuildDetailLabels は実行される
@@ -142,6 +142,14 @@ class InitErrors(unittest.TestCase):
         self.assertIsNone(f.captions)                   # 詳細ラベルは未作成
         with self.assertRaises(VbaError):
             f.on_list_change("1", 0)                    # Me.Controls("lbl_v_0") が無い
+
+
+class RuntimeErrorText(unittest.TestCase):
+    def test_vba_format(self):
+        from app.routes.coilmaster_routes import runtime_error_text
+        self.assertEqual(runtime_error_text(13, "型が一致しません。"), "実行時エラー '13':\n\n型が一致しません。")
+        self.assertEqual(runtime_error_text(-2147024809, "指定されたオブジェクトが見つかりませんでした。"),
+                         "実行時エラー '-2147024809 (80070057)':\n\n指定されたオブジェクトが見つかりませんでした。")
 
 
 class Lb2Rules(unittest.TestCase):

@@ -6,7 +6,8 @@ Attribute VB_Name = "modMigrationVerify"
 ' 使い方
 '   1) coilmaster フォームがあるブックに、このファイルをインポート
 '      （VBE → ファイル → ファイルのインポート）
-'   2) マクロ ExportGoldenAll を実行
+'   2) coilmaster フォームを閉じてから、マクロ ExportGoldenAll を実行
+'      ・開いたままだと検索中の状態などを拾うため、マクロ側でも閉じてから開き直します
 '      ・途中で整備マクロの完了メッセージが 2 回出ます。OK を押してください
 '      ・元のブックと Access には書き込みません
 '        （整備マクロは新しい一時ブックで実行し、保存せずに閉じます）
@@ -296,10 +297,18 @@ Private Function Keywords(lb1 As Object) As Collection
     Set Keywords = c
 End Function
 
+Private Sub CloseOpenCoilmaster()
+    Dim i As Long
+    For i = UserForms.Count - 1 To 0 Step -1
+        If UserForms(i).Name = "coilmaster" Then Unload UserForms(i)
+    Next
+End Sub
+
 Private Sub ExportFormGolden()
     Dim lb1 As Object, lb2 As Object, tx As Object, ts As Object, ts2 As Object
     Dim i As Long, n As Long, k As Long, kws As Collection, kw As Variant, initial() As String
     On Error GoTo EH
+    CloseOpenCoilmaster
     Load coilmaster
     coilmaster.Show vbModeless
     Set lb1 = coilmaster.Controls("lbCoil")
@@ -331,6 +340,7 @@ Private Sub ExportFormGolden()
 
     Set ts = OpenOut("details.tsv")
     ts.Write "0" & vbTab & "-1" & vbTab & CaptionsLine() & vbLf
+    lb1.ListIndex = -1
     For i = 0 To n - 1
         lb1.ListIndex = i
         ts.Write "1" & vbTab & i & vbTab & CaptionsLine() & vbLf
@@ -340,6 +350,7 @@ Private Sub ExportFormGolden()
         End If
     Next
     If Not lb2 Is Nothing Then
+        lb2.ListIndex = -1
         For i = 0 To lb2.ListCount - 1
             lb2.ListIndex = i
             ts.Write "2" & vbTab & i & vbTab & CaptionsLine() & vbLf
@@ -352,6 +363,8 @@ Private Sub ExportFormGolden()
     Set ts2 = OpenOut("filter_select.tsv")
     k = 0
     For Each kw In kws
+        ' 前のキーワードで選んだ行を外しておく（同じ検索文字のときも先頭行の選択で必ず Change が起きるように）
+        lb1.ListIndex = -1
         tx.Text = kw
         ts.Write k & vbTab & Esc(CStr(kw)) & vbTab & lb1.ListCount & vbTab & MapToInitial(lb1, initial, n) & vbLf
         If lb1.ListCount > 0 Then

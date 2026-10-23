@@ -44,13 +44,31 @@ Function ValueToText(ByVal v)
         Exit Function
     End If
     Err.Clear
-    t = CStr(v)
+    If TypeName(v) = "Byte()" Then
+        ' VBA の CStr(バイト配列) と同じく、バイト列を UTF-16 の文字列として読む
+        t = BytesToText(v)
+    Else
+        t = CStr(v)
+    End If
     If Err.Number <> 0 Then
         Err.Clear
         ValueToText = "\X" & Esc(TypeName(v))
         Exit Function
     End If
     ValueToText = Esc(t)
+End Function
+
+Function BytesToText(ByVal b)
+    Dim st
+    Set st = CreateObject("ADODB.Stream")
+    st.Type = 1
+    st.Open
+    st.Write b
+    st.Position = 0
+    st.Type = 2
+    st.Charset = "unicode"
+    BytesToText = st.ReadText
+    st.Close
 End Function
 
 Sub Fail(ByVal stage, ByVal num, ByVal desc, ByVal src)
@@ -105,8 +123,15 @@ Do While Not rs.EOF
     line = "R"
     For i = 0 To nf - 1
         v = rs.Fields(i).Value
-        If Err.Number <> 0 Then Fail "READ", Err.Number, Err.Description, Err.Source
-        line = line & vbTab & ValueToText(v)
+        If Err.Number = 458 Then
+            ' VBScript で扱えない型（大きな数値 VT_I8 など）。読込は続け、空欄＋警告にする
+            Err.Clear
+            line = line & vbTab & "\XUnsupported(" & rs.Fields(i).Type & ")"
+        ElseIf Err.Number <> 0 Then
+            Fail "READ", Err.Number, Err.Description, Err.Source
+        Else
+            line = line & vbTab & ValueToText(v)
+        End If
     Next
     gOut.Write line & vbLf
     rs.MoveNext

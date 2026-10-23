@@ -3,5 +3,6 @@
   "locale": "",
   "instr_mode": "window",
   "strconv_mode": "ansi_roundtrip",
-  "trim_chars": " 　"
+  "trim_chars": " \u3000",
+  "dict_mode": "text_compare"
 }

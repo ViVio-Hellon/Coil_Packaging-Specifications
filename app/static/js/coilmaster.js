@@ -158,11 +158,20 @@
     queue.push(function () {
       return UI.post('/api/coilmaster/' + fid + '/select', { lb: lb, index: idx }).then(function (r) {
         if (fid !== formId) { return; }
-        st.lb1_index = r.lb1_index;
-        st.lb2_index = r.lb2_index;
+        // 後続の選択がまだ待っているリストは、画面の選択（利用者の最新操作）を優先する
+        if (!queue.pending('select1') && !filterPending) { syncIndex('1', r.lb1_index); }
+        if (!queue.pending('select2')) { syncIndex('2', r.lb2_index); }
         if (r.changed && r.captions) { st.captions = r.captions; renderCaptions(); }
       });
     }, 'select' + lb);
+  }
+
+  /* サーバーの選択位置と画面の表示を合わせる（通常は同じ） */
+  function syncIndex(lb, idx) {
+    var cur = indexOf(lb);
+    if (cur === idx) { return; }
+    setIndex(lb, idx);
+    highlight(lb, cur, idx, false);
   }
 
   function bindList(lb) {
@@ -190,8 +199,8 @@
         case 'PageUp': next = Math.max(0, cur - page); break;
         default:
           if (e.key.length === 1 && !e.ctrlKey && !e.altKey && !e.metaKey) {
-            next = firstLetter(lb, e.key, cur);
-            if (next < 0) { return; }
+            next = matchEntry(lb, e.key, cur);
+            if (next < 0) { e.preventDefault(); return; }
           } else { return; }
       }
       e.preventDefault();
@@ -199,14 +208,21 @@
     });
   }
 
-  /* 先頭文字での移動（ListBox の MatchEntry 相当） */
-  function firstLetter(lb, key, cur) {
+  /* 文字入力での行移動（ListBox の MatchEntry = fmMatchEntryComplete 相当）
+     続けて入力した文字をつなげ、1 列目がその文字列で始まる行へ移動する。
+     1 秒入力がなければ最初から。1 文字目は現在行の次から探す。 */
+  var typed = { text: '', at: 0, lb: '' };
+  function matchEntry(lb, key, cur) {
+    var now = Date.now();
+    if (typed.lb !== lb || now - typed.at > 1000) { typed.text = ''; }
+    typed.lb = lb;
+    typed.at = now;
+    typed.text += key.toLowerCase();
     var rows = rowsOf(lb);
-    var k = key.toLowerCase();
-    for (var step = 1; step <= rows.length; step++) {
-      var i = (cur + step + rows.length) % rows.length;
-      var t = (rows[i][0] || '').toLowerCase();
-      if (t.charAt(0) === k) { return i; }
+    var first = cur < 0 ? 0 : (typed.text.length === 1 ? cur + 1 : cur);
+    for (var k = 0; k < rows.length; k++) {
+      var i = (first + k) % rows.length;
+      if ((rows[i][0] || '').toLowerCase().indexOf(typed.text) === 0) { return i; }
     }
     return -1;
   }

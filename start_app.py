@@ -60,7 +60,8 @@ def diagnose_checks(cfg, paths, log) -> bool:
         return False
     from app.services.vba_compat import create_engine
     try:
-        eng = create_engine(compat.locale, compat.instr_mode, compat.strconv_mode, compat.trim_chars, compat.text_engine)
+        eng = create_engine(compat.locale, compat.instr_mode, compat.strconv_mode, compat.trim_chars,
+                            compat.text_engine, compat.dict_mode)
         _print(True, "  文字列比較: %s" % eng.describe())
         if eng.name != "windows-nls":
             _print(True, "  ※ Windows NLS API が使えないため近似動作です（VBA と並び順等が一致しない可能性）")

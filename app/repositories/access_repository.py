@@ -60,7 +60,7 @@ def _unescape(token: str) -> str:
 
 
 def parse_dump(text: str, source: str) -> MasterTable:
-    if text.startswith("﻿"):
+    if text.startswith("\ufeff"):
         text = text[1:]
     lines = text.split("\n")
     if not lines or not lines[0].startswith(DUMP_MAGIC):

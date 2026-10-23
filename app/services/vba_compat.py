@@ -8,7 +8,7 @@ Windows 上では VBA と同じ API を ctypes で呼び出す。
 |---------------------------------------|------------------------------------|------------------------------|
 | StrComp(a, b, vbTextCompare)          | TextEngine.compare                 | CompareStringEx              |
 | InStr(1, s, kw, vbTextCompare)        | TextEngine.instr                   | CompareStringEx / FindNLSStringEx |
-| Scripting.Dictionary(CompareMode=1)   | VbaDictionary                      | CompareStringEx              |
+| Scripting.Dictionary(CompareMode=1)   | VbaDictionary（dict_mode で比較方式を選択） | CompareStringEx       |
 | StrConv(s, vbNarrow)                  | TextEngine.strconv_narrow          | LCMapStringA/Ex(LCMAP_HALFWIDTH) |
 | Trim(s)                               | TextEngine.trim                    | －                           |
 | Split / Nz / CStr                     | vb_split / nz / cstr_nz            | －                           |
@@ -39,7 +39,8 @@ CSTR_EQUAL = 2
 
 INSTR_MODES = ("window", "nls_find")
 STRCONV_MODES = ("ansi_roundtrip", "unicode")
-DEFAULT_TRIM_CHARS = " 　"
+DICT_MODES = ("text_compare", "ignore_case")
+DEFAULT_TRIM_CHARS = " \u3000"
 
 
 # ---------------------------------------------------------------------------
@@ -74,14 +75,17 @@ class TextEngine:
     name = "base"
 
     def __init__(self, instr_mode: str = "window", strconv_mode: str = "ansi_roundtrip",
-                 trim_chars: str = DEFAULT_TRIM_CHARS):
+                 trim_chars: str = DEFAULT_TRIM_CHARS, dict_mode: str = "text_compare"):
         if instr_mode not in INSTR_MODES:
             raise ValueError("instr_mode は %s のいずれか" % (INSTR_MODES,))
         if strconv_mode not in STRCONV_MODES:
             raise ValueError("strconv_mode は %s のいずれか" % (STRCONV_MODES,))
+        if dict_mode not in DICT_MODES:
+            raise ValueError("dict_mode は %s のいずれか" % (DICT_MODES,))
         self.instr_mode = instr_mode
         self.strconv_mode = strconv_mode
         self.trim_chars = trim_chars
+        self.dict_mode = dict_mode
 
     # StrComp(a, b, vbTextCompare) → -1 / 0 / 1
     def compare(self, a: str, b: str) -> int:
@@ -115,11 +119,21 @@ class TextEngine:
     def equals(self, a: str, b: str) -> bool:
         return self.compare(a, b) == 0
 
+    # Scripting.Dictionary（CompareMode = vbTextCompare）のキー比較
+    def dict_equals(self, a: str, b: str) -> bool:
+        if self.dict_mode == "text_compare":
+            return self.compare(a, b) == 0
+        return self._ignore_case_equals(a, b)
+
+    def _ignore_case_equals(self, a: str, b: str) -> bool:
+        return a.lower() == b.lower()
+
     def describe(self) -> Dict[str, Any]:
         return {
             "engine": self.name,
             "instr_mode": self.instr_mode,
             "strconv_mode": self.strconv_mode,
+            "dict_mode": self.dict_mode,
             "trim_chars": [("U+%04X" % ord(c)) for c in self.trim_chars],
         }
 
@@ -130,8 +144,9 @@ class WindowsNlsEngine(TextEngine):
     name = "windows-nls"
 
     def __init__(self, locale_name: str = "", instr_mode: str = "window",
-                 strconv_mode: str = "ansi_roundtrip", trim_chars: str = DEFAULT_TRIM_CHARS):
-        super().__init__(instr_mode, strconv_mode, trim_chars)
+                 strconv_mode: str = "ansi_roundtrip", trim_chars: str = DEFAULT_TRIM_CHARS,
+                 dict_mode: str = "text_compare"):
+        super().__init__(instr_mode, strconv_mode, trim_chars, dict_mode)
         import ctypes
         from ctypes import wintypes
 
@@ -190,6 +205,16 @@ class WindowsNlsEngine(TextEngine):
             raise self._err("CompareStringEx")
         return r - CSTR_EQUAL
 
+    def _ignore_case_equals(self, a: str, b: str) -> bool:
+        ba, na = self._wbuf(a)
+        bb, nb = self._wbuf(b)
+        addr = self._ct.addressof
+        r = self._cmp(self.locale_name, NORM_IGNORECASE, addr(ba), na if na else -1,
+                      addr(bb), nb if nb else -1, None, None, 0)
+        if r == 0:
+            raise self._err("CompareStringEx")
+        return r == CSTR_EQUAL
+
     def _instr_window(self, hay: str, needle: str) -> int:
         hb, hn = self._wbuf(hay)
         nb, nn = self._wbuf(needle)
@@ -209,9 +234,12 @@ class WindowsNlsEngine(TextEngine):
         hb, hn = self._wbuf(hay)
         nb, nn = self._wbuf(needle)
         found = self._ct.c_int(0)
+        self._ct.set_last_error(0)
         idx = self._find(self.locale_name, FIND_FROMSTART | VB_TEXT_COMPARE_FLAGS,
                          self._ct.addressof(hb), hn, self._ct.addressof(nb), nn,
                          self._ct.byref(found), None, None, 0)
+        if idx < 0 and self._ct.get_last_error() != 0:   # 0 = 正常終了で見つからない
+            raise self._err("FindNLSStringEx")
         return idx + 1 if idx >= 0 else 0
 
     def strconv_narrow(self, text: str) -> str:
@@ -284,11 +312,11 @@ def _build_halfwidth_tables():
                 to_half.setdefault(composed, base + mark)
     to_half["゛"] = "ﾞ"  # ゛
     to_half["゜"] = "ﾟ"  # ゜
-    to_half["゙"] = "ﾞ"
-    to_half["゚"] = "ﾟ"
+    to_half["\u3099"] = "ﾞ"
+    to_half["\u309a"] = "ﾟ"
     for cp in range(0xFF01, 0xFF5F):
         to_half[chr(cp)] = chr(cp - 0xFEE0)
-    to_half["　"] = " "
+    to_half["\u3000"] = " "
     for full, half in (("￠", "¢"), ("￡", "£"), ("￢", "¬"),
                        ("￣", "¯"), ("￤", "¦"), ("￥", "¥"),
                        ("￦", "₩"), ("’", "'"), ("”", '"'), ("‘", "`")):
@@ -301,7 +329,7 @@ _TO_HALF, _HALF_TO_FULL = _build_halfwidth_tables()
 # Windows の cp932 ベストフィット変換のうち、よく現れるものだけを近似
 _CP932_BESTFIT = {
     "〜": "～", "−": "－", "‖": "∥", "¢": "￠",
-    "£": "￡", "¬": "￢", "¥": "\\", "—": "―", " ": " ",
+    "£": "￡", "¬": "￢", "¥": "\\", "—": "―", "\u00a0": " ",
 }
 
 
@@ -315,7 +343,7 @@ def _fold_width(text: str) -> str:
         cp = ord(ch)
         if 0xFF01 <= cp <= 0xFF5E:
             out.append(chr(cp - 0xFEE0))
-        elif ch == "　":
+        elif ch == "\u3000":
             out.append(" ")
         elif 0xFF61 <= cp <= 0xFF9F:
             if i + 1 < n and text[i + 1] in ("ﾞ", "ﾟ"):
@@ -346,7 +374,7 @@ def _fold_kana(text: str) -> str:
 
 def _strip_voicing(text: str) -> str:
     d = unicodedata.normalize("NFD", text)
-    return unicodedata.normalize("NFC", "".join(c for c in d if c not in ("゙", "゚")))
+    return unicodedata.normalize("NFC", "".join(c for c in d if c not in ("\u3099", "\u309a")))
 
 
 class FallbackEngine(TextEngine):
@@ -396,16 +424,17 @@ class FallbackEngine(TextEngine):
 
 
 def create_engine(locale_name: str = "", instr_mode: str = "window", strconv_mode: str = "ansi_roundtrip",
-                  trim_chars: str = DEFAULT_TRIM_CHARS, prefer: str = "auto") -> TextEngine:
+                  trim_chars: str = DEFAULT_TRIM_CHARS, prefer: str = "auto",
+                  dict_mode: str = "text_compare") -> TextEngine:
     """本番（Windows）は WindowsNlsEngine、それ以外は FallbackEngine。"""
     if prefer == "fallback" or os.name != "nt":
-        return FallbackEngine(instr_mode, strconv_mode, trim_chars)
+        return FallbackEngine(instr_mode, strconv_mode, trim_chars, dict_mode)
     try:
-        return WindowsNlsEngine(locale_name, instr_mode, strconv_mode, trim_chars)
+        return WindowsNlsEngine(locale_name, instr_mode, strconv_mode, trim_chars, dict_mode)
     except (OSError, AttributeError):
         if prefer == "windows":
             raise
-        return FallbackEngine(instr_mode, strconv_mode, trim_chars)
+        return FallbackEngine(instr_mode, strconv_mode, trim_chars, dict_mode)
 
 
 # ---------------------------------------------------------------------------
@@ -426,7 +455,7 @@ class VbaDictionary:
 
     def _find(self, key: str) -> int:
         for i, k in enumerate(self._keys):
-            if self._engine.compare(k, key) == 0:
+            if self._engine.dict_equals(k, key):
                 return i
         return -1
 

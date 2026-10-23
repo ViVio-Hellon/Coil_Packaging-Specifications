@@ -11,8 +11,14 @@ from app_core.winapi import set_clipboard_text, shell_open
 from ..services.coilmaster_service import CoilMasterForm, VbaError
 
 
+def runtime_error_text(number: int, description: str) -> str:
+    """VBA の実行時エラー表示と同じ形（負の番号は 16 進も併記）。"""
+    num = "%d (%08X)" % (number, number & 0xFFFFFFFF) if number < 0 else str(number)
+    return "実行時エラー '%s':\n\n%s" % (num, description)
+
+
 def _runtime_error(exc: VbaError) -> HttpError:
-    return HttpError(422, "実行時エラー '%s':\n\n%s" % (exc.number, exc.description), "vba_runtime_error",
+    return HttpError(422, runtime_error_text(exc.number, exc.description), "vba_runtime_error",
                      {"number": exc.number, "description": exc.description})
 
 

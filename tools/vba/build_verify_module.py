@@ -13,7 +13,7 @@ OUT = HERE / "modMigrationVerify.bas"
 
 # 文字列比較・InStr・Dictionary・StrConv・Trim の照合用
 TEST_STRINGS = [
-    "", " ", "　", "\t", "a", "A", "ａ", "Ａ", "abc", "ABC", "ab", "b", "B", "1", "１", "10", "2",
+    "", " ", "\u3000", "\t", "a", "A", "ａ", "Ａ", "abc", "ABC", "ab", "b", "B", "1", "１", "10", "2",
     "KAGA ELECTRIC", "kaga", "KDL DALIAN", "EVERWIN", "RUSSIA", "-", "co-op", "coop", "(", ")", "（",
     "ｱ", "ア", "あ", "ｶ", "ｶﾞ", "ガ", "が", "カ", "ﾊﾟ", "パ",
     "ｳﾞ", "ヴ", "ｰ", "ー", "ﾞ", "゛", "・", "･",
@@ -21,21 +21,21 @@ TEST_STRINGS = [
     "ｱｻﾀﾞ", "ｱﾍﾞ", "ｱﾒ", "ｱﾗ",
     "ｺｳｷﾞｮｳ", "コウギョウ", "こうぎょう",
     "ﾁﾕｳｺﾞｸ", "チユウ", "ｶ)ｻﾝｷｮｳ",
-    "7C0103", "7c0103", "７Ｃ０１０３", " 7C0103 ", "　7C0103　",
+    "7C0103", "7c0103", "７Ｃ０１０３", " 7C0103 ", "\u30007C0103\u3000",
     "2C1169", "全角", "漢字", "髙", "①", "㈱", "〜", "～", "−", "－",
-    "é", "ü", "¥", "￥", "\\", "＼", "’", "”", " ", "\U0001F600", "\U00020BB7",
+    "é", "ü", "¥", "￥", "\\", "＼", "’", "”", "\u00a0", "\U0001F600", "\U00020BB7",
     "．", "、", "。", "「", "【■】",
 ]
 
 # SuperCleanColumn93 の照合用（93 列目の修正履歴の書き方を想定）
 REVISION_STRINGS = [
     "20211118 新規", "2021.11.18 改訂", "2021 11 18", "2021,8,3abc", "2021. 8. 3 サイズ4.5",
-    "2021 8/13 担当", "2021/ 8/13", "2021/8/13 / 担当", "２０２１．１１．１８　改訂",
+    "2021 8/13 担当", "2021/ 8/13", "2021/8/13 / 担当", "２０２１．１１．１８\u3000改訂",
     "２０２１、１１、１８", "202111181234", "新規 ２０２１",
     "ポリシート交換", "2022/6/16担当 新規登録", "21/11/18",
     "2021／11／18", "2021-11-18", "2021年11月18日", "  2021.1.1", "2021..1..1", "2021 .1. 1x",
     "2021/1/1\n2022/2/2 改訂", "é 2021", "\U0001F600 2021.1.1", "2021.1.1 〜サイズ",
-    "abc", "ＡＢＣ １２３", "2021　1　1",
+    "abc", "ＡＢＣ １２３", "2021\u30001\u30001",
 ]
 
 # FilterLB1 の照合用（実データの先頭文字なども VBA 側で追加する）
@@ -43,7 +43,7 @@ FIXED_KEYWORDS = [
     "", "K", "k", "Ｋ", "ｋ", "KAGA", "kaga", "ｶ", "カ", "か", "ｶﾞ", "ガ",
     "ｺｳｷﾞｮｳ", "コウギョウ", "こうぎょう",
     "ｷﾞ", "ギ", "ｷ", "(ｶ", "ｶ)", "（", "ﾁﾕｳｺﾞｸ",
-    "チユウゴク", "ちゆうごく", "ｰ", "ー", " ", "　",
+    "チユウゴク", "ちゆうごく", "ｰ", "ー", " ", "\u3000",
     "zzzz", "ｱｲｼﾞｰ", "アイジー", "ﾞ", "ﾊﾟ", "パ",
     "RUSSIA", "russia", "ＲＵＳＳＩＡ", "ELEC", "C ",
 ]
@@ -56,10 +56,10 @@ DELETE_ROWS = [
     {1: "blank88", 6: "x", 12: "コイル", 88: "", 89: "b89"},
     {1: "stars", 6: "x", 12: "コイル", 88: " **** "},
     {1: "blank6", 6: " ", 12: "コイル", 88: "K2"},
-    {1: "fw6", 6: "　", 12: "コイル", 88: "K3"},
+    {1: "fw6", 6: "\u3000", 12: "コイル", 88: "K3"},
     {1: "half12", 6: "x", 12: "ｺｲﾙ", 88: "K4"},
     {1: "space12", 6: "x", 12: "コイル ", 88: "K5"},
-    {1: "fwspace12", 6: "x", 12: "コイル　", 88: "K5b"},
+    {1: "fwspace12", 6: "x", 12: "コイル\u3000", 88: "K5b"},
     {1: "ita", 6: "x", 12: "板", 88: "K6"},
     {1: "dup_lower", 6: "x", 12: "コイル", 88: "7c0103", 89: "dup89", 93: "dup93"},
     {1: "dup_fw", 6: "x", 12: "コイル", 88: "７Ｃ０１０３", 89: "fw89"},
@@ -105,7 +105,8 @@ TEMPLATE = r'''Attribute VB_Name = "modMigrationVerify"
 ' 使い方
 '   1) coilmaster フォームがあるブックに、このファイルをインポート
 '      （VBE → ファイル → ファイルのインポート）
-'   2) マクロ ExportGoldenAll を実行
+'   2) coilmaster フォームを閉じてから、マクロ ExportGoldenAll を実行
+'      ・開いたままだと検索中の状態などを拾うため、マクロ側でも閉じてから開き直します
 '      ・途中で整備マクロの完了メッセージが 2 回出ます。OK を押してください
 '      ・元のブックと Access には書き込みません
 '        （整備マクロは新しい一時ブックで実行し、保存せずに閉じます）
@@ -395,10 +396,18 @@ Private Function Keywords(lb1 As Object) As Collection
     Set Keywords = c
 End Function
 
+Private Sub CloseOpenCoilmaster()
+    Dim i As Long
+    For i = UserForms.Count - 1 To 0 Step -1
+        If UserForms(i).Name = "coilmaster" Then Unload UserForms(i)
+    Next
+End Sub
+
 Private Sub ExportFormGolden()
     Dim lb1 As Object, lb2 As Object, tx As Object, ts As Object, ts2 As Object
     Dim i As Long, n As Long, k As Long, kws As Collection, kw As Variant, initial() As String
     On Error GoTo EH
+    CloseOpenCoilmaster
     Load coilmaster
     coilmaster.Show vbModeless
     Set lb1 = coilmaster.Controls("lbCoil")
@@ -430,6 +439,7 @@ Private Sub ExportFormGolden()
 
     Set ts = OpenOut("details.tsv")
     ts.Write "0" & vbTab & "-1" & vbTab & CaptionsLine() & vbLf
+    lb1.ListIndex = -1
     For i = 0 To n - 1
         lb1.ListIndex = i
         ts.Write "1" & vbTab & i & vbTab & CaptionsLine() & vbLf
@@ -439,6 +449,7 @@ Private Sub ExportFormGolden()
         End If
     Next
     If Not lb2 Is Nothing Then
+        lb2.ListIndex = -1
         For i = 0 To lb2.ListCount - 1
             lb2.ListIndex = i
             ts.Write "2" & vbTab & i & vbTab & CaptionsLine() & vbLf
@@ -451,6 +462,8 @@ Private Sub ExportFormGolden()
     Set ts2 = OpenOut("filter_select.tsv")
     k = 0
     For Each kw In kws
+        ' 前のキーワードで選んだ行を外しておく（同じ検索文字のときも先頭行の選択で必ず Change が起きるように）
+        lb1.ListIndex = -1
         tx.Text = kw
         ts.Write k & vbTab & Esc(CStr(kw)) & vbTab & lb1.ListCount & vbTab & MapToInitial(lb1, initial, n) & vbLf
         If lb1.ListCount > 0 Then

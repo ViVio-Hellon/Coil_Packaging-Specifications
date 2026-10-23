@@ -34,7 +34,7 @@ from typing import Callable, Dict, List, Optional, Sequence, Tuple  # noqa: E402
 from app.services.coilmaster_service import CoilMasterForm  # noqa: E402
 from app.services.sheet_cleaning_service import (Worksheet, clean_revision_text,  # noqa: E402
                                                  delete_rows_with_multiple_conditions, super_clean_column93)
-from app.services.vba_compat import (INSTR_MODES, STRCONV_MODES, TextEngine, VbaDictionary,  # noqa: E402
+from app.services.vba_compat import (DICT_MODES, INSTR_MODES, STRCONV_MODES, TextEngine, VbaDictionary,  # noqa: E402
                                      create_engine)
 
 Row = List[Optional[str]]
@@ -165,7 +165,9 @@ def check_functions(gdir: Path, rep: Report, make_engine: Callable[..., TextEngi
     base = make_engine()
     c_cmp = rep.new("StrComp(vbTextCompare)")
     c_bin = rep.new("StrComp(vbBinaryCompare)")
-    c_dict = rep.new("Dictionary(TextCompare).Exists")
+    dict_checks = {m: rep.new("Dictionary(TextCompare).Exists [%s]" % m, info=(m != current["dict_mode"]))
+                   for m in DICT_MODES}
+    dict_engines = {m: make_engine(dict_mode=m) for m in DICT_MODES}
     instr_checks = {m: rep.new("InStr(vbTextCompare) [%s]" % m, info=(m != current["instr_mode"])) for m in INSTR_MODES}
     engines = {m: make_engine(instr_mode=m) for m in INSTR_MODES}
     for r in rows:
@@ -175,10 +177,12 @@ def check_functions(gdir: Path, rep: Report, make_engine: Callable[..., TextEngi
         c_cmp.add(got == want_cmp, lambda: "%s vs %s: VBA=%d Python=%d" % (show(a), show(b), want_cmp, got), limit)
         gb = utf16_cmp(a, b)
         c_bin.add(gb == want_bin, lambda: "%s vs %s: VBA=%d Python=%d" % (show(a), show(b), want_bin, gb), limit)
-        d = VbaDictionary(base)
-        d.set(a, 1)
-        gd = d.exists(b)
-        c_dict.add(gd == want_dict, lambda: "%s / %s: VBA=%s Python=%s" % (show(a), show(b), want_dict, gd), limit)
+        for m, de in dict_engines.items():
+            d = VbaDictionary(de)
+            d.set(a, 1)
+            gd = d.exists(b)
+            dict_checks[m].add(gd == want_dict,
+                               lambda: "%s / %s: VBA=%s Python=%s" % (show(a), show(b), want_dict, gd), limit)
         for m, e in engines.items():
             gi = e.instr(a, b)
             instr_checks[m].add(gi == want_instr,
@@ -186,13 +190,16 @@ def check_functions(gdir: Path, rep: Report, make_engine: Callable[..., TextEngi
     best = max(INSTR_MODES, key=lambda m: instr_checks[m].ok)
     if instr_checks[best].ok > instr_checks[current["instr_mode"]].ok:
         rep.recommend.append('vba_compat.json: "instr_mode": "%s"' % best)
+    best = max(DICT_MODES, key=lambda m: dict_checks[m].ok)
+    if dict_checks[best].ok > dict_checks[current["dict_mode"]].ok:
+        rep.recommend.append('vba_compat.json: "dict_mode": "%s"（項目名の照合）' % best)
 
     rows = read_golden(gdir / "strconv_trim.tsv")
     if rows is None:
         return
     conv = {m: rep.new("StrConv(vbNarrow) [%s]" % m, info=(m != current["strconv_mode"])) for m in STRCONV_MODES}
     conv_engines = {m: make_engine(strconv_mode=m) for m in STRCONV_MODES}
-    trims = {" ": "半角空白のみ", " 　": "半角＋全角空白"}
+    trims = {" ": "半角空白のみ", " \u3000": "半角＋全角空白"}
     trim_checks = {k: rep.new("Trim [%s]" % v, info=(k != current["trim_chars"])) for k, v in trims.items()}
     for r in rows:
         a, want_conv, want_trim = s(r[0]), s(r[1]), s(r[2])
@@ -207,7 +214,7 @@ def check_functions(gdir: Path, rep: Report, make_engine: Callable[..., TextEngi
         rep.recommend.append('vba_compat.json: "strconv_mode": "%s"' % best)
     best_t = max(trims, key=lambda k: trim_checks[k].ok)
     if trim_checks[best_t].ok > trim_checks[current["trim_chars"]].ok:
-        rep.recommend.append('vba_compat.json: "trim_chars": "%s"' % best_t.replace("　", "\\u3000"))
+        rep.recommend.append('vba_compat.json: "trim_chars": "%s"' % best_t.replace("\u3000", "\\u3000"))
 
 
 # ---------------------------------------------------------------------------- 整備マクロ
@@ -395,13 +402,14 @@ def run(golden: Path, limit: int = 20, settings=None, compat=None, maint=None, r
     settings = settings or load_coilmaster_settings()
     compat = compat or load_vba_compat_settings()
     maint = maint or load_maintenance_settings()
-    current = {"instr_mode": compat.instr_mode, "strconv_mode": compat.strconv_mode, "trim_chars": compat.trim_chars}
+    current = {"instr_mode": compat.instr_mode, "strconv_mode": compat.strconv_mode, "trim_chars": compat.trim_chars,
+               "dict_mode": compat.dict_mode}
 
     def make_engine(**kw) -> TextEngine:
         args = dict(current)
         args.update(kw)
         return create_engine(compat.locale, args["instr_mode"], args["strconv_mode"], args["trim_chars"],
-                             compat.text_engine)
+                             compat.text_engine, args["dict_mode"])
 
     rep = Report(golden)
     meta = {s(r[0]): s(r[1]) for r in (read_golden(golden / "meta.tsv") or []) if len(r) >= 2}

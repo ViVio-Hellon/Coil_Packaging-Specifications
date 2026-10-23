@@ -24,11 +24,9 @@ button, input { font: inherit; }
 .appbar { display: flex; align-items: center; gap: 16px; padding: 6px 16px; background: #2b3a55; color: #fff; flex-wrap: wrap; }
 .appbar-title { font-weight: bold; white-space: nowrap; }
 .appnav { display: flex; gap: 4px; flex-wrap: wrap; flex: 1; }
-.appnav a, .appnav .nav-disabled { color: #dfe7f5; text-decoration: none; padding: 4px 10px; border-radius: 3px; white-space: nowrap; }
+.appnav a { color: #dfe7f5; text-decoration: none; padding: 4px 10px; border-radius: 3px; white-space: nowrap; }
 .appnav a:hover { background: rgba(255,255,255,.12); }
 .appnav a[aria-current="page"] { background: rgba(255,255,255,.22); color: #fff; }
-.appnav .nav-disabled { color: #8d9ab3; cursor: not-allowed; }
-.appnav .nav-disabled small { margin-left: 4px; font-size: 10px; border: 1px solid #8d9ab3; border-radius: 3px; padding: 0 3px; }
 .conn { display: flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 12px; }
 .conn .dot { width: 9px; height: 9px; border-radius: 50%; background: #aaa; }
 .conn[data-state="ok"] .dot { background: #4caf50; }
@@ -112,6 +110,10 @@ button, input { font: inherit; }
 .btn { padding: 6px 14px; border: 1px solid #7a7a7a; background: #f7f7f7; border-radius: 3px; cursor: pointer; }
 .btn.primary { background: var(--blue); color: #fff; border-color: #2f569b; }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
+.pathform { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 10px; align-items: center; max-width: 820px; }
+.pathform input { width: 100%; padding: 5px 8px; border: 1px solid #7a7a7a; font-family: Consolas, "BIZ UDGothic", monospace; }
+.pathform input:focus { outline: 2px solid var(--blue); outline-offset: -1px; }
+.pathform input.changed { background: #fffbe6; }
 .kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; }
 .kv dt { color: var(--key); }
 .kv dd { margin: 0; overflow-wrap: anywhere; }

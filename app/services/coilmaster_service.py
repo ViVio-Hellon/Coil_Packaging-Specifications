@@ -42,6 +42,7 @@ URL_FIELD = "包装仕様書№"
 LBL_PFX = "lbl_v_"
 URL_LBL = "lbl_v_url"
 INIT_ERROR_TITLE = "coilmaster 初期化エラー"
+MSGBOX_DEFAULT_TITLE = "Microsoft Excel"   # タイトル省略時の MsgBox
 LB1_MISSING_TEXT = "LB1フィールドが見つかりません: %s/%s/%s" % (LB_F1, LB_F2, LB_F3)
 URL_HINT = "クリックでコピー＆URL開く"
 SEARCH_LABEL = "納入先 検索"
@@ -93,7 +94,7 @@ DETAIL_LAYOUT: List[Dict[str, Any]] = [
 ERR_TYPE_MISMATCH = (13, "型が一致しません。")
 ERR_SUBSCRIPT = (9, "インデックスが有効範囲にありません。")
 ERR_OBJECT_NOT_SET = (91, "オブジェクト変数または With ブロック変数が設定されていません。")
-ERR_CONTROL_NOT_FOUND = (-2147024809, "指定されたオブジェクトが見つかりません。")
+ERR_CONTROL_NOT_FOUND = (-2147024809, "指定されたオブジェクトが見つかりませんでした。")
 
 
 class VbaError(Exception):
@@ -191,7 +192,7 @@ class CoilMasterForm:
         self.search_text = ""
         self.lb1 = []
         if not (self._field_exists(LB_F1) and self._field_exists(LB_F2) and self._field_exists(LB_F3)):
-            self.messages.append(UiMessage("exclamation", "", LB1_MISSING_TEXT))
+            self.messages.append(UiMessage("exclamation", MSGBOX_DEFAULT_TITLE, LB1_MISSING_TEXT))
             return  # VBA: Exit Sub（LB2 は作成されない）
         assert self.field_map is not None
         c1 = col_index(self.field_map.item(LB_F1))

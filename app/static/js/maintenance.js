@@ -167,8 +167,59 @@
       .then(function (r) { renderPreview(r.preview); }, fail);
   }
 
+  /* ---------------- 包装仕様表示で使うパス ---------------- */
+  var savedPath = null;
+
+  function showPath(p) {
+    savedPath = p;
+    $('db-folder').value = p.db_folder;
+    $('db-file').value = p.db_file;
+    $('db-table').textContent = p.table_name + (p.data_source === 'dump_file' ? '（開発用データで動作中）' : '');
+    markChanged();
+  }
+
+  function markChanged() {
+    if (!savedPath) { return; }
+    $('db-folder').classList.toggle('changed', $('db-folder').value !== savedPath.db_folder);
+    $('db-file').classList.toggle('changed', $('db-file').value !== savedPath.db_file);
+  }
+
+  function pathBody() { return { db_folder: $('db-folder').value, db_file: $('db-file').value }; }
+
+  function pathMessage(text, kind) {
+    var el = $('path-result');
+    el.textContent = '';
+    el.appendChild(UI.el('div', { 'class': 'result' + (kind === 'warn' ? ' warn' : '') }, text));
+  }
+
+  function testPath() {
+    pathMessage('確認しています…');
+    UI.post('/api/maintenance/db-path/test', pathBody()).then(function (r) {
+      if (r.connected) {
+        pathMessage('接続できました: ' + r.db_path + '\n' + r.rows + ' 件 / ' + r.fields + ' 項目（' + r.read_ms + ' ms）' +
+          (r.warnings && r.warnings.length ? '\n注意: ' + r.warnings.join('、') : ''));
+      } else {
+        pathMessage('接続できません: ' + r.db_path + '\n' + (r.exists === null ? 'フォルダーが応答しません（ネットワークを確認）' : r.error), 'warn');
+      }
+    }, function (e) { pathMessage(e.message, 'warn'); });
+  }
+
+  function savePath() {
+    var body = pathBody();
+    UI.post('/api/maintenance/db-path', body).then(function (r) {
+      showPath(r);
+      pathMessage('保存しました: ' + r.db_path + '\n（変更前: ' + r.before + '）\n次に包装仕様表示画面を開いたときから使われます。');
+    }, function (e) { pathMessage(e.message, 'warn'); });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     ConnectionMonitor.start();
+    UI.get('/api/maintenance/db-path').then(showPath, function () {});
+    $('db-folder').addEventListener('input', markChanged);
+    $('db-file').addEventListener('input', markChanged);
+    $('btn-path-test').addEventListener('click', testPath);
+    $('btn-path-save').addEventListener('click', savePath);
+    $('btn-path-reset').addEventListener('click', function () { if (savedPath) { showPath(savedPath); $('path-result').textContent = ''; } });
     $('btn-load').addEventListener('click', load);
     $('btn-delete').addEventListener('click', function () { run('delete_rows'); });
     $('btn-clean').addEventListener('click', function () { run('clean93'); });

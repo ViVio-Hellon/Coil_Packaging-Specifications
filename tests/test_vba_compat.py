@@ -83,13 +83,13 @@ class TrimAndStrConv(unittest.TestCase):
     def test_trim_default_includes_fullwidth_space(self):
         e = engine()
         self.assertEqual(e.trim("  7C0103 "), "7C0103")
-        self.assertEqual(e.trim("　7C0103　"), "7C0103")
+        self.assertEqual(e.trim("\u30007C0103\u3000"), "7C0103")
         self.assertEqual(e.trim("\t7C0103\t"), "\t7C0103\t")      # タブは除去しない
         self.assertEqual(e.trim(" a b "), "a b")
 
     def test_trim_halfwidth_only_option(self):
         e = engine(trim_chars=" ")
-        self.assertEqual(e.trim("　7C0103 "), "　7C0103")
+        self.assertEqual(e.trim("\u30007C0103 "), "\u30007C0103")
 
     def test_strconv_narrow(self):
         e = engine()
@@ -101,7 +101,7 @@ class TrimAndStrConv(unittest.TestCase):
             "ポリシート": "ﾎﾟﾘｼｰﾄ",
             "２０２１．１１．１８": "2021.11.18",
             "２０２１、１１、１８": "2021､11､18",   # 「、」は半角の「､」になる（区切り判定に使われない）
-            "　": " ",
+            "\u3000": " ",
             "ひらがな": "ひらがな",                 # ひらがなは変換されない
             "漢字": "漢字",
             "abc": "abc",
@@ -133,6 +133,22 @@ class DictionaryCompat(unittest.TestCase):
         d.set("id", 9)                                        # 同じキー扱いで上書き
         self.assertEqual(d.item("Id"), 9)
         self.assertEqual(d.keys()[-1], "ID")
+
+
+class DictionaryModes(unittest.TestCase):
+    def test_ignore_case_mode_is_width_sensitive(self):
+        from app.services.vba_compat import create_engine
+        e = create_engine("", "window", "ansi_roundtrip", " \u3000", "fallback", "ignore_case")
+        d = VbaDictionary(e)
+        d.set("指導書メッセージ1", 1)
+        d.set("ID", 2)
+        self.assertFalse(d.exists("指導書ﾒｯｾｰｼﾞ1"))     # 全角/半角は区別
+        self.assertTrue(d.exists("id"))                   # 大文字小文字は区別しない
+
+    def test_bad_mode_rejected(self):
+        from app.services.vba_compat import FallbackEngine
+        with self.assertRaises(ValueError):
+            FallbackEngine(dict_mode="x")
 
 
 class SortEquivalence(unittest.TestCase):

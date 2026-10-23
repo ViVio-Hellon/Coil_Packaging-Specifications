@@ -57,7 +57,7 @@ class DeleteRows(unittest.TestCase):
             make_row(c88="K3", c12="ｺｲﾙ", c1="12半角"),
             make_row(c88="K4", c12="コイル ", c1="12後空白は Trim で一致"),
             make_row(c88="K5", c12="板", c1="12板"),
-            make_row(c88="K6", c6="　", c1="6全角空白"),
+            make_row(c88="K6", c6="\u3000", c1="6全角空白"),
             make_row(c88="K7", c1="keep2"),
         ])
         res = delete_rows_with_multiple_conditions(ws, self.e)
@@ -122,7 +122,7 @@ class CleanColumn93(unittest.TestCase):
             ("2021 8/13 担当", "2021/8/13 担当"),                 # パターンC
             ("2021/ 8/13", "2021/8/13"),
             ("2021/8/13 / 担当", "2021/8/13/担当"),               # パターンD（VBA どおり）
-            ("２０２１．１１．１８　改訂", "2021/11/18 改訂"),     # 全角→半角後に整形
+            ("２０２１．１１．１８\u3000改訂", "2021/11/18 改訂"),     # 全角→半角後に整形
             ("２０２１、１１、１８", "2021､11､18"),               # 「、」は半角「､」になり整形対象外
             ("202111181234", "2021/11/181234"),
             ("新規 ２０２１", "新規 2021"),
@@ -157,7 +157,7 @@ class CsvRoundTrip(unittest.TestCase):
 
     def test_decode(self):
         self.assertEqual(csv_repository.decode_bytes("あ,い".encode("cp932")), ("あ,い", "cp932"))
-        self.assertEqual(csv_repository.decode_bytes("﻿あ".encode("utf-8")), ("あ", "utf-8-sig"))
+        self.assertEqual(csv_repository.decode_bytes("\ufeffあ".encode("utf-8")), ("あ", "utf-8-sig"))
         self.assertEqual(csv_repository.decode_bytes("あ".encode("utf-8")), ("あ", "utf-8"))
 
     def test_parse_and_save(self):

@@ -41,7 +41,7 @@ def build_services(core: CoreContext) -> AppServices:
     maint = load_maintenance_settings()
     applog = core.loggers["app"]
     engine = create_engine(compat.locale, compat.instr_mode, compat.strconv_mode, compat.trim_chars,
-                           compat.text_engine)
+                           compat.text_engine, compat.dict_mode)
     applog.info("文字列比較エンジン: %s", engine.describe())
     if settings.data_source == "dump_file":
         applog.warning("data_source=dump_file（開発・デモ用データ）: %s", settings.dump_file)

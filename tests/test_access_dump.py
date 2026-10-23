@@ -30,6 +30,16 @@ class ParseDump(unittest.TestCase):
         self.assertEqual(t.rows, [["", "x"]])
         self.assertEqual(len(t.warnings), 2)
 
+    def test_unsupported_type_keeps_reading(self):
+        t = parse_dump(dump("#FIELDS\tA\tB", "#COUNT\t1", "R\t\\XUnsupported(20)\tx", "#END"), "src")
+        self.assertEqual(t.rows, [["", "x"]])
+        self.assertIn("Unsupported(20)", t.warnings[0])
+
+    def test_vbs_handles_unsupported_and_bytes(self):
+        src = VBS_PATH.read_bytes().decode("cp932")
+        self.assertIn("If Err.Number = 458 Then", src)
+        self.assertIn('If TypeName(v) = "Byte()" Then', src)
+
     def test_error_line(self):
         with self.assertRaises(AccessReadError) as cm:
             parse_dump(dump("#ERROR\tCONNECT\t-2147467259\tファイル 'x' が見つかりません。\tMicrosoft Access Database Engine"), "s")

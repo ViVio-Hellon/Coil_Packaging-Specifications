@@ -126,18 +126,24 @@ class ApiTest(unittest.TestCase):
         self.assertEqual(st, 200)
         fid = s["form_id"]
         self.assertEqual(s["messages"], [])
-        self.assertEqual(s["lb1"][0], ["EVERWIN", "ｺｳｷｮｳﾄﾞｷｮｳﾀｲ", "ｽｷｯﾄﾞ"])
+        self.assertEqual(s["lb1"][0], ["EVERWIN", "ｺｳｷｮｳﾄﾞｷｮｳﾀｲ", "ｽｷｯﾄﾞ", "2C1225"])
         self.assertEqual(s["lb2"][3], ["ﾁﾕｳｺﾞｸ", "7C0103"])
         self.assertEqual([sec["section"] for sec in s["layout"]], ["指導書", "外装", "内装", "管理情報"])
+        self.assertIn("8c0102", s["lb2_missing"])
+        self.assertIsNone(s["summary"])
 
         st, r, _ = self.req("POST", "/api/coilmaster/%s/select" % fid, {"lb": "2", "index": 3})
         self.assertEqual((st, r["changed"]), (200, True))
         self.assertEqual(r["captions"]["lbl_v_url"], "7C0103")
+        self.assertEqual(r["summary"], {"nyu": "ﾁﾕｳｺﾞｸ", "yoto": "ｹﾞﾝｻﾞｲ", "kubun": "輸出", "no": "7C0103"})
         st, r, _ = self.req("POST", "/api/coilmaster/%s/select" % fid, {"lb": "2", "index": 3})
         self.assertFalse(r["changed"])                                      # 同じ行は Change なし
 
+        st, r, _ = self.req("POST", "/api/coilmaster/%s/filter" % fid, {"keyword": " russia "})
+        self.assertEqual(r["lb1"], [["RUSSIA", "ｼﾞｸｳｹｳﾗ", "簡易輸出", "7C1167"]])
+        st, r2, _ = self.req("POST", "/api/coilmaster/%s/filter" % fid, {"keyword": "7c116"})   # №でも検索できる
+        self.assertEqual([x[3] for x in r2["lb1"]], ["7C1167"])
         st, r, _ = self.req("POST", "/api/coilmaster/%s/filter" % fid, {"keyword": "russia"})
-        self.assertEqual(r["lb1"], [["RUSSIA", "ｼﾞｸｳｹｳﾗ", "簡易輸出"]])
         st, r, _ = self.req("POST", "/api/coilmaster/%s/select" % fid, {"lb": "1", "index": 0})
         self.assertEqual(r["captions"]["lbl_v_url"], "7C1167")
 
@@ -148,7 +154,7 @@ class ApiTest(unittest.TestCase):
         st, r, _ = self.req("POST", "/api/coilmaster/%s/select" % fid, {"lb": "1", "index": "x"})
         self.assertEqual(st, 400)
         st, r, _ = self.req("POST", "/api/coilmaster/%s/select" % fid, {"lb": "1", "index": 99})
-        self.assertEqual((st, r["code"]), (422, "vba_runtime_error"))
+        self.assertEqual((st, r["code"]), (422, "form_error"))
 
         st, r, _ = self.req("POST", "/api/coilmaster/%s/close" % fid, {})
         self.assertTrue(r["removed"])
@@ -187,6 +193,24 @@ class ApiTest(unittest.TestCase):
         # 元に戻す
         self.req("POST", "/api/maintenance/db-path", {"db_folder": original[0], "db_file": original[1]})
 
+    def test_filter_nos_setting(self):
+        from app_core.config import config_dir
+        st, r, _ = self.req("GET", "/api/maintenance/filter-nos")
+        original = r["nos"]
+        self.assertEqual(len(original), 38)
+        st, r, _ = self.req("POST", "/api/maintenance/filter-nos/check", {"text": "7c0103\n9Z9999"})
+        self.assertEqual([(i["no"], i["found"], i["nyu"]) for i in r["items"]],
+                         [("7c0103", True, "ﾁﾕｳｺﾞｸ"), ("9Z9999", False, "")])
+        st, r, _ = self.req("POST", "/api/maintenance/filter-nos", {"text": "  "})
+        self.assertEqual(st, 400)
+        st, r, _ = self.req("POST", "/api/maintenance/filter-nos", {"text": "7C1167, 7c0103\n2c0106"})
+        self.assertEqual(r["nos"], ["7C1167", "7c0103", "2c0106"])
+        saved = json.loads((config_dir() / "coilmaster.json").read_text(encoding="utf-8"))
+        self.assertEqual(saved["filter_nos"], "7C1167,7c0103,2c0106")
+        st, s, _ = self.req("POST", "/api/coilmaster/open", {})
+        self.assertEqual([x[1] for x in s["lb2"]], ["7C1167", "7C0103", "2C0106"])
+        self.req("POST", "/api/maintenance/filter-nos", {"text": ",".join(original)})
+
     # ------------------------------------------------------------------ マスタ整備
     def test_maintenance_flow(self):
         header = ",".join("H%d" % i for i in range(1, 94))
@@ -220,12 +244,10 @@ class ApiTest(unittest.TestCase):
         text = saved.read_bytes().decode("cp932")
         self.assertIn("2021/11/18 新規", text)
         lines = text.strip().split("\r\n")
-        # RemoveDuplicates は 1～88 列だけを詰めるため、2C0001 行の 93 列目は 4 行目に残る（VBA と同じ）
-        self.assertEqual(len(lines), 4)
+        # 重複行は行ごと削除（2C0001 行の 93 列目も同じ行のまま）
+        self.assertEqual(len(lines), 3)
         self.assertEqual(lines[2].split(",")[87], "2C0001")
-        self.assertEqual(lines[2].split(",")[92], "")
-        self.assertEqual(lines[3].split(",")[87], "")
-        self.assertEqual(lines[3].split(",")[92], "2021/1/5")
+        self.assertEqual(lines[2].split(",")[92], "2021/1/5")
 
         st, r, _ = self.req("POST", "/api/maintenance/%s/run" % sid, {"op": "bad"})
         self.assertEqual(st, 400)

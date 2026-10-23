@@ -66,7 +66,10 @@ class SheetSession:
 
 class MaintenanceService:
     def __init__(self, engine: TextEngine, output_dir: Path, preview_rows: int, max_upload_mb: int,
-                 duplicate_compare: str, sessions_max: int, logger):
+                 duplicate_compare: str, sessions_max: int, logger, duplicate_scope: str = "row",
+                 narrow_mode: str = "intent"):
+        self.duplicate_scope = duplicate_scope
+        self.narrow_mode = narrow_mode
         self.engine = engine
         self.output_dir = output_dir
         self.preview_rows = preview_rows
@@ -97,9 +100,10 @@ class MaintenanceService:
 
     def run(self, session: SheetSession, op: str) -> OperationResult:
         if op == "delete_rows":
-            result = delete_rows_with_multiple_conditions(session.ws, self.engine, self.duplicate_compare)
+            result = delete_rows_with_multiple_conditions(session.ws, self.engine, self.duplicate_compare,
+                                                          self.duplicate_scope)
         elif op == "clean93":
-            result = super_clean_column93(session.ws, self.engine)
+            result = super_clean_column93(session.ws, self.engine, self.narrow_mode)
         else:
             raise ValueError("不明な処理です: %s" % op)
         d = result.details

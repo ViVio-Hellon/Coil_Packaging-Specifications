@@ -1,80 +1,98 @@
 /*
- * コイル包装仕様マスタ画面（VBA UserForm「coilmaster」の Web 版）
+ * 包装仕様表示画面
  *
- * 画面は表示と入力のみ。抽出・選択時の詳細値はサーバー（CoilMasterForm）が決める。
- *   検索ボックス入力   → /filter  （FilterLB1）
- *   リスト選択の変更   → /select  （OnListChange）
- *   包装仕様書№クリック → コピー＋URL を開く（OnLabel88Click）
+ * 画面は表示と入力のみ。検索結果・選択時の詳細はサーバー（CoilMasterForm）が決める。
+ *   検索ボックス       → /filter
+ *   一覧の選択の変更   → /select
+ *   コピーして閲覧を開く → 包装仕様書№をコピーし閲覧 URL を開く（VBA の包装仕様書№クリックと同じ）
+ *   最新に更新         → 画面を開き直し、検索文字と選択中の№を復元
  */
 (function () {
   'use strict';
 
-  var URL_LABEL = 'lbl_v_url';
   var st = null;
   var formId = null;
   var filterPending = false;
   var lastFilterText = null;
   var composing = false;
   var reopening = false;
+  var lastSelectedList = null;
   var $ = function (id) { return document.getElementById(id); };
   var queue = new UI.OpQueue(handleOpError);
 
   function handleOpError(e) {
     if (e && e.code === 'form_not_found') { reopen('画面の状態が失われたため、開き直しました（最新データを再読込）'); return; }
-    if (e && e.code === 'vba_runtime_error') { UI.showMessage({ kind: 'critical', title: 'Microsoft Visual Basic', text: e.message }); return; }
     if (e && e.code === 'network') { UI.toast('サーバーに接続できませんでした。接続が戻ったら操作し直してください。'); return; }
-    UI.showMessage({ kind: 'critical', title: 'エラー', text: (e && e.message) || String(e) });
+    UI.showMessage({ kind: 'exclamation', title: '包装仕様表示', text: (e && e.message) || String(e) });
   }
 
-  /* ---------------- 開く（UserForm_Initialize） ---------------- */
+  /* ---------------- 開く・最新に更新 ---------------- */
   function setLoading(on, text) {
-    var ov = $('loading');
-    if (!ov) { return; }
-    ov.hidden = !on;
-    if (text) { ov.querySelector('.loading-text').textContent = text; }
+    $('loading').hidden = !on;
+    if (text) { $('loading').querySelector('.loading-text').textContent = text; }
   }
 
-  function openForm(notice) {
-    setLoading(true, 'コイル包装仕様マスタを読み込んでいます…');
+  function remember() {
+    if (!st) { return null; }
+    return { search: $('txSearch').value, lb: st.summary ? lastSelectedList : null, summary: st.summary };
+  }
+
+  function openForm(notice, keep) {
+    setLoading(true, '包装仕様マスタを読み込んでいます…');
     return UI.post('/api/coilmaster/open', {}).then(function (s) {
       apply(s);
       setLoading(false);
-      if (notice) { UI.toast(notice, 5000); }
       var p = Promise.resolve();
       (s.messages || []).forEach(function (m) { p = p.then(function () { return UI.showMessage(m); }); });
+      if (keep && (keep.search || keep.summary)) { p = p.then(function () { return restore(keep); }); }
+      if (notice) { p = p.then(function () { UI.toast(notice, 4000); }); }
       return p;
     }, function (e) {
       setLoading(false);
-      return UI.showMessage({ kind: 'critical', title: 'coilmaster 初期化エラー', text: e.message });
+      return UI.showMessage({ kind: 'critical', title: 'データを読み込めません', text: e.message });
     });
   }
 
   function reopen(notice) {
     if (reopening) { return; }
     reopening = true;
+    var keep = remember();
     queue.items.length = 0;
     filterPending = false;
-    openForm(notice).then(function () { reopening = false; }, function () { reopening = false; });
+    openForm(notice, keep).then(function () { reopening = false; }, function () { reopening = false; });
+  }
+
+  /* 再読込前の検索文字・選択（納入先名＋包装仕様書№）を戻す */
+  function restore(keep) {
+    var p = Promise.resolve();
+    if (keep.search) {
+      $('txSearch').value = keep.search;
+      p = runFilter(keep.search);
+    }
+    return p.then(function () {
+      if (!keep.summary || !keep.lb) { return; }
+      var rows = keep.lb === '2' ? st.lb2 : st.lb1;
+      var noCol = keep.lb === '2' ? 1 : 3;
+      for (var i = 0; i < rows.length; i++) {
+        if (rows[i][0] === keep.summary.nyu && rows[i][noCol] === keep.summary.no) { select(keep.lb, i, true); return; }
+      }
+    });
   }
 
   function apply(s) {
     st = s;
     formId = s.form_id;
     lastFilterText = s.search_text || '';
-    $('form-title').textContent = s.caption;
-    $('search-row').hidden = !s.built.search;
-    $('lb1-wrap').hidden = !s.built.lb1;
-    $('lb2-wrap').hidden = !s.built.lb2;
-    $('details').hidden = !s.built.details;
-    $('search-label').textContent = s.search_label;
     if ($('txSearch').value !== lastFilterText) { $('txSearch').value = lastFilterText; }
     renderHeaders('lb1-head', s.lb1_headers);
     renderHeaders('lb2-head', s.lb2_headers);
     renderList('1');
     renderList('2');
+    renderMissing();
     buildDetails();
-    renderCaptions();
+    renderDetail();
     renderInfo();
+    updateSearchUi();
   }
 
   function renderHeaders(id, headers) {
@@ -84,16 +102,40 @@
   }
 
   function renderInfo() {
-    var info = $('data-info');
-    if (!st.data_info) { info.textContent = ''; return; }
     var d = st.data_info;
-    var t = '読込元: ' + d.source + ' ／ ' + d.rows + '件 ／ ' + d.read_ms + 'ms';
-    if (st.lb1_index_mode === 'vba_raw_index') { t += ' ／ ［検証モード: VBA と同じ行番号対応］'; }
-    if (d.warnings && d.warnings.length) { t += ' ／ 注意: ' + d.warnings.join('、'); }
-    info.textContent = t;
+    $('data-info').textContent = d ? '読込 ' + (d.loaded_at || '').slice(11) + '（' + d.rows + ' 件）' : '';
+    $('data-info').title = d ? '読込元: ' + d.source + '\n読込時間: ' + d.read_ms + ' ms' +
+      (d.warnings && d.warnings.length ? '\n注意: ' + d.warnings.join(' / ') : '') : '';
   }
 
-  /* ---------------- リストボックス ---------------- */
+  function renderMissing() {
+    var box = $('lb2-missing');
+    var miss = st.lb2_missing || [];
+    box.hidden = miss.length === 0;
+    if (miss.length) {
+      box.querySelector('summary').textContent = 'データに無い№ ' + miss.length + ' 件';
+      box.querySelector('p').textContent = miss.join('、') + '（マスタ整備画面で一覧を編集できます）';
+    }
+  }
+
+  function updateSearchUi() {
+    var text = $('txSearch').value;
+    $('btn-clear').hidden = text === '';
+    var n = st ? st.lb1.length : 0;
+    var total = st ? st.total : 0;
+    $('lb1-count').textContent = text.trim() ? n + ' / ' + total + ' 件' : '';
+    $('lb1-total').textContent = total + ' 件';
+    $('lb2-total').textContent = (st ? st.lb2.length : 0) + ' 件';
+    var empty = $('lb1-empty');
+    if (st && st.load_ok && n === 0 && !filterPending) {
+      empty.hidden = false;
+      empty.textContent = text.trim() ? '「' + text.trim() + '」に一致する納入先はありません' : 'データがありません';
+    } else {
+      empty.hidden = true;
+    }
+  }
+
+  /* ---------------- 一覧 ---------------- */
   function listBox(lb) { return lb === '1' ? $('lbCoil') : $('lbCoilFilter'); }
   function rowsOf(lb) { return lb === '1' ? st.lb1 : st.lb2; }
   function indexOf(lb) { return lb === '1' ? st.lb1_index : st.lb2_index; }
@@ -115,6 +157,7 @@
         var span = document.createElement('span');
         span.textContent = rows[i][c];
         span.title = rows[i][c];
+        if ((lb === '1' && c === 3) || (lb === '2' && c === 1)) { span.className = 'no'; }
         r.appendChild(span);
       }
       frag.appendChild(r);
@@ -133,7 +176,6 @@
   }
 
   function highlight(lb, prev, next, scroll) {
-    var box = listBox(lb);
     var a = prev >= 0 ? $('lb' + lb + '-r' + prev) : null;
     var b = next >= 0 ? $('lb' + lb + '-r' + next) : null;
     if (a) { a.classList.remove('selected'); a.setAttribute('aria-selected', 'false'); }
@@ -143,17 +185,16 @@
       if (scroll) { b.scrollIntoView({ block: 'nearest' }); }
     }
     updateActive(lb);
-    if (box !== document.activeElement && scroll) { box.focus({ preventScroll: true }); }
   }
 
-  /* lbCoil / lbCoilFilter の Change → OnListChange */
   function select(lb, idx, scroll) {
     if (!st || !formId) { return; }
     if (lb === '1' && filterPending) { return; }
     var cur = indexOf(lb);
-    if (idx === cur) { return; }   // MSForms は同じ行の再選択では Change が起きない
+    if (idx === cur) { return; }
     setIndex(lb, idx);
     highlight(lb, cur, idx, scroll);
+    lastSelectedList = lb;
     var fid = formId;
     queue.push(function () {
       return UI.post('/api/coilmaster/' + fid + '/select', { lb: lb, index: idx }).then(function (r) {
@@ -161,12 +202,11 @@
         // 後続の選択がまだ待っているリストは、画面の選択（利用者の最新操作）を優先する
         if (!queue.pending('select1') && !filterPending) { syncIndex('1', r.lb1_index); }
         if (!queue.pending('select2')) { syncIndex('2', r.lb2_index); }
-        if (r.changed && r.captions) { st.captions = r.captions; renderCaptions(); }
+        if (r.changed && r.captions) { st.captions = r.captions; st.summary = r.summary; renderDetail(); }
       });
     }, 'select' + lb);
   }
 
-  /* サーバーの選択位置と画面の表示を合わせる（通常は同じ） */
   function syncIndex(lb, idx) {
     var cur = indexOf(lb);
     if (cur === idx) { return; }
@@ -183,20 +223,26 @@
       box.focus({ preventScroll: true });
       select(lb, parseInt(row.getAttribute('data-index'), 10), false);
     });
+    box.addEventListener('dblclick', function (e) {
+      if (e.target.closest && e.target.closest('.lb-row')) { copyAndOpen(true); }
+    });
     box.addEventListener('keydown', function (e) {
       if (!st) { return; }
       var n = rowsOf(lb).length;
       if (!n) { return; }
       var cur = indexOf(lb);
-      var page = Math.max(1, Math.floor(box.clientHeight / 20) - 1);
+      var page = Math.max(1, Math.floor(box.clientHeight / 26) - 1);
       var next;
       switch (e.key) {
         case 'ArrowDown': next = cur < 0 ? 0 : Math.min(n - 1, cur + 1); break;
-        case 'ArrowUp': next = cur < 0 ? 0 : Math.max(0, cur - 1); break;
+        case 'ArrowUp':
+          if (lb === '1' && cur <= 0) { e.preventDefault(); $('txSearch').focus(); return; }
+          next = cur < 0 ? 0 : Math.max(0, cur - 1); break;
         case 'Home': next = 0; break;
         case 'End': next = n - 1; break;
         case 'PageDown': next = Math.min(n - 1, Math.max(0, cur) + page); break;
         case 'PageUp': next = Math.max(0, cur - page); break;
+        case 'Enter': e.preventDefault(); copyAndOpen(true); return;
         default:
           if (e.key.length === 1 && !e.ctrlKey && !e.altKey && !e.metaKey) {
             next = matchEntry(lb, e.key, cur);
@@ -208,9 +254,7 @@
     });
   }
 
-  /* 文字入力での行移動（ListBox の MatchEntry = fmMatchEntryComplete 相当）
-     続けて入力した文字をつなげ、1 列目がその文字列で始まる行へ移動する。
-     1 秒入力がなければ最初から。1 文字目は現在行の次から探す。 */
+  /* 文字入力で行へ移動（続けて打った文字をつなげて先頭一致。1 秒空くと最初から） */
   var typed = { text: '', at: 0, lb: '' };
   function matchEntry(lb, key, cur) {
     var now = Date.now();
@@ -227,24 +271,24 @@
     return -1;
   }
 
-  /* ---------------- 検索（txSearch の Change → FilterLB1） ---------------- */
-  function onSearchChanged() {
-    if (!st || !st.built.search || !formId) { return; }
-    var text = $('txSearch').value;
-    if (text === lastFilterText) { return; }   // Change は値が変わったときだけ
+  /* ---------------- 検索 ---------------- */
+  function runFilter(text) {
+    if (!st || !formId) { return Promise.resolve(); }
     lastFilterText = text;
     filterPending = true;
     $('lbCoil').classList.add('pending');
+    updateSearchUi();
     var fid = formId;
-    var kw = text;
-    queue.push(function () {
-      return UI.post('/api/coilmaster/' + fid + '/filter', { keyword: kw }).then(function (r) {
+    return queue.push(function () {
+      return UI.post('/api/coilmaster/' + fid + '/filter', { keyword: text }).then(function (r) {
         if (fid !== formId) { return; }
         st.lb1 = r.lb1;
         st.lb1_index = r.lb1_index;
         st.search_text = r.search_text;
+        st.total = r.total;
         if (!queue.pending('filter')) { filterPending = false; }
         renderList('1');
+        updateSearchUi();
       }, function (e) {
         if (!queue.pending('filter')) { filterPending = false; $('lbCoil').classList.remove('pending'); }
         throw e;
@@ -252,38 +296,57 @@
     }, 'filter');
   }
 
+  function onSearchChanged() {
+    var text = $('txSearch').value;
+    updateSearchUi();
+    if (text === lastFilterText) { return; }
+    runFilter(text);
+  }
+
   function bindSearch() {
     var tx = $('txSearch');
     tx.addEventListener('compositionstart', function () { composing = true; });
     tx.addEventListener('compositionend', function () { composing = false; onSearchChanged(); });
     tx.addEventListener('input', function (e) {
-      if (composing || e.isComposing) { return; }
+      if (composing || e.isComposing) { updateSearchUi(); return; }
       onSearchChanged();
     });
+    tx.addEventListener('keydown', function (e) {
+      if (e.isComposing) { return; }
+      if (e.key === 'Escape') { e.preventDefault(); clearSearch(); return; }
+      if (e.key === 'ArrowDown' || e.key === 'Enter') {
+        e.preventDefault();
+        // 検索結果が届いてから、先頭行を選んで一覧へ移る
+        queue.push(function () {
+          if (!st.lb1.length) { return; }
+          $('lbCoil').focus();
+          if (st.lb1_index < 0) { select('1', 0, true); }
+        });
+      }
+    });
+    $('btn-clear').addEventListener('click', function () { clearSearch(); $('txSearch').focus(); });
   }
 
-  /* ---------------- 詳細（BuildDetailLabels / ラベル Caption） ---------------- */
+  function clearSearch() {
+    $('txSearch').value = '';
+    onSearchChanged();
+  }
+
+  /* ---------------- 詳細 ---------------- */
   function buildDetails() {
     var root = $('details');
     root.textContent = '';
     var pair = null;
     st.layout.forEach(function (sec) {
-      var secEl = UI.el('section', { 'class': 'dsec dsec-' + sec.width, 'aria-label': sec.section });
-      secEl.appendChild(UI.el('h2', { 'class': 'dsec-head' }, sec.section));
+      var secEl = UI.el('section', { 'class': 'dsec dsec-' + sec.width + (sec.section === '指導書' ? ' dsec-note' : ''),
+        'aria-label': sec.section });
+      secEl.appendChild(UI.el('h3', { 'class': 'dsec-head' }, sec.section));
+      var dl = UI.el('dl', { 'class': 'dlist' });
       sec.rows.forEach(function (r) {
-        var row = UI.el('div', { 'class': 'drow' + (sec.width === 'full' && sec.section !== '指導書' ? ' wide-key' : '') });
-        row.appendChild(UI.el('div', { 'class': 'dkey' }, r.key + '：'));
-        var v;
-        if (r.url) {
-          v = UI.el('button', { 'class': 'dval url', id: r.label, type: 'button', 'data-hint': st.url_hint,
-            'aria-label': r.key + '（' + st.url_hint + '）' });
-          v.addEventListener('click', onUrlClick);
-        } else {
-          v = UI.el('div', { 'class': 'dval', id: r.label });
-        }
-        row.appendChild(v);
-        secEl.appendChild(row);
+        dl.appendChild(UI.el('dt', null, r.key));
+        dl.appendChild(UI.el('dd', { id: r.label, 'class': 'dval' }));
       });
+      secEl.appendChild(dl);
       if (sec.width === 'left' || sec.width === 'right') {
         if (!pair) { pair = UI.el('div', { 'class': 'dpair' }); root.appendChild(pair); }
         pair.appendChild(secEl);
@@ -294,15 +357,37 @@
     });
   }
 
-  function renderCaptions() {
-    if (!st.captions) { return; }
-    Object.keys(st.captions).forEach(function (label) {
+  function renderDetail() {
+    var has = !!st.summary;
+    $('sel-empty').hidden = has;
+    $('sel-main').hidden = !has;
+    $('details').classList.toggle('is-empty', !has);
+    if (has) {
+      $('sel-nyu').textContent = st.summary.nyu || '（納入先名なし）';
+      setTag('sel-yoto', st.summary.yoto, '用途');
+      setTag('sel-kubun', st.summary.kubun, '外装形態区分');
+      $('sel-no').textContent = st.summary.no || '—';
+      $('btn-open').disabled = !st.summary.no;
+      $('btn-copy').disabled = !st.summary.no;
+      $('btn-open').title = st.url_hint;
+    }
+    Object.keys(st.captions || {}).forEach(function (label) {
       var e = $(label);
-      if (e) { e.textContent = st.captions[label]; }
+      if (!e) { return; }
+      var v = has ? st.captions[label] : '';
+      e.textContent = v === '' ? '—' : v;
+      e.classList.toggle('blank', v === '');
     });
   }
 
-  /* ---------------- 包装仕様書№クリック（OnLabel88Click） ---------------- */
+  function setTag(id, value, label) {
+    var e = $(id);
+    e.textContent = value ? value : label + ' なし';
+    e.classList.toggle('blank', !value);
+    e.title = label;
+  }
+
+  /* ---------------- コピー・閲覧 ---------------- */
   function copyByExecCommand(text) {
     if (text === '') { return false; }
     var ta = document.createElement('textarea');
@@ -330,28 +415,29 @@
     });
   }
 
-  function onUrlClick() {
-    if (!st || !st.captions || !formId) { return; }
-    var text = st.captions[URL_LABEL] || '';
-    // 1) コピー（ユーザー操作の中で同期的に実行）
+  function copyAndOpen(open) {
+    if (!st || !st.summary || !formId) { return; }
+    var text = st.summary.no || '';
+    if (!text) { return; }
     var copied = copyByExecCommand(text);
-    // 2) URL を開く
     var win = null;
-    try {
-      win = window.open(st.target_url, '_blank');
-      if (win) { try { win.opener = null; } catch (e) { /* noop */ } }
-    } catch (e) { win = null; }
+    if (open) {
+      try {
+        win = window.open(st.target_url, '_blank');
+        if (win) { try { win.opener = null; } catch (e) { /* noop */ } }
+      } catch (e) { win = null; }
+    }
     var fid = formId;
     queue.push(function () {
       return UI.post('/api/coilmaster/' + fid + '/url-click', {}).then(function (r) {
         var t = r.copy_text;
         var p = (copied && t === text) ? Promise.resolve(true) : copyAsync(t);
         return p.then(function (ok) {
-          var opened = win ? Promise.resolve(true)
+          var opened = (!open || win) ? Promise.resolve(true)
             : UI.post('/api/system/open-target-url', {}).then(function (x) { return !!x.ok; }, function () { return false; });
           return opened.then(function (o) {
             UI.toast((ok ? '包装仕様書№「' + t + '」をコピーしました' : 'コピーできませんでした') +
-              (o ? '' : '／URL を開けませんでした'));
+              (open ? (o ? '。閲覧画面に貼り付けてください' : '／閲覧画面を開けませんでした') : ''));
           });
         });
       });
@@ -361,8 +447,7 @@
   /* ---------------- 起動・復帰 ---------------- */
   function onResume() {
     if (!formId) { return; }
-    var fid = formId;
-    UI.get('/api/coilmaster/' + fid + '/state').then(function () { /* 状態は保持されている */ }, function (e) {
+    UI.get('/api/coilmaster/' + formId + '/state').then(function () { /* 保持されている */ }, function (e) {
       if (e.code === 'form_not_found') { reopen('サーバー側の画面状態が無くなっていたため、開き直しました（最新データを再読込）'); }
     });
   }
@@ -371,6 +456,9 @@
     bindList('1');
     bindList('2');
     bindSearch();
+    $('btn-open').addEventListener('click', function () { copyAndOpen(true); });
+    $('btn-copy').addEventListener('click', function () { copyAndOpen(false); });
+    $('btn-refresh').addEventListener('click', function () { reopen('最新のデータを読み込みました'); });
     ConnectionMonitor.on('restart', function () {
       reopen('アプリ（サーバー）が再起動されたため、画面を開き直しました（最新データを再読込）');
     });
@@ -382,6 +470,6 @@
         try { navigator.sendBeacon('/api/coilmaster/' + formId + '/close', new Blob(['{}'], { type: 'text/plain' })); } catch (x) { /* noop */ }
       }
     });
-    openForm();
+    openForm().then(function () { $('txSearch').focus(); });
   });
 })();

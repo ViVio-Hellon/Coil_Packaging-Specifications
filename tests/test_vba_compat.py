@@ -69,7 +69,7 @@ class TextCompare(unittest.TestCase):
 
         window 方式（VBA の推定実装）: 同じ文字数の区間で比較 → 見つからない
         nls_find 方式               : 見つかる
-        どちらが VBA と同じかは verify_against_vba.py の結果で確定する（不明点 No.3）。
+        Web 版の既定は表記ゆれに強い nls_find。window は VBA の推定実装（照合ツールで比較）。
         """
         win = engine(instr_mode="window")
         find = engine(instr_mode="nls_find")

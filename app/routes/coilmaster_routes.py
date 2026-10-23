@@ -1,4 +1,4 @@
-"""コイル包装仕様マスタ画面の API。
+"""包装仕様表示画面の API。
 
 画面（ブラウザー）は表示と入力だけを担当し、判定・抽出・詳細値の決定は
 すべてサーバー側の CoilMasterForm（VBA の UserForm 相当）で行う。
@@ -11,15 +11,8 @@ from app_core.winapi import set_clipboard_text, shell_open
 from ..services.coilmaster_service import CoilMasterForm, VbaError
 
 
-def runtime_error_text(number: int, description: str) -> str:
-    """VBA の実行時エラー表示と同じ形（負の番号は 16 進も併記）。"""
-    num = "%d (%08X)" % (number, number & 0xFFFFFFFF) if number < 0 else str(number)
-    return "実行時エラー '%s':\n\n%s" % (num, description)
-
-
 def _runtime_error(exc: VbaError) -> HttpError:
-    return HttpError(422, runtime_error_text(exc.number, exc.description), "vba_runtime_error",
-                     {"number": exc.number, "description": exc.description})
+    return HttpError(422, exc.description, "form_error", {"number": exc.number})
 
 
 def register(web: WebApp, services) -> None:
@@ -66,8 +59,8 @@ def register(web: WebApp, services) -> None:
                 form.filter_lb1(keyword)
             except VbaError as exc:
                 raise _runtime_error(exc)
-            return Response.json({"ok": True, "seq": body.get("seq"), "search_text": form.search_text or "",
-                                  "lb1": [r.columns for r in (form.lb1 or [])], "lb1_index": form.lb1_index})
+            return Response.json({"ok": True, "search_text": form.search_text, "total": len(form.data),
+                                  "lb1": [r.columns for r in form.lb1], "lb1_index": form.lb1_index})
 
     @web.router.route("POST", "/api/coilmaster/{form_id}/select")
     def select(req: Request) -> Response:
@@ -83,8 +76,8 @@ def register(web: WebApp, services) -> None:
                 changed = form.on_list_change(lb, index)
             except VbaError as exc:
                 raise _runtime_error(exc)
-            return Response.json({"ok": True, "seq": body.get("seq"), "changed": changed,
-                                  "captions": form.captions, "lb1_index": form.lb1_index,
+            return Response.json({"ok": True, "changed": changed, "captions": form.captions,
+                                  "summary": form.summary, "lb1_index": form.lb1_index,
                                   "lb2_index": form.lb2_index})
 
     @web.router.route("POST", "/api/coilmaster/{form_id}/url-click")

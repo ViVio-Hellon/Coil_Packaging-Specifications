@@ -55,16 +55,18 @@ def make_golden(d: Path):
             rows.append([a, b, e.compare(a, b), e.instr(a, b), utf16_cmp(a, b), "1" if dic.exists(b) else "0"])
     write(d / "compare.tsv", rows)
     write(d / "strconv_trim.tsv", [[a, e.strconv_narrow(a), a.strip(" \u3000")] for a in strings])
-    write(d / "clean93.tsv", [[a, clean_revision_text(a, e)] for a in build.REVISION_STRINGS])
+    write(d / "clean93.tsv", [[a, clean_revision_text(a, e, "vba")] for a in build.REVISION_STRINGS])
     sheet = [[row.get(c, "") for c in range(1, 96)] for row in build.DELETE_ROWS]
     write(d / "deleterows_in.tsv", [[str(i + 1)] + r for i, r in enumerate(sheet)])
     ws = Worksheet(sheet)
-    delete_rows_with_multiple_conditions(ws, e)
+    delete_rows_with_multiple_conditions(ws, e, "ignore_case", "excel_range")
     write(d / "deleterows_out.tsv", [[str(i + 1)] + [ws.cell(i + 1, c) for c in range(1, 96)]
                                      for i in range(ws.max_row)])
-    form = CoilMasterForm(FakeSettings(lb1_index_mode="vba_raw_index"), sample_reader(), e, null_logger())
+    fs = FakeSettings(lb1_index_mode="vba_raw_index")
+    fs.search_fields = ["納入先名"]
+    form = CoilMasterForm(fs, sample_reader(), e, null_logger())
     form.initialize()
-    write(d / "lb1_initial.tsv", [[str(i)] + r.columns for i, r in enumerate(form.lb1)])
+    write(d / "lb1_initial.tsv", [[str(i)] + r.columns[:3] for i, r in enumerate(form.lb1)])
     write(d / "lb2.tsv", [[str(i)] + r.columns for i, r in enumerate(form.lb2)])
     det = [["0", "-1"] + [""] * 14]
     det += [["1", str(i)] + [v for _, _, v in form.detail_values(r.data_row)] for i, r in enumerate(form.lb1)]

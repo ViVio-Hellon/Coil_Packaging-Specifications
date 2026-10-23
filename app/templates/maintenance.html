@@ -24,10 +24,8 @@
 
 <main class="page">
   <section class="panel">
-    <h1>マスタ整備（取込前データの整形）</h1>
-    <p class="muted">VBA「modCoilMaster」の <b>DeleteRowsWithMultipleConditions</b>（条件削除・重複削除）と
-      <b>SuperCleanColumn93</b>（93列目の日付表記の整形）を Web 化したものです。
-      Excel で開いていたシートを CSV で保存して取り込んでください。結果はこの PC のフォルダーへ保存します（ブラウザーのダウンロードは使いません）。</p>
+    <h1>マスタ整備</h1>
+    <p class="muted">包装仕様表示の設定（データの場所・よく使う包装仕様書№）と、取込前データの整形を行います。</p>
 
     <h2>包装仕様表示で使うデータの場所</h2>
     <p class="muted">包装仕様表示画面が読み込む Access ファイルです（VBA の PATH_AIM_参照 ＋ DB_FILE）。
@@ -47,6 +45,25 @@
     </div>
     <div id="path-result" class="muted" aria-live="polite"></div>
 
+    <h2>よく使う包装仕様書№（包装仕様表示の右の一覧）</h2>
+    <p class="muted">1 行に 1 つ（カンマ区切りでも可）。この順で右の一覧に並びます。［確認］で今のデータにある№か、どの納入先かを確かめられます。
+      保存すると次に包装仕様表示画面を開いたときから使われます。</p>
+    <div class="nos-wrap">
+      <textarea id="nos" class="nos-input" spellcheck="false" aria-label="よく使う包装仕様書№"></textarea>
+      <div class="nos-check" id="nos-check" aria-live="polite"><p class="muted" style="padding:8px">［確認］を押すと、ここに結果が出ます。</p></div>
+    </div>
+    <div class="btnrow">
+      <button type="button" class="btn" id="btn-nos-check">確認</button>
+      <button type="button" class="btn primary" id="btn-nos-save">保存</button>
+      <button type="button" class="btn" id="btn-nos-reset">現在の設定に戻す</button>
+      <span id="nos-result" class="muted"></span>
+    </div>
+
+    <h2>取込前データの整形（VBA の整備マクロ）</h2>
+    <p class="muted">VBA「modCoilMaster」の <b>DeleteRowsWithMultipleConditions</b>（条件削除・重複削除）と
+      <b>SuperCleanColumn93</b>（93列目の日付表記の整形）です。
+      Excel で開いていたシートを CSV で保存して取り込んでください。結果はこの PC のフォルダーへ保存します（ブラウザーのダウンロードは使いません）。</p>
+
     <h2>1. 取込</h2>
     <div class="btnrow">
       <input type="file" id="file" accept=".csv,text/csv">
@@ -61,8 +78,8 @@
       <button type="button" class="btn" id="btn-reset" disabled>取込直後の状態に戻す</button>
     </div>
     <ul class="muted">
-      <li>条件削除：88列目が空白・「****」、6列目が空白、12列目が「コイル」以外の行を削除（88列目の最終行まで）。続けて 88 列目の重複を削除（1～88 列の範囲内のみ。Excel の RemoveDuplicates と同じ）。</li>
-      <li>93列目の整形：全角→半角（StrConv vbNarrow）後、先頭の日付表記（20211118／2021.11.18／2021 8/13 など）を「yyyy/m/d」形式へ。</li>
+      <li>条件削除：88列目が空白・「****」、6列目が空白、12列目が「コイル」以外の行を削除（88列目の最終行まで）。続けて 88 列目が重複する行を、最初の 1 行を残して<b>行ごと</b>削除（VBA では 89 列目以降がずれていた点を改善）。</li>
+      <li>93列目の整形：全角の英数字・記号・空白を半角にしてから、先頭の日付表記（20211118／2021.11.18／2021、11、18／2021 8/13 など）を「yyyy/m/d」形式へ。カタカナは全角のまま（VBA では半角カナになっていた点を改善）。</li>
     </ul>
     <div id="result"></div>
 

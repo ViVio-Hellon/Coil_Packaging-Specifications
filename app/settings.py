@@ -32,7 +32,8 @@ class CoilMasterSettings:
     dump_file: Path
     cscript_paths: List[str]
     cscript_timeout_sec: int
-    lb1_index_mode: str              # selected_row（修正） / vba_raw_index（VBA と同じ不具合を再現）
+    lb1_index_mode: str              # selected_row（修正） / vba_raw_index（VBA と同じ不具合を再現。照合用）
+    search_fields: List[str] = field(default_factory=lambda: ["納入先名", "用途名", "包装仕様書№"])
 
     @property
     def db_path(self) -> str:
@@ -56,8 +57,17 @@ class MaintenanceSettings:
     preview_rows: int = 200
     max_upload_mb: int = 50
     duplicate_compare: str = "ignore_case"
+    duplicate_scope: str = "row"       # row（重複行を丸ごと削除） / excel_range（VBA と同じく 1～88 列だけ詰める）
+    narrow_mode: str = "intent"        # intent（英数・記号・空白だけ半角） / vba（StrConv vbNarrow と同じ）
     sessions_max: int = 5
     extra: dict = field(default_factory=dict)
+
+
+def _str_list(data: dict, key: str, path: Path, default: List[str]) -> List[str]:
+    value = data.get(key, default)
+    if not isinstance(value, list) or not value or not all(isinstance(v, str) and v for v in value):
+        raise ConfigError(path, "%s は文字列の配列で指定してください" % key)
+    return value
 
 
 def load_coilmaster_settings() -> CoilMasterSettings:
@@ -93,6 +103,7 @@ def load_coilmaster_settings() -> CoilMasterSettings:
         cscript_paths=paths,
         cscript_timeout_sec=timeout,
         lb1_index_mode=mode,
+        search_fields=_str_list(data, "search_fields", path, ["納入先名", "用途名", "包装仕様書№"]),
     )
 
 
@@ -127,7 +138,13 @@ def load_maintenance_settings() -> MaintenanceSettings:
         max_upload_mb=int(data.get("max_upload_mb", 50)),
         duplicate_compare=_str(data, "duplicate_compare", path, "ignore_case"),
         sessions_max=int(data.get("sessions_max", 5)),
+        duplicate_scope=_str(data, "duplicate_scope", path, "row"),
+        narrow_mode=_str(data, "narrow_mode", path, "intent"),
     )
+    if s.duplicate_scope not in ("row", "excel_range"):
+        raise ConfigError(path, "duplicate_scope は row または excel_range を指定してください")
+    if s.narrow_mode not in ("intent", "vba"):
+        raise ConfigError(path, "narrow_mode は intent または vba を指定してください")
     if s.duplicate_compare not in ("ignore_case", "exact"):
         raise ConfigError(path, "duplicate_compare は ignore_case または exact を指定してください")
     if s.preview_rows <= 0 or s.max_upload_mb <= 0 or s.sessions_max <= 0:

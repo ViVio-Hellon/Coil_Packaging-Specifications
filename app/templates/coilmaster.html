@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
-<title>コイル包装仕様マスタ - {{app_name}}</title>
+<title>包装仕様表示 - {{app_name}}</title>
 <link rel="stylesheet" href="/static/css/app.css">
 </head>
 <body data-boot="{{boot_json}}" data-page="coilmaster">
@@ -26,29 +26,56 @@
   </span>
 </div>
 
-<main class="page">
-  <section class="form-window" aria-labelledby="form-title">
-    <div class="form-titlebar"><span id="form-title">コイル包装仕様マスタ</span></div>
-    <div class="form-body">
-      <div class="lists">
-        <div class="list-col list-col-1" id="lb1-wrap">
-          <div class="search-row" id="search-row">
-            <input id="txSearch" type="text" autocomplete="off" spellcheck="false" aria-labelledby="search-label">
-            <label id="search-label" for="txSearch">納入先 検索</label>
-          </div>
-          <div class="lb-head blue cols-3" id="lb1-head"></div>
-          <div id="lbCoil" class="listbox cols-3" role="listbox" tabindex="0" aria-label="納入先一覧"></div>
+<main class="cm">
+  <div class="cm-toolbar">
+    <div class="search">
+      <svg class="search-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input id="txSearch" type="search" autocomplete="off" spellcheck="false"
+             placeholder="納入先・用途・包装仕様書№で検索（全角/半角・カナ/かな どちらでも）" aria-label="検索">
+      <button type="button" id="btn-clear" class="search-clear" title="検索を消す（Esc）" aria-label="検索を消す" hidden>×</button>
+    </div>
+    <div class="cm-count" id="lb1-count" aria-live="polite"></div>
+    <div class="cm-data">
+      <span id="data-info" class="muted"></span>
+      <button type="button" class="btn" id="btn-refresh" title="Access から最新のデータを読み直します">最新に更新</button>
+    </div>
+  </div>
+
+  <div class="cm-lists">
+    <section class="lcard" aria-labelledby="lb1-title">
+      <div class="lcard-head blue"><h2 id="lb1-title">納入先一覧</h2><span class="lcard-count" id="lb1-total"></span></div>
+      <div class="lcard-cols cols-4" id="lb1-head"></div>
+      <div id="lbCoil" class="listbox cols-4" role="listbox" tabindex="0" aria-labelledby="lb1-title"></div>
+      <div class="lcard-empty" id="lb1-empty" hidden></div>
+    </section>
+    <section class="lcard" aria-labelledby="lb2-title">
+      <div class="lcard-head green"><h2 id="lb2-title">よく使う包装仕様書№</h2><span class="lcard-count" id="lb2-total"></span></div>
+      <div class="lcard-cols cols-2" id="lb2-head"></div>
+      <div id="lbCoilFilter" class="listbox cols-2" role="listbox" tabindex="0" aria-labelledby="lb2-title"></div>
+      <details class="lcard-foot" id="lb2-missing" hidden><summary></summary><p></p></details>
+    </section>
+  </div>
+
+  <section class="dcard" aria-label="包装仕様">
+    <div class="sel" id="sel">
+      <div class="sel-empty" id="sel-empty">一覧から納入先を選ぶと、ここに包装仕様が表示されます。</div>
+      <div class="sel-main" id="sel-main" hidden>
+        <div class="sel-who">
+          <div class="sel-name" id="sel-nyu"></div>
+          <div class="sel-tags"><span class="tag" id="sel-yoto"></span><span class="tag" id="sel-kubun"></span></div>
         </div>
-        <div class="list-col list-col-2" id="lb2-wrap">
-          <div class="search-spacer" aria-hidden="true"></div>
-          <div class="lb-head green cols-2" id="lb2-head"></div>
-          <div id="lbCoilFilter" class="listbox cols-2" role="listbox" tabindex="0" aria-label="指定包装仕様書№一覧"></div>
+        <div class="sel-no">
+          <div class="sel-no-label">包装仕様書№</div>
+          <div class="sel-no-value" id="sel-no"></div>
+          <div class="sel-actions">
+            <button type="button" class="btn primary" id="btn-open" title="">コピーして閲覧を開く</button>
+            <button type="button" class="btn" id="btn-copy">コピー</button>
+          </div>
         </div>
       </div>
-      <div id="details" class="details"></div>
-      <div id="loading" class="loading" hidden><span class="spinner" aria-hidden="true"></span><span class="loading-text">読み込んでいます…</span></div>
     </div>
-    <div class="form-status" id="data-info" aria-live="polite"></div>
+    <div id="details" class="details"></div>
+    <div id="loading" class="loading" hidden><span class="spinner" aria-hidden="true"></span><span class="loading-text">読み込んでいます…</span></div>
   </section>
 </main>
 

@@ -51,7 +51,8 @@ def build_services(core: CoreContext) -> AppServices:
                                    settings.provider, applog)
     out_dir = Path(maint.output_dir) if maint.output_dir else core.paths.output_dir
     maintenance = MaintenanceService(engine, out_dir, maint.preview_rows, maint.max_upload_mb,
-                                     maint.duplicate_compare, maint.sessions_max, applog)
+                                     maint.duplicate_compare, maint.sessions_max, applog,
+                                     maint.duplicate_scope, maint.narrow_mode)
     return AppServices(core, settings, compat, maint, engine, reader, FormStore(), maintenance)
 
 

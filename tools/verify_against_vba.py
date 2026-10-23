@@ -1,5 +1,9 @@
 """VBA の実行結果（基準データ）と Python 実装を照合する。
 
+Web 版は VBA の良い点を残しつつ改善しているため、照合では「VBA 互換モード」
+（検索は納入先名のみ・行対応そのまま・重複削除は 1～88 列・StrConv 経由の半角化）で
+核となるロジック（並び順・右一覧・詳細・削除条件・日付整形・文字列比較）が VBA と一致するかを確かめる。
+
   python tools/verify_against_vba.py <基準データのフォルダー> [--report ファイル] [--show 20]
 
 基準データは tools/vba/modMigrationVerify.bas の ExportGoldenAll（または
@@ -241,6 +245,7 @@ def compare_sheets(chk: Check, got: Worksheet, want: Worksheet, limit: int) -> N
 
 
 def check_cleaning(gdir: Path, rep: Report, engine: TextEngine, dup_mode: str, limit: int) -> None:
+    """整備マクロの核となる判定を VBA 互換モードで照合する（本番の既定は改善版）。"""
     rows = read_golden(gdir / "clean93.tsv")
     chk = rep.new("SuperCleanColumn93（1セル変換）")
     if rows is None:
@@ -248,7 +253,7 @@ def check_cleaning(gdir: Path, rep: Report, engine: TextEngine, dup_mode: str, l
     else:
         for r in rows:
             src, want = s(r[0]), s(r[1])
-            got = clean_revision_text(src, engine) if src != "" else ""
+            got = clean_revision_text(src, engine, "vba") if src != "" else ""
             chk.add(got == want, lambda: "%s: VBA=%s Python=%s" % (show(src), show(want), show(got)), limit)
 
     rin, rout = read_golden(gdir / "deleterows_in.tsv"), read_golden(gdir / "deleterows_out.tsv")
@@ -257,20 +262,20 @@ def check_cleaning(gdir: Path, rep: Report, engine: TextEngine, dup_mode: str, l
         chk.skipped = "deleterows_in/out.tsv がありません"
     else:
         ws = sheet_from_dump(rin)
-        delete_rows_with_multiple_conditions(ws, engine, dup_mode)
+        delete_rows_with_multiple_conditions(ws, engine, dup_mode, "excel_range")
         compare_sheets(chk, ws, sheet_from_dump(rout), limit)
 
     sin = read_golden(gdir / "sheet_in.tsv")
     if sin is not None:
         after, out = read_golden(gdir / "sheet_after_delete.tsv"), read_golden(gdir / "sheet_out.tsv")
         ws = sheet_from_dump(sin)
-        delete_rows_with_multiple_conditions(ws, engine, dup_mode)
+        delete_rows_with_multiple_conditions(ws, engine, dup_mode, "excel_range")
         compare_sheets(rep.new("実データ: 条件削除・重複削除"), ws, sheet_from_dump(after or []), limit)
-        super_clean_column93(ws, engine)
+        super_clean_column93(ws, engine, "vba")
         chk = rep.new("実データ: 93列目の整形")
         compare_sheets(chk, ws, sheet_from_dump(out or []), limit)
         rep.notes.append("実データの 93 列目は Excel が日付に自動変換して書き戻すため、"
-                         "「2021/1/5」と「2021/01/05」のような表記差は Excel 側の型変換です（不明点 No.5）")
+                         "「2021/1/5」と「2021/01/05」のような表記差は Excel 側の型変換です（改善点と確認事項 D）")
 
 
 # ---------------------------------------------------------------------------- 画面
@@ -297,7 +302,9 @@ def check_form(gdir: Path, rep: Report, settings, reader, make_engine: Callable[
     log = logging.getLogger("verify")
     log.addHandler(logging.NullHandler())
     log.propagate = False
-    settings.lb1_index_mode = "vba_raw_index"       # VBA と同じ行対応で比較する
+    # VBA と同じ条件で比較する（行対応はそのまま・検索は納入先名だけ）。本番画面は改善版の設定で動く
+    settings.lb1_index_mode = "vba_raw_index"
+    settings.search_fields = ["納入先名"]
     engine = make_engine()
     form = CoilMasterForm(settings, reader, engine, log)
     form.initialize()
@@ -306,7 +313,7 @@ def check_form(gdir: Path, rep: Report, settings, reader, make_engine: Callable[
     if form.lb1 is None:
         rep.new("coilmaster 画面").skipped = "Python 側でデータを読み込めませんでした"
         return
-    py_lb1 = [tuple(r.columns) for r in form.lb1]
+    py_lb1 = [tuple(r.columns[:3]) for r in form.lb1]   # VBA の LB1 は 3 列（Web 版は№も表示）
     vba_lb1 = [tuple(s(v) for v in r[1:4]) for r in lb1_rows]
     if len(py_lb1) != len(vba_lb1):
         rep.notes.append("件数が違います（VBA=%d, Python=%d）。基準データ作成後に Access が更新された可能性があります"
@@ -344,17 +351,17 @@ def check_form(gdir: Path, rep: Report, settings, reader, make_engine: Callable[
 
     filt = read_golden(gdir / "filter.tsv") or []
     sel = {s(r[0]): r for r in (read_golden(gdir / "filter_select.tsv") or [])}
-    chk = rep.new("検索 FilterLB1（%s）" % current["instr_mode"])
+    chk = rep.new("検索 FilterLB1（%s）" % current["instr_mode"], info=True)   # Web 版は表記ゆれに強い検索へ改善
     alt_mode = [m for m in INSTR_MODES if m != current["instr_mode"]][0]
     alt_engine = make_engine(instr_mode=alt_mode)
     alt = rep.new("検索 FilterLB1（%s）" % alt_mode, info=True)
-    chk_sel = rep.new("検索後に先頭行を選択した時の詳細")
+    chk_sel = rep.new("検索後に先頭行を選択した時の詳細（VBA 再現モード）")
     bug = rep.new("参考: 検索後の選択で正しい行が出た数", info=True)   # 不一致 = VBA の不具合で別の行を表示
     for r in filt:
         k, kw, want_count = s(r[0]), s(r[1]), int(s(r[2]))
         want_idx = [x for x in s(r[3]).split(",") if x != ""]
         form.filter_lb1(kw)
-        got_idx = greedy_map([tuple(x.columns) for x in form.lb1], py_lb1)
+        got_idx = greedy_map([tuple(x.columns[:3]) for x in form.lb1], py_lb1)
         chk.add(got_idx == want_idx and want_count == len(form.lb1),
                 lambda: "kw=%s: VBA=%d件 Python=%d件" % (show(kw), want_count, len(form.lb1)), limit)
         alt_idx = [str(i) for i, row in enumerate(py_lb1) if kw == "" or alt_engine.instr(row[0], kw) > 0]
@@ -368,8 +375,7 @@ def check_form(gdir: Path, rep: Report, settings, reader, make_engine: Callable[
             bug.add(form.lb1[0].data_row == 0,
                     lambda: "kw=%s: 選択した「%s」ではなく先頭行「%s」の内容を表示" % (
                         show(kw), form.lb1[0].columns[0], py_lb1[0][0] if py_lb1 else ""), limit)
-    if alt.total and alt.ok > chk.ok:
-        rep.recommend.append('vba_compat.json: "instr_mode": "%s"（検索結果で一致が多い）' % alt_mode)
+    rep.notes.append("検索は Web 版で改善（用途名・№も対象、表記ゆれに強い一致）しているため、VBA との差は[情報]として表示します")
 
 
 def _labels():

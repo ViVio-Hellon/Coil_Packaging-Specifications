@@ -14,5 +14,10 @@
       "%SystemRoot%\\SysWOW64\\cscript.exe"
     ],
     "timeout_sec": 120
-  }
+  },
+  "search_fields": [
+    "納入先名",
+    "用途名",
+    "包装仕様書№"
+  ]
 }

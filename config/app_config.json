@@ -1,7 +1,7 @@
 {
   "app_id": "CoilPackagingSpec",
   "app_name": "コイル包装仕様表示",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "host": "127.0.0.1",
   "port": 18765,
   "port_fallback_count": 5,

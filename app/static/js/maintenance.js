@@ -29,7 +29,7 @@
     if (info.history && info.history.length) {
       items.push(['実行履歴', info.history.map(function (h) {
         return h.at + ' ' + ({ delete_rows: '条件削除・重複削除', clean93: '93列目の整形', reset: '取込直後に戻す' }[h.op] || h.op) +
-          (h.exited_early ? '（対象行なしで終了）' : '');
+          (h.exited_early ? '（対象行なし）' : '');
       }).join(' → ')]);
     }
     items.forEach(function (kv) { dl.appendChild(UI.el('dt', null, kv[0])); dl.appendChild(UI.el('dd', null, kv[1])); });
@@ -76,10 +76,10 @@
     var div = UI.el('div', { 'class': 'result' + (r.exited_early ? ' warn' : '') });
     var lines = [];
     if (r.exited_early) {
-      lines.push('対象行がないため処理せず終了しました（VBA と同じく完了メッセージは表示しません）。最終行=' + d.last_row);
+      lines.push('処理する行がありませんでした（' + (r.op === 'clean93' ? '93' : '88') + '列目にデータがありません）。');
     } else if (r.op === 'delete_rows') {
       lines.push('条件による削除: ' + d.deleted.length + ' 行（88列目の最終行 = ' + d.last_row + '）');
-      lines.push('88列目の重複による削除: ' + d.duplicates.length + ' 行（削除後の最終行 = ' + d.last_row_after_delete + '）');
+      lines.push('88列目の重複による削除: ' + d.duplicates.length + ' 行');
       if (d.duplicates.length) { lines.push('※ ' + d.range_note); }
       d.deleted.slice(0, 200).forEach(function (x) {
         lines.push('  ' + x.row + '行目 [' + x.key + '] ' + x.reasons.join('・'));
@@ -135,7 +135,7 @@
       renderPreview(r.preview);
       renderResult(r);
       setBusy(false);
-      if (r.message) { return UI.showMessage({ kind: 'information', title: 'Microsoft Excel', text: r.message }); }
+      UI.toast(r.message || '処理する行がありませんでした', 4000);
     }, function (e) { setBusy(false); fail(e); });
   }
 
@@ -212,8 +212,56 @@
     }, function (e) { pathMessage(e.message, 'warn'); });
   }
 
+  /* ---------------- よく使う包装仕様書№ ---------------- */
+  var savedNos = '';
+
+  function showNos(nos) {
+    savedNos = nos.join('\n');
+    $('nos').value = savedNos;
+    $('nos').classList.remove('changed');
+  }
+
+  function checkNos() {
+    var box = $('nos-check');
+    box.innerHTML = '<p class="muted" style="padding:8px">確認しています…</p>';
+    UI.post('/api/maintenance/filter-nos/check', { text: $('nos').value }).then(function (r) {
+      var t = UI.el('table', { 'class': 'grid' });
+      var head = UI.el('tr');
+      ['№', '結果', '納入先名'].forEach(function (h) { head.appendChild(UI.el('th', null, h)); });
+      var thead = UI.el('thead'); thead.appendChild(head); t.appendChild(thead);
+      var tb = UI.el('tbody');
+      var miss = 0;
+      r.items.forEach(function (it) {
+        var tr = UI.el('tr');
+        tr.appendChild(UI.el('td', null, it.no));
+        var td = UI.el('td');
+        td.appendChild(UI.el('span', { 'class': 'badge ' + (it.found ? 'ok' : 'warn') }, it.found ? 'あり' : 'データに無い'));
+        tr.appendChild(td);
+        tr.appendChild(UI.el('td', null, it.nyu));
+        tb.appendChild(tr);
+        if (!it.found) { miss++; }
+      });
+      t.appendChild(tb);
+      box.textContent = '';
+      box.appendChild(t);
+      $('nos-result').textContent = r.items.length + ' 件中 ' + (r.items.length - miss) + ' 件が右の一覧に出ます';
+    }, function (e) { box.textContent = ''; box.appendChild(UI.el('div', { 'class': 'result warn' }, e.message)); });
+  }
+
+  function saveNos() {
+    UI.post('/api/maintenance/filter-nos', { text: $('nos').value }).then(function (r) {
+      showNos(r.nos);
+      $('nos-result').textContent = r.nos.length + ' 件を保存しました。次に包装仕様表示画面を開いたときから使われます。';
+    }, function (e) { $('nos-result').textContent = e.message; });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     ConnectionMonitor.start();
+    UI.get('/api/maintenance/filter-nos').then(function (r) { showNos(r.nos); }, function () {});
+    $('nos').addEventListener('input', function () { $('nos').classList.toggle('changed', $('nos').value !== savedNos); });
+    $('btn-nos-check').addEventListener('click', checkNos);
+    $('btn-nos-save').addEventListener('click', saveNos);
+    $('btn-nos-reset').addEventListener('click', function () { $('nos').value = savedNos; $('nos').classList.remove('changed'); });
     UI.get('/api/maintenance/db-path').then(showPath, function () {});
     $('db-folder').addEventListener('input', markChanged);
     $('db-file').addEventListener('input', markChanged);
@@ -233,8 +281,7 @@
     $('btn-prev').addEventListener('click', function () { page(-1); });
     $('btn-next').addEventListener('click', function () { page(1); });
     UI.get('/api/maintenance/settings').then(function (s) {
-      $('outdir').textContent = '保存先: ' + s.output_dir + '　／　文字列処理: ' + s.engine.engine +
-        '（StrConv=' + s.engine.strconv_mode + '）';
+      $('outdir').textContent = '保存先: ' + s.output_dir;
     }, function () {});
     setBusy(false);
   });

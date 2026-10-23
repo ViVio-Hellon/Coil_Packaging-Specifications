@@ -1,7 +1,7 @@
 {
   "text_engine": "auto",
   "locale": "",
-  "instr_mode": "window",
+  "instr_mode": "nls_find",
   "strconv_mode": "ansi_roundtrip",
   "trim_chars": " \u3000",
   "dict_mode": "text_compare"

@@ -93,15 +93,27 @@ class DeleteRows(unittest.TestCase):
         res = delete_rows_with_multiple_conditions(ws, self.e)
         self.assertEqual(res.details["duplicates"], [3])
         self.assertEqual([ws.cell(r, 1) for r in range(2, 5)], ["1", "3", "4"])
-        self.assertEqual(ws.cell(5, 1), "")                  # 範囲内の下端は空になる
+        self.assertEqual(ws.max_row, 4)
 
-    def test_duplicate_removal_does_not_move_columns_beyond_88(self):
-        """Excel の RemoveDuplicates は範囲（1～88列）外のセルを動かさない（VBA と同じ結果）。"""
+    def test_duplicate_rows_removed_whole_by_default(self):
+        """既定（改善）: 重複行は行ごと削除し、89 列目以降も一緒に消える（ずれない）。"""
+        ws = Worksheet([HEADER,
+                        make_row(c88="A", c89="a89", c93="a93", c1="A1"),
+                        make_row(c88="a", c89="dup89", c93="dup93", c1="DUP"),
+                        make_row(c88="B", c89="b89", c93="b93", c1="B1")])
+        res = delete_rows_with_multiple_conditions(ws, self.e)
+        self.assertEqual(res.details["duplicates"], [3])
+        self.assertEqual(ws.max_row, 3)
+        self.assertEqual([(ws.cell(r, 1), ws.cell(r, 89), ws.cell(r, 93)) for r in (2, 3)],
+                         [("A1", "a89", "a93"), ("B1", "b89", "b93")])
+
+    def test_duplicate_removal_excel_range_mode(self):
+        """VBA 互換モード: Excel の RemoveDuplicates は範囲（1～88列）外のセルを動かさない。"""
         ws = Worksheet([HEADER,
                         make_row(c88="A", c89="a89", c93="a93", c1="A1"),
                         make_row(c88="A", c89="dup89", c93="dup93", c1="DUP"),
                         make_row(c88="B", c89="b89", c93="b93", c1="B1")])
-        delete_rows_with_multiple_conditions(ws, self.e)
+        delete_rows_with_multiple_conditions(ws, self.e, "ignore_case", "excel_range")
         self.assertEqual([ws.cell(r, 1) for r in (2, 3, 4)], ["A1", "B1", ""])
         self.assertEqual([ws.cell(r, 88) for r in (2, 3, 4)], ["A", "B", ""])
         self.assertEqual([ws.cell(r, 89) for r in (2, 3, 4)], ["a89", "dup89", "b89"])   # ずれたまま
@@ -112,7 +124,21 @@ class CleanColumn93(unittest.TestCase):
     def setUp(self):
         self.e = engine()
 
-    def test_patterns(self):
+    def test_improved_defaults(self):
+        """既定（改善）: 英数・記号・空白だけ半角。カタカナは全角のまま、「、」区切りの日付も整形できる。"""
+        cases = [
+            ("２０２１、１１、１８", "2021/11/18"),
+            ("２０２１．１１．１８　改訂", "2021/11/18 改訂"),
+            ("ポリシート交換", "ポリシート交換"),
+            ("2021. 8. 3 サイズ4.5", "2021/8/3 サイズ4.5"),
+            ("ＡＢＣ　２０２１", "ABC 2021"),
+            ("20211118 新規", "2021/11/18 新規"),
+        ]
+        for src, want in cases:
+            with self.subTest(src=src):
+                self.assertEqual(clean_revision_text(src, self.e), want)
+
+    def test_patterns_vba_mode(self):
         cases = [
             ("20211118 新規", "2021/11/18 新規"),                 # パターンA
             ("2021.11.18 改訂", "2021/11/18 改訂"),               # パターンB
@@ -132,7 +158,7 @@ class CleanColumn93(unittest.TestCase):
         ]
         for src, want in cases:
             with self.subTest(src=src):
-                self.assertEqual(clean_revision_text(src, self.e), want)
+                self.assertEqual(clean_revision_text(src, self.e, "vba"), want)
 
     def test_sheet_run(self):
         ws = Worksheet([HEADER, make_row(c93="20211118"), make_row(c93=""), make_row(c93="2021.1.2"),

@@ -402,12 +402,9 @@ class FallbackEngine(TextEngine):
         return 0
 
     def _instr_find(self, hay: str, needle: str) -> int:
-        target = self._norm(needle)
-        for i in range(len(hay)):
-            for j in range(i + 1, len(hay) + 1):
-                if self._norm(hay[i:j]) == target:
-                    return i + 1
-        return 0
+        # 近似: 正規化した文字列どうしで探す（位置は目安。一致の有無だけが使われる）
+        idx = self._norm(hay).find(self._norm(needle))
+        return idx + 1 if idx >= 0 else 0
 
     def strconv_narrow(self, text: str) -> str:
         if self.strconv_mode == "ansi_roundtrip":
@@ -421,6 +418,20 @@ class FallbackEngine(TextEngine):
                     chars.append("?" * (2 if ord(ch) > 0xFFFF else 1))
             text = "".join(chars)
         return "".join(_TO_HALF.get(ch, ch) for ch in text)
+
+
+def narrow_alnum(text: str) -> str:
+    """全角の英数字・記号・空白だけを半角にする（カタカナや「、」はそのまま）。"""
+    out = []
+    for ch in text:
+        cp = ord(ch)
+        if 0xFF01 <= cp <= 0xFF5E:
+            out.append(chr(cp - 0xFEE0))
+        elif ch == "\u3000":
+            out.append(" ")
+        else:
+            out.append(ch)
+    return "".join(out)
 
 
 def create_engine(locale_name: str = "", instr_mode: str = "window", strconv_mode: str = "ansi_roundtrip",

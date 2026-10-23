@@ -181,8 +181,55 @@ def register(web: WebApp, services) -> None:
         data.update(before=before, backup=str(backup))
         return Response.json(data)
 
+    # ------------------------------------------------------------------ 右一覧（よく使う包装仕様書№）
+    def split_nos(text: str):
+        return [t.strip() for t in re.split(r"[,\s、，]+", text) if t.strip()]
+
+    @web.router.route("GET", "/api/maintenance/filter-nos")
+    def get_filter_nos(req: Request) -> Response:
+        return Response.json({"ok": True, "nos": split_nos(cm.filter_nos)})
+
+    @web.router.route("POST", "/api/maintenance/filter-nos/check")
+    def check_filter_nos(req: Request) -> Response:
+        """指定した№が今のデータにあるか確認する（右一覧に出るかどうか）。"""
+        body = req.json_obj()
+        nos = split_nos(str(body.get("text", "")))
+        with core.jobs.track("指定№の確認"):
+            try:
+                t = services.reader.read_table(cm.db_path, cm.table_name)
+            except AccessReadError as exc:
+                raise HttpError(502, "データを読み込めません: %s（Err=%s）" % (exc.description, exc.number), "read_failed")
+        try:
+            ci = [services.engine.compare(f, "包装仕様書№") for f in t.field_names].index(0)
+            cn = [services.engine.compare(f, "納入先名") for f in t.field_names].index(0)
+        except ValueError:
+            raise HttpError(422, "包装仕様マスタに「包装仕様書№」または「納入先名」の項目がありません", "no_field")
+        result = []
+        for no in nos:
+            hit = next((r for r in t.rows if services.engine.compare(services.engine.trim(r[ci] or ""), no) == 0), None)
+            result.append({"no": no, "found": hit is not None, "nyu": (hit[cn] or "") if hit else ""})
+        return Response.json({"ok": True, "items": result})
+
+    @web.router.route("POST", "/api/maintenance/filter-nos")
+    def save_filter_nos(req: Request) -> Response:
+        nos = split_nos(str(req.json_obj().get("text", "")))
+        if not nos:
+            raise HttpError(400, "包装仕様書№を 1 つ以上入力してください", "empty")
+        if len(nos) > 500 or any(len(n) > 40 or "," in n for n in nos):
+            raise HttpError(400, "包装仕様書№の指定が正しくありません", "bad_nos")
+        text = ",".join(nos)
+        try:
+            backup = update_json(config_dir() / "coilmaster.json", {"filter_nos": text}, core.paths.backup)
+        except OSError as exc:
+            raise HttpError(500, "設定ファイルに保存できませんでした（書き込み権限を確認してください）: %s" % exc,
+                            "save_failed")
+        cm.filter_nos = text
+        applog.info("[指定№] 変更 %d 件（変更前の設定: %s）", len(nos), backup)
+        return Response.json({"ok": True, "nos": nos, "backup": str(backup)})
+
     @web.router.route("GET", "/api/maintenance/settings")
     def settings(req: Request) -> Response:
         return Response.json({"ok": True, "output_dir": str(svc.output_dir), "engine": services.engine.describe(),
-                              "duplicate_compare": svc.duplicate_compare, "max_upload_mb":
-                              svc.max_upload_bytes // 1024 // 1024})
+                              "duplicate_compare": svc.duplicate_compare, "duplicate_scope": svc.duplicate_scope,
+                              "narrow_mode": svc.narrow_mode,
+                              "max_upload_mb": svc.max_upload_bytes // 1024 // 1024})

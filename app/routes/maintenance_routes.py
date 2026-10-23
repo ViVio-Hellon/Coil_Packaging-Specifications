@@ -105,6 +105,13 @@ def register(web: WebApp, services) -> None:
             return Response.json({"ok": True, "info": session.info(),
                                   "preview": session.preview(0, svc.preview_rows)})
 
+    @web.router.route("GET", "/api/maintenance/{sheet_id}/info")
+    def info(req: Request) -> Response:
+        session = get_session(req)
+        with session.lock:
+            return Response.json({"ok": True, "info": session.info(),
+                                  "preview": session.preview(0, svc.preview_rows)})
+
     @web.router.route("GET", "/api/maintenance/{sheet_id}/preview")
     def preview(req: Request) -> Response:
         session = get_session(req)
@@ -156,7 +163,7 @@ def register(web: WebApp, services) -> None:
             return Response.json(result)
         with core.jobs.track("パスの接続確認"):
             try:
-                t = services.reader.read_table(path, cm.table_name)
+                t = services.reader.read_table(path, cm.table_name, force=True)
                 result.update(connected=True, rows=len(t.rows), fields=len(t.field_names), read_ms=t.read_ms,
                               warnings=t.warnings)
             except AccessReadError as exc:

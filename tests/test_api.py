@@ -161,6 +161,24 @@ class ApiTest(unittest.TestCase):
         st, r, _ = self.req("GET", "/api/coilmaster/%s/state" % fid)
         self.assertEqual((st, r["code"]), (404, "form_not_found"))
 
+    def test_open_uses_cache_and_refresh_reads(self):
+        """タブを行き来して開き直しても Access を読み直さない。［最新に更新］では読み直す。"""
+        logf = self.core.paths.logs / "app.log"
+        self.req("POST", "/api/coilmaster/open", {"refresh": True})
+        n0 = logf.read_text(encoding="utf-8").count("一時保存のデータを使用")
+        st, a, _ = self.req("POST", "/api/coilmaster/open", {})
+        st, b, _ = self.req("POST", "/api/coilmaster/open", {})
+        self.assertEqual(logf.read_text(encoding="utf-8").count("一時保存のデータを使用"), n0 + 2)
+        self.assertEqual(a["data_info"]["loaded_at"], b["data_info"]["loaded_at"])
+        self.req("POST", "/api/coilmaster/open", {"refresh": True})
+        self.assertEqual(logf.read_text(encoding="utf-8").count("一時保存のデータを使用"), n0 + 2)
+        # 前の画面状態（検索・選択）をそのまま取得できる
+        fid = a["form_id"]
+        self.req("POST", "/api/coilmaster/%s/filter" % fid, {"keyword": "russia"})
+        self.req("POST", "/api/coilmaster/%s/select" % fid, {"lb": "1", "index": 0})
+        st, s, _ = self.req("GET", "/api/coilmaster/%s/state" % fid)
+        self.assertEqual((s["search_text"], s["lb1_index"], s["summary"]["no"]), ("russia", 0, "7C1167"))
+
     # ------------------------------------------------------------------ パス設定（マスタ整備画面）
     def test_db_path_setting(self):
         from app_core.config import config_dir

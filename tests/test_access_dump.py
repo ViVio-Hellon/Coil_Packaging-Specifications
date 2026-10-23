@@ -83,6 +83,43 @@ class Readers(unittest.TestCase):
         self.assertEqual(cm.exception.stage, "CSCRIPT")
 
 
+class CachedReaderTest(unittest.TestCase):
+    def setUp(self):
+        from app.repositories.access_repository import CachedReader
+
+        class Counting:
+            calls = 0
+
+            def read_table(self, db_path, table):
+                Counting.calls += 1
+                return DumpFileReader(SAMPLE, null_logger()).read_table(db_path, table)
+
+        self.inner = Counting()
+        self.now = [100.0]
+        self.r = CachedReader(self.inner, 600, null_logger(), clock=lambda: self.now[0])
+
+    def test_reuse_within_ttl_and_force(self):
+        a = self.r.read_table("p", "t")
+        b = self.r.read_table("p", "t")
+        self.assertIs(a, b)
+        self.assertEqual(self.inner.calls, 1)
+        self.assertTrue(a.loaded_at)
+        self.r.read_table("p", "t", force=True)              # ［最新に更新］
+        self.assertEqual(self.inner.calls, 2)
+        self.now[0] += 601                                   # 期限切れ
+        self.r.read_table("p", "t")
+        self.assertEqual(self.inner.calls, 3)
+        self.r.read_table("other", "t")                      # 場所が変われば読み直す
+        self.assertEqual(self.inner.calls, 4)
+
+    def test_zero_ttl_always_reads(self):
+        from app.repositories.access_repository import CachedReader
+        r = CachedReader(self.inner, 0, null_logger())
+        r.read_table("p", "t")
+        r.read_table("p", "t")
+        self.assertEqual(self.inner.calls, 2)
+
+
 class VbscriptSource(unittest.TestCase):
     """VBScript が VBA の LoadFromAccdb と同じ接続・SQL・カーソルを使っていること。"""
 

@@ -5,7 +5,8 @@
  *   検索ボックス       → /filter
  *   一覧の選択の変更   → /select
  *   コピーして閲覧を開く → 包装仕様書№をコピーし閲覧 URL を開く（VBA の包装仕様書№クリックと同じ）
- *   最新に更新         → 画面を開き直し、検索文字と選択中の№を復元
+ *   最新に更新         → Access から読み直し、検索文字と選択中の№を復元
+ *   タブを移って戻ったとき → 前の画面状態をそのまま表示（Access は読まない）
  */
 (function () {
   'use strict';
@@ -37,9 +38,33 @@
     return { search: $('txSearch').value, lb: st.summary ? lastSelectedList : null, summary: st.summary };
   }
 
-  function openForm(notice, keep) {
-    setLoading(true, '包装仕様マスタを読み込んでいます…');
-    return UI.post('/api/coilmaster/open', {}).then(function (s) {
+  /* タブ（ページ）を行き来しても同じ画面状態を使うため、画面 ID をタブごとに覚えておく */
+  var STORE_KEY = 'coilmaster.form';
+  function saveSession() {
+    try { sessionStorage.setItem(STORE_KEY, JSON.stringify({ id: formId, lb: lastSelectedList })); } catch (e) { /* noop */ }
+  }
+  function loadSession() {
+    try { return JSON.parse(sessionStorage.getItem(STORE_KEY) || 'null'); } catch (e) { return null; }
+  }
+
+  /* 前の画面状態があればそれを表示（Access は読まない）。無ければ新しく開く */
+  function resumeOrOpen() {
+    var saved = loadSession();
+    if (!saved || !saved.id) { return openForm(); }
+    return UI.get('/api/coilmaster/' + saved.id + '/state').then(function (s) {
+      lastSelectedList = saved.lb || null;
+      apply(s);
+      ['1', '2'].forEach(function (lb) {
+        var i = indexOf(lb);
+        var row = i >= 0 ? $('lb' + lb + '-r' + i) : null;
+        if (row) { row.scrollIntoView({ block: 'nearest' }); }
+      });
+    }, function () { return openForm(); });
+  }
+
+  function openForm(notice, keep, refresh) {
+    setLoading(true, refresh ? 'Access から最新のデータを読み込んでいます…' : '包装仕様マスタを読み込んでいます…');
+    return UI.post('/api/coilmaster/open', { refresh: !!refresh }).then(function (s) {
       apply(s);
       setLoading(false);
       var p = Promise.resolve();
@@ -53,13 +78,13 @@
     });
   }
 
-  function reopen(notice) {
+  function reopen(notice, refresh) {
     if (reopening) { return; }
     reopening = true;
     var keep = remember();
     queue.items.length = 0;
     filterPending = false;
-    openForm(notice, keep).then(function () { reopening = false; }, function () { reopening = false; });
+    openForm(notice, keep, refresh).then(function () { reopening = false; }, function () { reopening = false; });
   }
 
   /* 再読込前の検索文字・選択（納入先名＋包装仕様書№）を戻す */
@@ -82,6 +107,7 @@
   function apply(s) {
     st = s;
     formId = s.form_id;
+    saveSession();
     lastFilterText = s.search_text || '';
     if ($('txSearch').value !== lastFilterText) { $('txSearch').value = lastFilterText; }
     renderHeaders('lb1-head', s.lb1_headers);
@@ -195,6 +221,7 @@
     setIndex(lb, idx);
     highlight(lb, cur, idx, scroll);
     lastSelectedList = lb;
+    saveSession();
     var fid = formId;
     queue.push(function () {
       return UI.post('/api/coilmaster/' + fid + '/select', { lb: lb, index: idx }).then(function (r) {
@@ -458,18 +485,15 @@
     bindSearch();
     $('btn-open').addEventListener('click', function () { copyAndOpen(true); });
     $('btn-copy').addEventListener('click', function () { copyAndOpen(false); });
-    $('btn-refresh').addEventListener('click', function () { reopen('最新のデータを読み込みました'); });
+    $('btn-refresh').addEventListener('click', function () { reopen('Access から最新のデータを読み込みました', true); });
     ConnectionMonitor.on('restart', function () {
       reopen('アプリ（サーバー）が再起動されたため、画面を開き直しました（最新データを再読込）');
     });
     ConnectionMonitor.on('resume', onResume);
     ConnectionMonitor.on('state', function (s) { if (s.connected) { onResume(); } });
     ConnectionMonitor.start();
-    window.addEventListener('pagehide', function (e) {
-      if (!e.persisted && formId && navigator.sendBeacon) {
-        try { navigator.sendBeacon('/api/coilmaster/' + formId + '/close', new Blob(['{}'], { type: 'text/plain' })); } catch (x) { /* noop */ }
-      }
-    });
-    openForm().then(function () { $('txSearch').focus(); });
+    // 画面状態はタブを移っても使い続けるため、ページ移動では破棄しない（サーバー側で古いものから自動破棄）
+    window.addEventListener('pageshow', function (e) { if (e.persisted) { onResume(); } });
+    resumeOrOpen().then(function () { $('txSearch').focus(); });
   });
 })();

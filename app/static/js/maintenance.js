@@ -3,6 +3,11 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var sheetId = null;
+  var SHEET_KEY = 'maintenance.sheet';
+  function rememberSheet(id) {
+    sheetId = id;
+    try { if (id) { sessionStorage.setItem(SHEET_KEY, id); } else { sessionStorage.removeItem(SHEET_KEY); } } catch (e) { /* noop */ }
+  }
   var offset = 0;
   var limit = 200;
   var busy = false;
@@ -15,7 +20,7 @@
   }
 
   function fail(e) {
-    if (e && e.code === 'sheet_not_found') { sheetId = null; setBusy(false); }
+    if (e && e.code === 'sheet_not_found') { rememberSheet(null); setBusy(false); }
     UI.showMessage({ kind: 'critical', title: 'マスタ整備', text: (e && e.message) || String(e) });
   }
 
@@ -118,7 +123,7 @@
     readFile(f).then(function (b64) {
       return UI.post('/api/maintenance/load', { filename: f.name, data_b64: b64 });
     }).then(function (r) {
-      sheetId = r.info.sheet_id;
+      rememberSheet(r.info.sheet_id);
       renderInfo(r.info);
       renderPreview(r.preview);
       $('result').textContent = '';
@@ -284,5 +289,16 @@
       $('outdir').textContent = '保存先: ' + s.output_dir;
     }, function () {});
     setBusy(false);
+    // タブを移って戻ったときは、取り込んだデータをそのまま表示する
+    var saved = null;
+    try { saved = sessionStorage.getItem(SHEET_KEY); } catch (e) { saved = null; }
+    if (saved) {
+      UI.get('/api/maintenance/' + saved + '/info').then(function (r) {
+        rememberSheet(saved);
+        renderInfo(r.info);
+        renderPreview(r.preview);
+        setBusy(false);
+      }, function () { rememberSheet(null); });
+    }
   });
 })();

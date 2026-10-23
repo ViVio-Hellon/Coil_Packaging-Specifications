@@ -30,9 +30,10 @@ def register(web: WebApp, services) -> None:
     @web.router.route("POST", "/api/coilmaster/open")
     def open_form(req: Request) -> Response:
         """UserForm_Initialize（開くたびに Access から最新を読み込む）。"""
+        body = req.json_obj()
         form = CoilMasterForm(services.settings, services.reader, services.engine, applog)
         with core.jobs.track("包装仕様マスタ読込"):
-            form.initialize()
+            form.initialize(force=bool(body.get("refresh")))
         forms.add(form)
         data = form.state(include_messages=True)
         data["ok"] = True

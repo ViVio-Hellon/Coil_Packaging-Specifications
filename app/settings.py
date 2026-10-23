@@ -34,6 +34,7 @@ class CoilMasterSettings:
     cscript_timeout_sec: int
     lb1_index_mode: str              # selected_row（修正） / vba_raw_index（VBA と同じ不具合を再現。照合用）
     search_fields: List[str] = field(default_factory=lambda: ["納入先名", "用途名", "包装仕様書№"])
+    data_cache_minutes: float = 10.0  # 画面を開いたときに直近の読込データを使う時間（0 = 毎回読む）
 
     @property
     def db_path(self) -> str:
@@ -61,6 +62,13 @@ class MaintenanceSettings:
     narrow_mode: str = "intent"        # intent（英数・記号・空白だけ半角） / vba（StrConv vbNarrow と同じ）
     sessions_max: int = 5
     extra: dict = field(default_factory=dict)
+
+
+def _minutes(data: dict, key: str, path: Path, default: float) -> float:
+    value = data.get(key, default)
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
+        raise ConfigError(path, "%s は 0 以上の数で指定してください" % key)
+    return float(value)
 
 
 def _str_list(data: dict, key: str, path: Path, default: List[str]) -> List[str]:
@@ -104,6 +112,7 @@ def load_coilmaster_settings() -> CoilMasterSettings:
         cscript_timeout_sec=timeout,
         lb1_index_mode=mode,
         search_fields=_str_list(data, "search_fields", path, ["納入先名", "用途名", "包装仕様書№"]),
+        data_cache_minutes=_minutes(data, "data_cache_minutes", path, 10.0),
     )
 
 

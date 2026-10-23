@@ -208,3 +208,43 @@ class DumpFileReader:
         data = parse_dump(text, str(self.path))
         data.read_ms = int((time.monotonic() - started) * 1000)
         return data
+
+
+class CachedReader:
+    """直近に読んだテーブルを一定時間使い回す（画面を開くたびに Access を読まないため）。
+
+    force=True（［最新に更新］）のときは必ず読み直す。場所やテーブル名が変われば読み直す。
+    """
+
+    def __init__(self, reader, ttl_sec: float, logger: logging.Logger, clock=time.monotonic):
+        import threading
+
+        self.reader = reader
+        self.ttl_sec = ttl_sec
+        self.log = logger
+        self._clock = clock
+        self._lock = threading.Lock()
+        self._key = None
+        self._table: Optional[MasterTable] = None
+        self._at = 0.0
+
+    def invalidate(self) -> None:
+        with self._lock:
+            self._table = None
+
+    def read_table(self, db_path: str, table: str, force: bool = False) -> MasterTable:
+        key = (db_path, table)
+        with self._lock:
+            fresh = (self._table is not None and self._key == key and self.ttl_sec > 0
+                     and self._clock() - self._at < self.ttl_sec)
+            if fresh and not force:
+                self.log.info("[LoadFromAccdb] 一時保存のデータを使用（%s 読込分）", self._table.loaded_at)
+                return self._table
+        data = self.reader.read_table(db_path, table)
+        if not data.loaded_at:
+            data.loaded_at = time.strftime("%Y/%m/%d %H:%M:%S")
+        with self._lock:
+            self._key = key
+            self._table = data
+            self._at = self._clock()
+        return data

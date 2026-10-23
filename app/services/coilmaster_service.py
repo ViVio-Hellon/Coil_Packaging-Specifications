@@ -126,10 +126,10 @@ class CoilMasterForm:
         self.last_detail_source: Optional[Dict[str, Any]] = None
 
     # ------------------------------------------------------------------ 開く
-    def initialize(self) -> None:
-        self.log.info("[coilmaster] 画面を開く")
+    def initialize(self, force: bool = False) -> None:
+        self.log.info("[coilmaster] 画面を開く%s", "（最新に更新）" if force else "")
         try:
-            self._load()
+            self._load(force)
         except AccessReadError as exc:
             path = self.settings.db_path
             self.log.info("[LoadFromAccdb] エラー Err=%s / %s（段階=%s）", exc.number, exc.description, exc.stage)
@@ -148,12 +148,15 @@ class CoilMasterForm:
         self._build_lists()
         self.log.info("[coilmaster] 準備完了 LB1=%d LB2=%d", len(self.lb1), len(self.lb2))
 
-    def _load(self) -> None:
+    def _load(self, force: bool = False) -> None:
         db_path = self.settings.db_path
         self.log.info("[LoadFromAccdb] パス=%s", db_path)
-        table = self.reader.read_table(db_path, self.settings.table_name)
+        if hasattr(self.reader, "invalidate"):   # CachedReader（一時保存つき）
+            table = self.reader.read_table(db_path, self.settings.table_name, force=force)
+        else:
+            table = self.reader.read_table(db_path, self.settings.table_name)
         self.table = table
-        self.loaded_at = time.strftime("%Y/%m/%d %H:%M:%S")
+        self.loaded_at = table.loaded_at or time.strftime("%Y/%m/%d %H:%M:%S")
         for w in table.warnings:
             self.log.warning("[LoadFromAccdb] %s", w)
             self.warnings.append(w)
@@ -335,13 +338,20 @@ class CoilMasterForm:
 class FormStore:
     """開いている画面の保持。古いものから破棄する。"""
 
-    def __init__(self, max_forms: int = 30):
+    def __init__(self, max_forms: int = 30, idle_sec: float = 12 * 3600):
         self.max_forms = max_forms
+        self.idle_sec = idle_sec
         self._lock = threading.Lock()
         self._forms: "OrderedDict[str, CoilMasterForm]" = OrderedDict()
 
+    def _expire(self) -> None:
+        limit = time.monotonic() - self.idle_sec
+        for fid in [k for k, f in self._forms.items() if f.last_access < limit]:
+            self._forms.pop(fid, None)
+
     def add(self, form: CoilMasterForm) -> None:
         with self._lock:
+            self._expire()
             self._forms[form.form_id] = form
             while len(self._forms) > self.max_forms:
                 self._forms.popitem(last=False)

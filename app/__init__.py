@@ -13,7 +13,7 @@ from app_core.paths import APP_ROOT
 from app_core.system_routes import register_system_routes
 from app_core.web import WebApp
 
-from .repositories.access_repository import AccessTableReader, DumpFileReader
+from .repositories.access_repository import AccessTableReader, CachedReader, DumpFileReader
 from .services.coilmaster_service import FormStore
 from .services.maintenance_service import MaintenanceService
 from .services.vba_compat import TextEngine, create_engine
@@ -49,6 +49,7 @@ def build_services(core: CoreContext) -> AppServices:
     else:
         reader = AccessTableReader(core.paths.work, settings.cscript_paths, settings.cscript_timeout_sec,
                                    settings.provider, applog)
+    reader = CachedReader(reader, settings.data_cache_minutes * 60, applog)
     out_dir = Path(maint.output_dir) if maint.output_dir else core.paths.output_dir
     maintenance = MaintenanceService(engine, out_dir, maint.preview_rows, maint.max_upload_mb,
                                      maint.duplicate_compare, maint.sessions_max, applog,

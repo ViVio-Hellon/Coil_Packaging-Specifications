@@ -1,0 +1,7 @@
+{
+  "text_engine": "auto",
+  "locale": "",
+  "instr_mode": "window",
+  "strconv_mode": "ansi_roundtrip",
+  "trim_chars": " 　"
+}

@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.tmp*
+config/launcher.ini
+work/
+golden_*/

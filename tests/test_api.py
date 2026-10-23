@@ -1,0 +1,207 @@
+"""HTTP API の結合テスト（サーバーをテスト内で起動）。"""
+import base64
+import http.client
+import json
+import threading
+import unittest
+from pathlib import Path
+
+from tests.helpers import TempEnv
+
+from app_core.client_monitor import ClientMonitor
+from app_core.config import load_app_config
+from app_core.context import CoreContext
+from app_core.jobs import JobTracker
+from app_core.logging_setup import setup_logging
+from app_core.paths import RuntimePaths
+from app_core.web import AppHTTPServer
+
+
+class ApiTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.env = TempEnv().__enter__()
+        from app import create_app
+
+        cfg = load_app_config()
+        paths = RuntimePaths(cfg.app_id).ensure()
+        loggers = setup_logging(paths.logs, ["server", "monitor", "app"])
+        jobs = JobTracker()
+        cls.shutdowns = []
+        monitor = ClientMonitor(cfg.monitor, jobs, loggers["monitor"])
+        cls.core = CoreContext(cfg, paths, loggers, jobs, monitor, "inst-1", "secret-token", cls.shutdowns.append)
+        web = create_app(cls.core)
+        cls.httpd = AppHTTPServer(("127.0.0.1", 0), web)
+        cls.port = cls.httpd.server_address[1]
+        web.set_bound_port(cls.port)
+        cls.core.port = cls.port
+        cls.core.ready = True
+        cls.thread = threading.Thread(target=cls.httpd.serve_forever, daemon=True)
+        cls.thread.start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.httpd.shutdown()
+        cls.httpd.server_close()
+        cls.env.__exit__(None, None, None)
+
+    def req(self, method, path, body=None, headers=None, raw=None):
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        hdrs = {"Host": "127.0.0.1:%d" % self.port}
+        if headers:
+            hdrs.update(headers)
+        data = raw
+        if body is not None:
+            data = json.dumps(body).encode("utf-8")
+            hdrs.setdefault("Content-Type", "application/json")
+        conn.request(method, path, body=data, headers=hdrs)
+        res = conn.getresponse()
+        payload = res.read()
+        conn.close()
+        ctype = res.getheader("Content-Type", "")
+        parsed = json.loads(payload.decode("utf-8")) if "json" in ctype and payload else payload
+        return res.status, parsed, res
+
+    # ------------------------------------------------------------------ 基盤
+    def test_health(self):
+        st, data, _ = self.req("GET", "/api/health")
+        self.assertEqual(st, 200)
+        self.assertEqual((data["app_id"], data["instance_id"], data["ready"]), ("CoilPackagingSpec", "inst-1", True))
+        self.assertIn("pid", data)
+
+    def test_health_from_other_origin_is_minimal_with_cors(self):
+        st, data, res = self.req("GET", "/api/health", headers={"Origin": "null"})
+        self.assertEqual(st, 200)
+        self.assertEqual(res.getheader("Access-Control-Allow-Origin"), "*")
+        self.assertNotIn("pid", data)
+        self.assertNotIn("app_root", data)
+
+    def test_host_and_origin_checks(self):
+        st, _, _ = self.req("GET", "/api/health", headers={"Host": "evil.example:80"})
+        self.assertEqual(st, 403)
+        st, _, _ = self.req("POST", "/api/coilmaster/open", {}, headers={"Origin": "http://evil.example"})
+        self.assertEqual(st, 403)
+
+    def test_pages_and_static(self):
+        for path in ("/", "/maintenance", "/system"):
+            st, body, res = self.req("GET", path)
+            self.assertEqual(st, 200)
+            self.assertIn(b"data-boot=", body)
+        st, body, res = self.req("GET", "/static/js/coilmaster.js")
+        self.assertEqual(st, 200)
+        self.assertTrue(res.getheader("Content-Type").startswith("text/javascript"))
+        st, _, _ = self.req("GET", "/static/../server.py")
+        self.assertEqual(st, 404)
+        st, _, _ = self.req("GET", "/static/%2e%2e/server.py")
+        self.assertEqual(st, 404)
+
+    def test_client_monitor_api(self):
+        st, data, _ = self.req("POST", "/api/client/register", {"client_id": "abc", "visibility": "visible", "page": "/"})
+        self.assertEqual((st, data["instance_id"]), (200, "inst-1"))
+        st, data, _ = self.req("POST", "/api/client/heartbeat", {"client_id": "abc", "visibility": "visible"})
+        self.assertEqual(data["client_state"], "active")
+        # sendBeacon は text/plain で送られる
+        st, data, _ = self.req("POST", "/api/client/signal", raw=json.dumps({"client_id": "abc", "event": "background"}).encode(),
+                               headers={"Content-Type": "text/plain"})
+        self.assertEqual((st, data["client_state"]), (200, "background"))
+        st, data, _ = self.req("GET", "/api/status")
+        self.assertIn("background_client", data["monitor_status"]["suppress"])
+        st, data, _ = self.req("POST", "/api/client/signal", {"client_id": "abc", "event": "closed"})
+        self.assertEqual(st, 200)
+        st, _, _ = self.req("POST", "/api/client/heartbeat", {"visibility": "visible"})
+        self.assertEqual(st, 400)
+
+    def test_shutdown_requires_token(self):
+        st, _, _ = self.req("POST", "/api/shutdown", {"token": "wrong"})
+        self.assertEqual(st, 403)
+        st, _, _ = self.req("POST", "/api/shutdown", {"confirm": True})          # Origin なし → 不可
+        self.assertEqual(st, 403)
+        st, data, _ = self.req("POST", "/api/shutdown", {"token": "secret-token", "reason": "test"})
+        self.assertEqual(st, 200)
+        self.assertEqual(self.shutdowns[-1], "test")
+
+    # ------------------------------------------------------------------ 包装仕様表示
+    def test_coilmaster_flow(self):
+        st, s, _ = self.req("POST", "/api/coilmaster/open", {})
+        self.assertEqual(st, 200)
+        fid = s["form_id"]
+        self.assertEqual(s["messages"], [])
+        self.assertEqual(s["lb1"][0], ["EVERWIN", "ｺｳｷｮｳﾄﾞｷｮｳﾀｲ", "ｽｷｯﾄﾞ"])
+        self.assertEqual(s["lb2"][3], ["ﾁﾕｳｺﾞｸ", "7C0103"])
+        self.assertEqual([sec["section"] for sec in s["layout"]], ["指導書", "外装", "内装", "管理情報"])
+
+        st, r, _ = self.req("POST", "/api/coilmaster/%s/select" % fid, {"lb": "2", "index": 3})
+        self.assertEqual((st, r["changed"]), (200, True))
+        self.assertEqual(r["captions"]["lbl_v_url"], "7C0103")
+        st, r, _ = self.req("POST", "/api/coilmaster/%s/select" % fid, {"lb": "2", "index": 3})
+        self.assertFalse(r["changed"])                                      # 同じ行は Change なし
+
+        st, r, _ = self.req("POST", "/api/coilmaster/%s/filter" % fid, {"keyword": "russia"})
+        self.assertEqual(r["lb1"], [["RUSSIA", "ｼﾞｸｳｹｳﾗ", "簡易輸出"]])
+        st, r, _ = self.req("POST", "/api/coilmaster/%s/select" % fid, {"lb": "1", "index": 0})
+        self.assertEqual(r["captions"]["lbl_v_url"], "7C1167")
+
+        st, r, _ = self.req("POST", "/api/coilmaster/%s/url-click" % fid, {})
+        self.assertEqual(r["copy_text"], "7C1167")
+        self.assertTrue(r["url"].startswith("http://nlmfangysysv:9084/"))
+
+        st, r, _ = self.req("POST", "/api/coilmaster/%s/select" % fid, {"lb": "1", "index": "x"})
+        self.assertEqual(st, 400)
+        st, r, _ = self.req("POST", "/api/coilmaster/%s/select" % fid, {"lb": "1", "index": 99})
+        self.assertEqual((st, r["code"]), (422, "vba_runtime_error"))
+
+        st, r, _ = self.req("POST", "/api/coilmaster/%s/close" % fid, {})
+        self.assertTrue(r["removed"])
+        st, r, _ = self.req("GET", "/api/coilmaster/%s/state" % fid)
+        self.assertEqual((st, r["code"]), (404, "form_not_found"))
+
+    # ------------------------------------------------------------------ マスタ整備
+    def test_maintenance_flow(self):
+        header = ",".join("H%d" % i for i in range(1, 94))
+
+        def line(c6, c12, c88, c93):
+            cells = [""] * 93
+            cells[5], cells[11], cells[87], cells[92] = c6, c12, c88, c93
+            return ",".join(cells)
+
+        csv_text = "\r\n".join([header, line("x", "コイル", "7C0103", "20211118 新規"),
+                                line("x", "板", "7C0104", ""), line("x", "コイル", "7c0103", ""),
+                                line("x", "コイル", "2C0001", "２０２１．１．５")]) + "\r\n"
+        data = base64.b64encode(csv_text.encode("cp932")).decode()
+        st, r, _ = self.req("POST", "/api/maintenance/load", {"filename": "test.csv", "data_b64": data})
+        self.assertEqual(st, 200)
+        sid = r["info"]["sheet_id"]
+        self.assertEqual((r["info"]["encoding"], r["info"]["rows"]), ("cp932", 5))
+
+        st, r, _ = self.req("POST", "/api/maintenance/%s/run" % sid, {"op": "delete_rows"})
+        self.assertEqual(r["message"], "全ての条件（空白・****・コイル以外・重複）の処理が完了しました。")
+        self.assertEqual(len(r["details"]["deleted"]), 1)
+        self.assertEqual(r["details"]["duplicates"], [3])
+        st, r, _ = self.req("POST", "/api/maintenance/%s/run" % sid, {"op": "clean93"})
+        self.assertEqual(r["message"], "93列目の複雑なパターンをすべて整理しました！")
+        self.assertEqual([c["after"] for c in r["details"]["changes"]], ["2021/11/18 新規", "2021/1/5"])
+
+        st, r, _ = self.req("POST", "/api/maintenance/%s/save" % sid, {})
+        self.assertEqual(st, 200)
+        saved = Path(r["path"])
+        self.assertTrue(saved.is_file())
+        text = saved.read_bytes().decode("cp932")
+        self.assertIn("2021/11/18 新規", text)
+        lines = text.strip().split("\r\n")
+        # RemoveDuplicates は 1～88 列だけを詰めるため、2C0001 行の 93 列目は 4 行目に残る（VBA と同じ）
+        self.assertEqual(len(lines), 4)
+        self.assertEqual(lines[2].split(",")[87], "2C0001")
+        self.assertEqual(lines[2].split(",")[92], "")
+        self.assertEqual(lines[3].split(",")[87], "")
+        self.assertEqual(lines[3].split(",")[92], "2021/1/5")
+
+        st, r, _ = self.req("POST", "/api/maintenance/%s/run" % sid, {"op": "bad"})
+        self.assertEqual(st, 400)
+        st, r, _ = self.req("POST", "/api/maintenance/nope/run", {"op": "clean93"})
+        self.assertEqual(st, 404)
+        st, r, _ = self.req("POST", "/api/maintenance/load", {"filename": "x.xlsx", "data_b64": ""})
+        self.assertEqual(st, 400)
+
+
+if __name__ == "__main__":
+    unittest.main()

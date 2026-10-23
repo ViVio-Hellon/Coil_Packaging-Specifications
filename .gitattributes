@@ -1,0 +1,5 @@
+# Windows 用ファイルは Shift_JIS / CRLF のまま保存する（変換しない）
+*.vbs -text
+*.bat -text
+*.bas -text
+*.ini.sample -text

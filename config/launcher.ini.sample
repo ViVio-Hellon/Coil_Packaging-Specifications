@@ -1,0 +1,7 @@
+; ------------------------------------------------------------
+; launcher.ini … Python の場所を固定したいときに使います。
+; このファイルを launcher.ini という名前でコピーし、python= を編集してください。
+; Start.vbs は pythonw.exe（コンソール非表示）を、start.bat / stop.bat は
+; 同じフォルダーの python.exe を使います。環境変数（%LOCALAPPDATA% など）も使えます。
+; ------------------------------------------------------------
+python=%LOCALAPPDATA%\Programs\Python\Python311\pythonw.exe

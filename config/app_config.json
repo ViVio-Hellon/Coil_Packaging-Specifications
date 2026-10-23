@@ -1,0 +1,26 @@
+{
+  "app_id": "CoilPackagingSpec",
+  "app_name": "コイル包装仕様表示",
+  "version": "1.0.0",
+  "host": "127.0.0.1",
+  "port": 18765,
+  "port_fallback_count": 5,
+  "startup_timeout_sec": 90,
+  "logging": {
+    "level": "INFO",
+    "max_bytes": 1048576,
+    "backup_count": 5
+  },
+  "monitor": {
+    "heartbeat_interval_sec": 15,
+    "hidden_heartbeat_interval_sec": 60,
+    "foreground_timeout_sec": 120,
+    "background_timeout_sec": 0,
+    "auto_exit_enabled": true,
+    "auto_exit_idle_minutes": 30,
+    "resume_grace_sec": 300,
+    "sleep_gap_threshold_sec": 30,
+    "watchdog_interval_sec": 5,
+    "lost_client_retention_sec": 3600
+  }
+}

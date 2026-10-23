@@ -1,0 +1,131 @@
+"""業務設定（VBA の定数を設定ファイルへ移したもの）。"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import List
+
+from app_core.config import ConfigError, config_dir, load_json
+from app_core.paths import APP_ROOT
+
+from .services.vba_compat import INSTR_MODES, STRCONV_MODES
+
+
+def _str(data: dict, key: str, path: Path, default=None, allow_empty: bool = False) -> str:
+    value = data.get(key, default)
+    if not isinstance(value, str):
+        raise ConfigError(path, "%s は文字列で指定してください" % key)
+    if not allow_empty and value == "":
+        raise ConfigError(path, "%s が空です" % key)
+    return value
+
+
+@dataclass
+class CoilMasterSettings:
+    data_source: str                 # access / dump_file（開発・デモ用）
+    db_folder: str                   # VBA: PATH_AIM_参照
+    db_file: str                     # VBA: DB_FILE
+    table_name: str                  # VBA: TBL_NAME
+    provider: str                    # VBA: "Microsoft.ACE.OLEDB.12.0"
+    target_url: str                  # VBA: TARGET_URL
+    filter_nos: str                  # VBA: FILTER_NOS（カンマ区切り文字列のまま保持）
+    dump_file: Path
+    cscript_paths: List[str]
+    cscript_timeout_sec: int
+    lb1_index_mode: str              # selected_row（修正） / vba_raw_index（VBA と同じ不具合を再現）
+
+    @property
+    def db_path(self) -> str:
+        # VBA: dbPath = PATH_AIM_参照 & DB_FILE（単純連結）
+        return self.db_folder + self.db_file
+
+
+@dataclass
+class VbaCompatSettings:
+    text_engine: str = "auto"        # auto / windows / fallback
+    locale: str = ""                 # "" = ユーザー既定（VBA と同じ）
+    instr_mode: str = "window"
+    strconv_mode: str = "ansi_roundtrip"
+    trim_chars: str = " 　"
+
+
+@dataclass
+class MaintenanceSettings:
+    output_dir: str = ""
+    preview_rows: int = 200
+    max_upload_mb: int = 50
+    duplicate_compare: str = "ignore_case"
+    sessions_max: int = 5
+    extra: dict = field(default_factory=dict)
+
+
+def load_coilmaster_settings() -> CoilMasterSettings:
+    data = load_json("coilmaster.json")
+    path = config_dir() / "coilmaster.json"
+    source = _str(data, "data_source", path, "access")
+    if source not in ("access", "dump_file"):
+        raise ConfigError(path, "data_source は access または dump_file を指定してください")
+    cs = data.get("cscript", {})
+    if not isinstance(cs, dict):
+        raise ConfigError(path, "cscript はオブジェクトで指定してください")
+    paths = cs.get("paths", ["%SystemRoot%\\System32\\cscript.exe", "%SystemRoot%\\SysWOW64\\cscript.exe"])
+    if not isinstance(paths, list) or not all(isinstance(p, str) for p in paths):
+        raise ConfigError(path, "cscript.paths は文字列の配列で指定してください")
+    timeout = cs.get("timeout_sec", 120)
+    if not isinstance(timeout, int) or timeout <= 0:
+        raise ConfigError(path, "cscript.timeout_sec は正の整数で指定してください")
+    mode = _str(data, "lb1_index_mode", path, "selected_row")
+    if mode not in ("selected_row", "vba_raw_index"):
+        raise ConfigError(path, "lb1_index_mode は selected_row または vba_raw_index を指定してください")
+    dump = Path(_str(data, "dump_file", path, "data/sample/coil_master_sample.tsv"))
+    if not dump.is_absolute():
+        dump = APP_ROOT / dump
+    return CoilMasterSettings(
+        data_source=source,
+        db_folder=_str(data, "db_folder", path),
+        db_file=_str(data, "db_file", path),
+        table_name=_str(data, "table_name", path),
+        provider=_str(data, "provider", path, "Microsoft.ACE.OLEDB.12.0"),
+        target_url=_str(data, "target_url", path),
+        filter_nos=_str(data, "filter_nos", path, "", allow_empty=True),
+        dump_file=dump,
+        cscript_paths=paths,
+        cscript_timeout_sec=timeout,
+        lb1_index_mode=mode,
+    )
+
+
+def load_vba_compat_settings() -> VbaCompatSettings:
+    data = load_json("vba_compat.json")
+    path = config_dir() / "vba_compat.json"
+    s = VbaCompatSettings(
+        text_engine=_str(data, "text_engine", path, "auto"),
+        locale=_str(data, "locale", path, "", allow_empty=True),
+        instr_mode=_str(data, "instr_mode", path, "window"),
+        strconv_mode=_str(data, "strconv_mode", path, "ansi_roundtrip"),
+        trim_chars=_str(data, "trim_chars", path, " 　"),
+    )
+    if s.text_engine not in ("auto", "windows", "fallback"):
+        raise ConfigError(path, "text_engine は auto / windows / fallback を指定してください")
+    if s.instr_mode not in INSTR_MODES:
+        raise ConfigError(path, "instr_mode は %s を指定してください" % " / ".join(INSTR_MODES))
+    if s.strconv_mode not in STRCONV_MODES:
+        raise ConfigError(path, "strconv_mode は %s を指定してください" % " / ".join(STRCONV_MODES))
+    return s
+
+
+def load_maintenance_settings() -> MaintenanceSettings:
+    data = load_json("maintenance.json")
+    path = config_dir() / "maintenance.json"
+    s = MaintenanceSettings(
+        output_dir=_str(data, "output_dir", path, "", allow_empty=True),
+        preview_rows=int(data.get("preview_rows", 200)),
+        max_upload_mb=int(data.get("max_upload_mb", 50)),
+        duplicate_compare=_str(data, "duplicate_compare", path, "ignore_case"),
+        sessions_max=int(data.get("sessions_max", 5)),
+    )
+    if s.duplicate_compare not in ("ignore_case", "exact"):
+        raise ConfigError(path, "duplicate_compare は ignore_case または exact を指定してください")
+    if s.preview_rows <= 0 or s.max_upload_mb <= 0 or s.sessions_max <= 0:
+        raise ConfigError(path, "preview_rows / max_upload_mb / sessions_max は正の整数で指定してください")
+    return s

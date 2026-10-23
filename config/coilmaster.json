@@ -1,0 +1,18 @@
+{
+  "data_source": "access",
+  "db_folder": "\\\\nlmsrvngy03\\各課共有\\0130_日軽稲沢\\梱包課\\AIM\\【■】_参照用ファイル\\",
+  "db_file": "梱包資材マスタ.accdb",
+  "table_name": "コイル包装仕様マスタ",
+  "provider": "Microsoft.ACE.OLEDB.12.0",
+  "target_url": "http://nlmfangysysv:9084/NgyPkgWeb/#!/home?mode=hosoShiyoshoEtsuran",
+  "filter_nos": "2c0106,8c0102,8c0103,2c0003,2c0102,7c0103,7c1167,7c1124,2c1227,2c1157,2c1101,2f1002,1c1258,2c1230,2c1225,2c1116,1c1276,2c0113,1c1157,1c1244,2c1211,2c1205,2c1216,1c1125,2c1217,2c1169,2c0001,2c1005,5c1134,2c1232,2c1233,1c0125,2c1106,2c1006,2c1228,2c1149,2c1192,2c1209",
+  "lb1_index_mode": "selected_row",
+  "dump_file": "data/sample/coil_master_sample.tsv",
+  "cscript": {
+    "paths": [
+      "%SystemRoot%\\System32\\cscript.exe",
+      "%SystemRoot%\\SysWOW64\\cscript.exe"
+    ],
+    "timeout_sec": 120
+  }
+}

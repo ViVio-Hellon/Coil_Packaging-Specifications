@@ -1,0 +1,7 @@
+{
+  "output_dir": "",
+  "preview_rows": 200,
+  "max_upload_mb": 50,
+  "duplicate_compare": "ignore_case",
+  "sessions_max": 5
+}

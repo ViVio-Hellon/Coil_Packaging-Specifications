@@ -22,6 +22,20 @@ def register(web: WebApp, services) -> None:
     forms = services.forms
     applog = core.loggers["app"]
 
+    def _record_load(form: CoilMasterForm, refresh: bool) -> None:
+        """実際に DB を読んだとき・読めなかったときだけ記録する（一時保存を使ったときは記録しない）。"""
+        hit = bool(getattr(form.reader, "last_hit", False))
+        errors = [m for m in form.messages if m.kind == "critical"]
+        if hit and not errors:
+            return
+        t = form.table
+        core.record("マスタ読込", not errors, errors[0].text.splitlines()[0] if errors else "",
+                    source=getattr(form.settings, "source_label", ""), path=form.settings.db_path,
+                    table=form.settings.table_name, refresh=refresh,
+                    rows=len(t.rows) if t else None, fields=len(t.field_names) if t else None,
+                    read_ms=t.read_ms if t else None, warnings=form.warnings or None,
+                    messages=[m.title for m in form.messages] or None)
+
     def get_form(req: Request) -> CoilMasterForm:
         form = forms.get(req.params["form_id"])
         if form is None:
@@ -35,9 +49,11 @@ def register(web: WebApp, services) -> None:
         body = req.json_obj()
         services.refresh_settings()
         form = CoilMasterForm(services.settings, services.reader, services.engine, applog)
+        refresh = bool(body.get("refresh"))
         with core.jobs.track("包装仕様マスタ読込"):
-            form.initialize(force=bool(body.get("refresh")))
+            form.initialize(force=refresh)
         forms.add(form)
+        _record_load(form, refresh)
         data = form.state(include_messages=True)
         data["ok"] = True
         return Response.json(data)

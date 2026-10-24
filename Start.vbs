@@ -9,9 +9,12 @@
 Option Explicit
 
 Dim sh, fso, appRoot, appId, localBase, runtimeDir, logsDir, pyCmd, cmd, seq
+Dim toolId, logOutDir, pcName, logDir, pendingLog
 Set sh = CreateObject("WScript.Shell")
 Set fso = CreateObject("Scripting.FileSystemObject")
 seq = 1
+logDir = ""
+pendingLog = ""
 
 appRoot = fso.GetParentFolderName(WScript.ScriptFullName)
 appId = ReadAppId(appRoot & "\config\app_config.json")
@@ -27,6 +30,15 @@ EnsureFolder localBase
 EnsureFolder runtimeDir
 EnsureFolder logsDir
 
+' ログの置き場所・名前（日報複合ツールと同じ決まり）
+'   <ログの出力パス>\<ツールID>\<ツールID>_起動入口_<PC名>_<日付>.log
+'   出力パスが未設定・届かないときは logs\<ツールID>\ に同じ名前で書く
+toolId = ReadJsonString(appRoot & "\config\app_config.json", "tool_id")
+If toolId = "" Then toolId = "coilspec"
+logOutDir = ReadJsonString(appRoot & "\config\app_config.json", "output_dir")
+pcName = SafeName(sh.ExpandEnvironmentStrings("%COMPUTERNAME%"))
+If pcName = "" Or InStr(pcName, "%") > 0 Then pcName = "UNKNOWN-PC"
+
 WriteLog "=== Start.vbs 開始 appRoot=" & appRoot
 
 ' 待機画面: file:// ではクエリ文字列を渡せないため runtime へコピーし、
@@ -40,6 +52,11 @@ End If
 On Error GoTo 0
 WriteStatus "env", "running", "", "Python を確認しています"
 sh.Run """" & runtimeDir & "\loading.html""", 1, False
+
+' 共有フォルダーの確認は待つことがあるため、待機画面を出してから行う
+logDir = ResolveLogDir()
+WriteLog ""
+WriteStatus "env", "running", "", "Python を確認しています"
 
 pyCmd = FindPython(appRoot)
 If pyCmd = "" Then
@@ -185,14 +202,116 @@ Sub EnsureFolder(path)
     End If
 End Sub
 
+' 書き先が決まるまでは貯めておき、決まったらまとめて書く。書けなくても起動は止めない
 Sub WriteLog(msg)
-    Dim ts
+    Dim ts, text, localDir
+    If msg <> "" Then pendingLog = pendingLog & FormatDateTime(Now, 0) & " | " & msg & vbCrLf
+    If logDir = "" Or pendingLog = "" Then Exit Sub
+    text = pendingLog
     On Error Resume Next
-    Set ts = fso.OpenTextFile(logsDir & "\launcher_vbs.log", 8, True, -1)
-    ts.WriteLine FormatDateTime(Now, 0) & " | " & msg
-    ts.Close
+    Set ts = fso.OpenTextFile(logDir & "\" & LogFileName(), 8, True, -1)
+    If Err.Number = 0 Then
+        ts.Write text
+        ts.Close
+    End If
+    If Err.Number <> 0 Then
+        ' 出力パスに書けない → この端末のローカルへ
+        Err.Clear
+        localDir = logsDir & "\" & toolId
+        If LCase(logDir) <> LCase(localDir) Then
+            logDir = localDir
+            EnsureFolder logDir
+            Set ts = fso.OpenTextFile(logDir & "\" & LogFileName(), 8, True, -1)
+            ts.Write FormatDateTime(Now, 0) & " | 出力パスに書けないため、この端末のローカルに書きます" & vbCrLf & text
+            ts.Close
+        End If
+    End If
+    Err.Clear
     On Error GoTo 0
+    pendingLog = ""
 End Sub
+
+Function LogFileName()
+    LogFileName = toolId & "_起動入口_" & pcName & "_" & Year(Now) & Right("0" & Month(Now), 2) & Right("0" & Day(Now), 2) & ".log"
+End Function
+
+Function ResolveLogDir()
+    Dim d
+    ResolveLogDir = logsDir & "\" & toolId
+    On Error Resume Next
+    If logOutDir <> "" Then
+        ' 出力パス自体は作らない。ある場合だけ、その下に <ツールID> フォルダーを作る
+        If fso.FolderExists(logOutDir) Then
+            d = fso.BuildPath(logOutDir, toolId)
+            If Not fso.FolderExists(d) Then fso.CreateFolder d
+            If Err.Number = 0 And fso.FolderExists(d) Then
+                ResolveLogDir = d
+                On Error GoTo 0
+                Exit Function
+            End If
+            Err.Clear
+        End If
+        pendingLog = pendingLog & FormatDateTime(Now, 0) & " | ログの出力パスに届かないため、この端末のローカルに書きます: " & logOutDir & vbCrLf
+    End If
+    EnsureFolder ResolveLogDir
+    On Error GoTo 0
+End Function
+
+Function SafeName(s)
+    Dim re
+    Set re = New RegExp
+    re.Global = True
+    re.Pattern = "[\\/:*?""<>|\s]+"
+    SafeName = re.Replace(Trim(s), "-")
+End Function
+
+' app_config.json（UTF-8）から "key": "値" の文字列を読む（JSON の \\ \" \uXXXX を戻す）
+Function ReadJsonString(path, key)
+    Dim st, text, re, m, v, i, c, out
+    ReadJsonString = ""
+    On Error Resume Next
+    Set st = CreateObject("ADODB.Stream")
+    st.Type = 2
+    st.Charset = "utf-8"
+    st.Open
+    st.LoadFromFile path
+    text = st.ReadText
+    st.Close
+    If Err.Number <> 0 Then
+        Err.Clear
+        Exit Function
+    End If
+    On Error GoTo 0
+    Set re = New RegExp
+    re.Pattern = """" & key & """\s*:\s*""((?:[^""\\]|\\.)*)"""
+    Set m = re.Execute(text)
+    If m.Count = 0 Then Exit Function
+    v = m(0).SubMatches(0)
+    out = ""
+    i = 1
+    Do While i <= Len(v)
+        c = Mid(v, i, 1)
+        If c = "\" And i < Len(v) Then
+            c = Mid(v, i + 1, 1)
+            Select Case c
+                Case "u"
+                    out = out & ChrW(CLng("&H" & Mid(v, i + 2, 4)))
+                    i = i + 4
+                Case "n"
+                    out = out & vbLf
+                Case "t"
+                    out = out & vbTab
+                Case Else
+                    out = out & c
+            End Select
+            i = i + 2
+        Else
+            out = out & c
+            i = i + 1
+        End If
+    Loop
+    ReadJsonString = Trim(out)
+End Function
 
 ' 文字化けを避けるため、ASCII 以外は \uXXXX にして書き出す
 Function JsStr(s)
@@ -211,6 +330,10 @@ Function JsStr(s)
     JsStr = """" & out & """"
 End Function
 
+Function LogDirForStatus()
+    If logDir <> "" Then LogDirForStatus = logDir Else LogDirForStatus = logsDir & "\" & toolId
+End Function
+
 Sub WriteStatus(stage, state, message, detail)
     Dim ts, labels, text
     Set labels = CreateObject("Scripting.Dictionary")
@@ -222,7 +345,7 @@ Sub WriteStatus(stage, state, message, detail)
     text = "window.__launchStatus && window.__launchStatus({""seq"":" & seq & _
            ",""stage"":" & JsStr(stage) & ",""label"":" & JsStr(labels(stage)) & _
            ",""state"":" & JsStr(state) & ",""url"":"""",""message"":" & JsStr(message) & _
-           ",""detail"":" & JsStr(detail) & ",""app_name"":"""",""log_dir"":" & JsStr(logsDir) & _
+           ",""detail"":" & JsStr(detail) & ",""app_name"":"""",""log_dir"":" & JsStr(LogDirForStatus()) & _
            ",""writer"":""vbs""});"
     On Error Resume Next
     Set ts = fso.CreateTextFile(runtimeDir & "\launch_status.js", True, False)

@@ -107,6 +107,16 @@ def make_sample_sqlite(path: Path, table: str = "コイル包装仕様マスタ"
     return path
 
 
+def read_logs(logs_dir: Path, kind: str = "", ext: str = "log", tool_id: str = "coilspec") -> str:
+    """新しい決まりのログ（logs\\<ツールID>\\<ツールID>_[種類_]<PC>_<日付>.log）を全部つないで返す。"""
+    from app_core.log_output import pc_name
+
+    d = Path(logs_dir) / tool_id
+    prefix = "%s_%s%s_" % (tool_id, kind + "_" if kind else "", pc_name())
+    files = sorted(p for p in d.glob("%s*.%s" % (tool_id, ext)) if p.name.startswith(prefix)) if d.is_dir() else []
+    return "".join(p.read_text(encoding="utf-8") for p in files)
+
+
 class TempEnv:
     """設定フォルダーとローカル領域を一時フォルダーへ向ける。"""
 
@@ -143,5 +153,5 @@ class TempEnv:
         shutil.rmtree(self.dir, ignore_errors=True)
 
 
-__all__ = ["make_sample_sqlite", "engine", "FallbackEngine", "FakeReader", "FakeSettings", "sample_reader", "null_logger",
+__all__ = ["read_logs", "make_sample_sqlite", "engine", "FallbackEngine", "FakeReader", "FakeSettings", "sample_reader", "null_logger",
            "capture_logger", "TempEnv", "ROOT", "SAMPLE", "FILTER_NOS", "AccessReadError"]

@@ -137,6 +137,7 @@ class WebApp:
         self.allowed_hosts: Set[str] = set()
         self.own_origins: Set[str] = set()
         self.cors_get_paths: Set[str] = set()
+        self.on_error = None   # 想定外の例外のとき呼ぶ（method, path, 概要）。出来事の記録に使う
 
     def mount_static(self, prefix: str, directory: Path) -> None:
         self.static_mounts.append((prefix.rstrip("/") + "/", directory.resolve()))
@@ -167,10 +168,15 @@ class WebApp:
             payload = {"ok": False, "error": exc.message, "code": exc.code}
             payload.update(exc.extra)
             resp = Response.json(payload, exc.status)
-        except Exception:  # 想定外の不具合はログへ残し、画面には概要だけ返す
+        except Exception as exc:  # 想定外の不具合はログへ残し、画面には概要だけ返す
             self.logger.error("要求処理で例外 %s %s\n%s", req.method, req.path, traceback.format_exc())
+            if self.on_error is not None:
+                try:
+                    self.on_error(req.method, req.path, "%s: %s" % (type(exc).__name__, exc))
+                except Exception:
+                    pass
             resp = Response.json(
-                {"ok": False, "error": "サーバー内部エラーが発生しました。ログ（server.log）を確認してください。",
+                {"ok": False, "error": "サーバー内部エラーが発生しました。ログ（サーバーのログ）を確認してください。",
                  "code": "internal"}, 500)
         if req.path in self.cors_get_paths and req.method in ("GET", "OPTIONS"):
             resp.headers["Access-Control-Allow-Origin"] = "*"

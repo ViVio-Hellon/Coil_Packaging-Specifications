@@ -1,39 +1,33 @@
 """ログ初期化（基盤仕様書 2.6）。
 
-目的別にファイルを分ける:
-  launcher.log … 起動入口（start_app / launch_guard）
-  server.log   … Webサーバーの起動・停止・終了理由
-  monitor.log  … ブラウザー接続監視・自動終了判定
-  app.log      … 業務処理（VBA の DebugLog に相当）
+目的別にファイルを分ける（置き場所・名前の決まりは log_output.py）:
+  <ツールID>_<PC>_<日付>.log          … 業務処理（VBA の DebugLog に相当）  logger "app"
+  <ツールID>_サーバー_<PC>_<日付>.log  … Web サーバーの起動・停止・終了理由  logger "server"
+  <ツールID>_接続監視_<PC>_<日付>.log  … ブラウザー接続監視・自動終了判定    logger "monitor"
+  <ツールID>_起動_<PC>_<日付>.log      … 起動入口（start_app / launch_guard） logger "launcher"
+  <ツールID>_停止_<PC>_<日付>.log      … stop.bat（process_manager）         logger "stop"
+  <ツールID>_記録_<PC>_<日付>.jsonl    … 出来事の記録（LogOutput.events）
 """
 from __future__ import annotations
 
 import logging
 import sys
-from logging.handlers import RotatingFileHandler
 from pathlib import Path
-from typing import Dict, Iterable, Optional
+from typing import Dict, Iterable, Optional, Union
 
-LOG_FILES = {
-    "launcher": "launcher.log",
-    "server": "server.log",
-    "monitor": "monitor.log",
-    "app": "app.log",
-}
-FORMAT = "%(asctime)s | %(levelname)-5s | pid=%(process)d | %(name)s | %(message)s"
-DATEFMT = "%Y/%m/%d %H:%M:%S"
+from .log_output import DATEFMT, FORMAT, LogOutput
 
 
 def setup_logging(
-    logs_dir: Optional[Path],
+    output: Union[LogOutput, Path, None],
     names: Iterable[str],
     level: str = "INFO",
-    max_bytes: int = 1_048_576,
-    backup_count: int = 5,
     console: bool = False,
 ) -> Dict[str, logging.Logger]:
+    """output に LogOutput を渡す（Path を渡した場合は、そのフォルダーの下にローカルだけで書く）。"""
+    if isinstance(output, Path):
+        output = LogOutput("coilspec", "", output)
     loggers: Dict[str, logging.Logger] = {}
-    formatter = logging.Formatter(FORMAT, DATEFMT)
     lvl = getattr(logging, str(level).upper(), logging.INFO)
     for name in names:
         logger = logging.getLogger(name)
@@ -45,22 +39,23 @@ def setup_logging(
                 h.close()
             except Exception:  # pragma: no cover
                 pass
-        if logs_dir is not None:
-            logs_dir.mkdir(parents=True, exist_ok=True)
-            fh = RotatingFileHandler(
-                str(logs_dir / LOG_FILES.get(name, name + ".log")),
-                maxBytes=max_bytes,
-                backupCount=backup_count,
-                encoding="utf-8",
-                delay=True,
-            )
-            fh.setFormatter(formatter)
-            logger.addHandler(fh)
+        if output is not None:
+            logger.addHandler(output.handler(name))
         if console and sys.stderr is not None:
             ch = logging.StreamHandler(sys.stderr)
-            ch.setFormatter(formatter)
+            ch.setFormatter(logging.Formatter(FORMAT, DATEFMT))
             logger.addHandler(ch)
         if not logger.handlers:
             logger.addHandler(logging.NullHandler())
         loggers[name] = logger
     return loggers
+
+
+def output_of(loggers: Dict[str, logging.Logger]) -> Optional[LogOutput]:
+    """setup_logging で付けた LogOutput を取り出す（テスト用）。"""
+    for lg in loggers.values():
+        for h in lg.handlers:
+            w = getattr(h, "writer", None)
+            if w is not None:
+                return getattr(w, "owner", None)
+    return None

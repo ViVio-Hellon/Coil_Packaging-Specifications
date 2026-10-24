@@ -82,7 +82,10 @@ def register(web: WebApp, services) -> None:
             try:
                 session = svc.load(name, data)
             except ValueError as exc:
+                core.record("整備取込", False, str(exc), file=name, bytes=len(data))
                 raise HttpError(400, str(exc), "bad_file")
+        info = session.info()
+        core.record("整備取込", True, file=name, bytes=len(data), rows=info.get("rows"), cols=info.get("cols"))
         return Response.json({"ok": True, "info": session.info(), "preview": session.preview(0, svc.preview_rows)})
 
     @web.router.route("POST", "/api/maintenance/{sheet_id}/run")
@@ -94,6 +97,7 @@ def register(web: WebApp, services) -> None:
         session = get_session(req)
         with session.lock, core.jobs.track("マスタ整備 " + op):
             result = svc.run(session, op)
+            core.record("整備処理", not result.exited_early, result.message, op=op, file=session.info().get("name"))
             return Response.json({"ok": True, "op": op, "message": result.message,
                                   "exited_early": result.exited_early, "details": result.details,
                                   "info": session.info(), "preview": session.preview(0, svc.preview_rows)})
@@ -130,7 +134,9 @@ def register(web: WebApp, services) -> None:
             try:
                 result = svc.save(session)
             except OSError as exc:
+                core.record("整備保存", False, str(exc))
                 raise HttpError(500, "保存できませんでした: %s" % exc, "save_failed")
+        core.record("整備保存", True, path=result.get("path"))
         result["ok"] = True
         return Response.json(result)
 
@@ -153,22 +159,26 @@ def register(web: WebApp, services) -> None:
 
     def save_config(changes, body):
         """設定を保存。画面に表示した後に他の人が同じ項目を保存していたら 409 で知らせる。"""
+        old = {k: getattr(cm, k, None) for k in changes}   # 記録用（保存前の値）
         before = body.get("before")
         expected = None
         if isinstance(before, dict):
             expected = {k: before[k] for k in changes if k in before}
         try:
             backup = update_json(config_dir() / "coilmaster.json", changes, core.paths.backup, expected)
-        except ConfigConflict:
+        except ConfigConflict as exc:
+            core.record("設定変更", False, "他の人が先に変更していたため保存しませんでした", keys=exc.keys)
             raise HttpError(409, "他の人（または別の画面）が先にこの設定を変更していました。"
                                  "最新の設定を表示し直しますので、内容を確かめてからもう一度保存してください。",
                             "config_conflict")
         except ConfigBusy:
+            core.record("設定変更", False, "他の PC が保存中のため保存しませんでした", keys=list(changes))
             raise HttpError(409, "他の PC が設定を保存している最中です。少し待ってからもう一度保存してください。",
                             "config_busy")
         except (OSError, ValueError) as exc:
             raise HttpError(500, "設定ファイルに保存できませんでした（書き込み権限を確認してください）: %s" % exc,
                             "save_failed")
+        core.record("設定変更", True, keys=list(changes), before=old, after=changes, backup=str(backup))
         services.refresh_settings()        # 保存した内容を読み直して反映（同時に他の項目の変更も取り込む）
         return backup
 

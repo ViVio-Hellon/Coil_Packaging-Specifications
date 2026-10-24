@@ -25,7 +25,7 @@ Python の場所を固定したい場合は `config\launcher.ini.sample` を `la
 |---|---|---|
 | 包装仕様表示 `/` | UserForm coilmaster | 納入先一覧（納入先・用途・№で検索）・よく使う包装仕様書№・選択中の要約・詳細（指導書／外装／内装／管理情報）。［コピーして閲覧を開く］で№をコピーし閲覧 URL を開く。［最新に更新］ |
 | マスタ整備 `/maintenance` | DeleteRowsWithMultipleConditions / SuperCleanColumn93、定数 PATH_AIM_参照・DB_FILE | 包装仕様表示が読む DB の場所、よく使う包装仕様書№の一覧の編集。CSV を取り込み、条件削除・重複削除・93 列目の日付表記整形を実行。結果は PC のフォルダーへ保存（ダウンロードは使わない） |
-| 状態 `/system` | （新規・基盤） | 起動情報、接続中のブラウザー、自動終了の抑制状況、ログの場所 |
+| 状態 `/system` | （新規・基盤） | 起動情報、接続中のブラウザー、自動終了の抑制状況、ログ（書き先・一覧・表示・検索。前の場所のログも読める） |
 
 ## 構成
 
@@ -37,7 +37,7 @@ launch_guard.py      多重起動防止・既存インスタンス確認・起�
 server.py            Web サーバーだけを起動
 process_manager.py   安全な停止（本アプリの PID を確認してから）
 loading.html         起動待機画面
-app_core/            共通基盤（設定・ログ・HTTP・接続監視・Windows API）
+app_core/            共通基盤（設定・ログ出力・HTTP・接続監視・Windows API）
 app/                 業務機能
   routes/            画面と API
   services/          業務ロジック（coilmaster_service / sheet_cleaning_service / vba_compat）
@@ -51,7 +51,9 @@ tests/               自動テスト（unittest）
 tools/               VBA 照合ツール・VBA 基準データ出力モジュール
 ```
 
-実行時のファイル（ログ・プロセス情報・作業ファイル）は `%LOCALAPPDATA%\CoilPackagingSpec\` に置き、共有フォルダーへは書き込みません。
+実行時のファイル（プロセス情報・作業ファイル）は `%LOCALAPPDATA%\CoilPackagingSpec\` に置きます。
+ログは日報複合ツールと同じ決まりで `<ログの出力パス>\coilspec\coilspec_[種類_]<PC名>_<日付>.log / .jsonl` に書きます
+（出力パスが未設定・届かないときはこの端末の `logs\coilspec\` に同じ名前で。詳しくは [docs/運用手順.md](docs/運用手順.md) の 3）。
 
 ## データの読み方（追加ライブラリなし）
 
@@ -76,7 +78,7 @@ Python ─ subprocess ─ cscript.exe ─ VBScript ─ ADODB.Connection ─ ACE 
 
 | ファイル | 内容 |
 |---|---|
-| `app_config.json` | アプリ ID・名称・ポート・ログ・接続監視（心拍・自動終了・スリープ復帰猶予） |
+| `app_config.json` | アプリ ID・名称・ポート・接続監視（心拍・自動終了・スリープ復帰猶予）、ログ（`logging`: `tool_id`・`output_dir`＝ログの出力パス・`retention_days`） |
 | `coilmaster.json` | VBA の定数（DB の場所・テーブル名・包装仕様書閲覧 URL・指定包装仕様書№ `FILTER_NOS`）、読込元（`data_source`）、SQLite の待ち時間・やり直し回数、データの新しさの確認間隔 |
 | `vba_compat.json` | VBA 互換の細部（InStr の一致方式・StrConv の変換経路・Trim の対象文字）。照合ツールの推奨値で調整 |
 | `maintenance.json` | マスタ整備の保存先・プレビュー行数など |

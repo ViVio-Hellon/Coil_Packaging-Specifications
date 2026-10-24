@@ -32,6 +32,23 @@
     <div class="tablewrap"><table class="grid" id="clients"></table></div>
     <h2>最近の監視イベント</h2>
     <div class="tablewrap"><table class="grid" id="events"></table></div>
+    <h2>ログ</h2>
+    <p class="muted">このツールのログだけを表示します（ほかのツールのフォルダーは読みません）。前の場所（以前の名前）のログも読めます。</p>
+    <dl class="kv" id="logstat"></dl>
+    <div class="logbar">
+      <label class="chk"><input type="checkbox" id="log-allpc"> 他の PC のログも表示</label>
+      <button type="button" class="btn" id="btn-log-refresh">一覧を更新</button>
+    </div>
+    <div class="tablewrap logfiles"><table class="grid" id="logfiles"></table></div>
+    <div class="logbar">
+      <input type="search" id="log-q" placeholder="探す文字（例: エラー、読込、7C1167）" aria-label="ログを探す">
+      <select id="log-days" aria-label="探す期間">
+        <option value="1">今日まで 1 日</option><option value="7" selected>7 日</option><option value="30">30 日</option><option value="400">すべて</option>
+      </select>
+      <button type="button" class="btn" id="btn-log-search">この端末のログから探す</button>
+    </div>
+    <div class="logview-head" id="logview-head"></div>
+    <pre class="logview" id="logview" tabindex="0" aria-label="ログの内容"></pre>
     <h2>停止</h2>
     <p class="muted">通常は stop.bat、またはすべての画面を閉じて一定時間たつと自動で停止します。</p>
     <div class="btnrow"><button type="button" class="btn" id="btn-stop">アプリ（サーバー）を停止する</button></div>

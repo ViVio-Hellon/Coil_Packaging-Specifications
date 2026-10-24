@@ -78,7 +78,18 @@ def pythonw_for(python_exe: str) -> str:
     return python_exe
 
 
-def spawn_server(python_exe: str, port: int, instance_id: str, paths: RuntimePaths, console: bool) -> subprocess.Popen:
+def stdout_log_path(cfg: AppConfig, paths: RuntimePaths) -> Path:
+    """サーバーが起動直後に落ちたときの出力の置き場所（<ツールID>_サーバー出力_<PC>_<日付>.log）。
+
+    出力パスに届けばそこ、届かなければこの端末のローカル logs\\<ツールID>\\。
+    サーバーはログの準備ができるとこのファイルを閉じる（開いたままにしない）。"""
+    from app_core.log_output import KIND_STDOUT, LogDestination
+    dest = LogDestination(cfg.log_tool_id, cfg.log_output_dir, paths.logs, cfg.log_shared_retry_sec)
+    return dest.open_stream_path(KIND_STDOUT)
+
+
+def spawn_server(python_exe: str, port: int, instance_id: str, paths: RuntimePaths, console: bool,
+                 stdout_path: Optional[Path] = None) -> subprocess.Popen:
     args = [python_exe, str(SERVER_SCRIPT), "--port", str(port), "--instance-id", instance_id]
     env = dict(os.environ)
     env["PYTHONPYCACHEPREFIX"] = str(paths.pycache)
@@ -86,7 +97,10 @@ def spawn_server(python_exe: str, port: int, instance_id: str, paths: RuntimePat
     if console:
         args.append("--console")
         return subprocess.Popen(args, cwd=str(APP_ROOT), env=env)
-    stdout = open(paths.logs / "server_stdout.log", "ab")
+    try:
+        stdout = open(str(stdout_path), "ab") if stdout_path is not None else open(os.devnull, "ab")
+    except OSError:
+        stdout = open(os.devnull, "ab")   # ログが書けなくても起動は止めない
     try:
         flags = (DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP) if IS_WINDOWS else 0
         kwargs = {}
@@ -155,7 +169,8 @@ def ensure_server(cfg: AppConfig, paths: RuntimePaths, status: LaunchStatus, log
             exe = python_exe if console else pythonw_for(python_exe)
             status.update("prepare", detail="Web サーバーを起動しています（ポート %d）" % port)
             started = time.monotonic()
-            proc = spawn_server(exe, port, instance_id, paths, console)
+            out_path = stdout_log_path(cfg, paths)
+            proc = spawn_server(exe, port, instance_id, paths, console, out_path)
             if on_spawn:
                 on_spawn(proc)
             log.info("サーバー起動 pid=%d port=%d python=%s", proc.pid, port, exe)
@@ -175,8 +190,8 @@ def ensure_server(cfg: AppConfig, paths: RuntimePaths, status: LaunchStatus, log
             if code == EXIT_ALREADY:
                 raise LaunchError("同じアプリのサーバーが既に起動しています（応答を確認できません）。stop.bat で停止してから起動し直してください。")
             if code is not None:
-                raise LaunchError("Web サーバーが起動直後に終了しました（終了コード %s）。ログ server.log / server_stdout.log を確認してください。" % code)
-            raise LaunchError("起動確認がタイムアウトしました（%d 秒）。ログ server.log を確認してください。" % cfg.startup_timeout_sec)
+                raise LaunchError("Web サーバーが起動直後に終了しました（終了コード %s）。ログ %s と、同じフォルダーのサーバーのログを確認してください。" % (code, out_path))
+            raise LaunchError("起動確認がタイムアウトしました（%d 秒）。ログ %s のフォルダーにあるサーバーのログを確認してください。" % (cfg.startup_timeout_sec, out_path))
         raise LaunchError("使用できるポートがありません（%s）。config/app_config.json の port を変更してください。" % last_reason)
     finally:
         if got:

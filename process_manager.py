@@ -139,10 +139,15 @@ def main(argv=None) -> int:
         _out("設定エラー: %s" % exc)
         return 1
     paths = RuntimePaths(cfg.app_id).ensure()
-    log = setup_logging(paths.logs, ["launcher"], cfg.log_level, cfg.log_max_bytes, cfg.log_backup_count)["launcher"]
     if args.command == "status":
         return status(paths)
-    return stop(paths, log, args.force, args.timeout, interactive=True)
+    from app_core.log_output import create_log_output
+    output = create_log_output(cfg, paths)
+    try:
+        log = setup_logging(output, ["stop"], cfg.log_level)["stop"]
+        return stop(paths, log, args.force, args.timeout, interactive=True)
+    finally:
+        output.close()
 
 
 if __name__ == "__main__":

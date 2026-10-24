@@ -73,8 +73,8 @@
       err.innerHTML = '';
       var b = document.createElement('b'); b.textContent = '起動できませんでした'; err.appendChild(b);
       err.appendChild(document.createTextNode('\n' + (s.message || '') +
-        '\n\n確認するログの場所:\n' + (s.log_dir || '%LOCALAPPDATA%\\<アプリID>\\logs') +
-        '\n（launcher.log / server.log / server_stdout.log）\n\n原因を調べるときは start.bat（診断起動）を実行してください。'));
+        '\n\n確認するログの場所:\n' + (s.log_dir || '%LOCALAPPDATA%\\<アプリID>\\logs\\<ツールID>') +
+        '\n（名前に「起動入口」「起動」「サーバー」「サーバー出力」が入ったファイル）\n\n原因を調べるときは start.bat（診断起動）を実行してください。'));
       err.className = 'error show';
     } else {
       err.className = 'error';

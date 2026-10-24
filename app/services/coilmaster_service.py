@@ -150,7 +150,7 @@ class CoilMasterForm:
         except Exception as exc:  # 想定外の不具合も画面に案内を出す
             self.log.error("[coilmaster] 想定外エラー\n%s", traceback.format_exc())
             self.messages.append(UiMessage("critical", "データを読み込めません",
-                                           "読み込み中に想定外のエラーが発生しました: %s\nログ（app.log）を確認してください。" % exc))
+                                           "読み込み中に想定外のエラーが発生しました: %s\nログ（状態画面の「ログ」）を確認してください。" % exc))
             return
         self._build_lists()
         self.log.info("[coilmaster] 準備完了 LB1=%d LB2=%d", len(self.lb1), len(self.lb2))

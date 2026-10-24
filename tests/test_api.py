@@ -3,10 +3,12 @@ import base64
 import http.client
 import json
 import threading
+import time
 import unittest
+from urllib.parse import quote
 from pathlib import Path
 
-from tests.helpers import TempEnv
+from tests.helpers import TempEnv, read_logs
 
 from app_core.client_monitor import ClientMonitor
 from app_core.config import load_app_config
@@ -29,12 +31,16 @@ class ServerTestBase(unittest.TestCase):
 
         cfg = load_app_config()
         paths = RuntimePaths(cfg.app_id).ensure()
-        loggers = setup_logging(paths.logs, ["server", "monitor", "app"])
+        from app_core.log_output import create_log_output
+        cls.output = create_log_output(cfg, paths)
+        loggers = setup_logging(cls.output, ["server", "monitor", "app"])
         jobs = JobTracker()
         cls.shutdowns = []
         monitor = ClientMonitor(cfg.monitor, jobs, loggers["monitor"])
-        cls.core = CoreContext(cfg, paths, loggers, jobs, monitor, "inst-1", "secret-token", cls.shutdowns.append)
+        cls.core = CoreContext(cfg, paths, loggers, jobs, monitor, "inst-1", "secret-token", cls.shutdowns.append,
+                               log_output=cls.output, events=cls.output.events)
         web = create_app(cls.core)
+        cls.core_web = web
         cls.httpd = AppHTTPServer(("127.0.0.1", 0), web)
         cls.port = cls.httpd.server_address[1]
         web.set_bound_port(cls.port)
@@ -47,6 +53,7 @@ class ServerTestBase(unittest.TestCase):
     def tearDownClass(cls):
         cls.httpd.shutdown()
         cls.httpd.server_close()
+        cls.output.close()
         cls.env.__exit__(None, None, None)
 
     def req(self, method, path, body=None, headers=None, raw=None):
@@ -65,6 +72,14 @@ class ServerTestBase(unittest.TestCase):
         ctype = res.getheader("Content-Type", "")
         parsed = json.loads(payload.decode("utf-8")) if "json" in ctype and payload else payload
         return res.status, parsed, res
+
+    def log_text(self, kind="", ext="log"):
+        """書き込みスレッドを待ってから、このテストのログを読む。"""
+        self.output.flush()
+        return read_logs(self.core.paths.logs, kind, ext)
+
+    def records(self):
+        return [json.loads(x) for x in self.log_text("記録", "jsonl").splitlines()]
 
 
 class ApiTest(ServerTestBase):
@@ -169,15 +184,14 @@ class ApiTest(ServerTestBase):
 
     def test_open_uses_cache_and_refresh_reads(self):
         """タブを行き来して開き直しても Access を読み直さない。［最新に更新］では読み直す。"""
-        logf = self.core.paths.logs / "app.log"
         self.req("POST", "/api/coilmaster/open", {"refresh": True})
-        n0 = logf.read_text(encoding="utf-8").count("一時保存のデータを使用")
+        n0 = self.log_text().count("一時保存のデータを使用")
         st, a, _ = self.req("POST", "/api/coilmaster/open", {})
         st, b, _ = self.req("POST", "/api/coilmaster/open", {})
-        self.assertEqual(logf.read_text(encoding="utf-8").count("一時保存のデータを使用"), n0 + 2)
+        self.assertEqual(self.log_text().count("一時保存のデータを使用"), n0 + 2)
         self.assertEqual(a["data_info"]["loaded_at"], b["data_info"]["loaded_at"])
         self.req("POST", "/api/coilmaster/open", {"refresh": True})
-        self.assertEqual(logf.read_text(encoding="utf-8").count("一時保存のデータを使用"), n0 + 2)
+        self.assertEqual(self.log_text().count("一時保存のデータを使用"), n0 + 2)
         # 前の画面状態（検索・選択）をそのまま取得できる
         fid = a["form_id"]
         self.req("POST", "/api/coilmaster/%s/filter" % fid, {"keyword": "russia"})
@@ -210,9 +224,8 @@ class ApiTest(ServerTestBase):
         self.assertEqual((saved["db_folder"], saved["db_file"]), (folder + "\\", "新マスタ.accdb"))
         self.assertIn("filter_nos", saved)                    # 他の設定は残る
         self.assertTrue(Path(r["backup"]).is_file())
-        log = (self.core.paths.logs / "app.log").read_text(encoding="utf-8")
         self.req("POST", "/api/coilmaster/open", {})
-        log = (self.core.paths.logs / "app.log").read_text(encoding="utf-8")
+        log = self.log_text()
         self.assertIn("[LoadFromAccdb] パス=" + folder + "\\新マスタ.accdb", log)
         # 元に戻す
         self.req("POST", "/api/maintenance/db-path", {"db_folder": original[0], "db_file": original[1]})
@@ -231,9 +244,67 @@ class ApiTest(ServerTestBase):
         self.assertEqual(r["nos"], ["7C1167", "7c0103", "2c0106"])
         saved = json.loads((config_dir() / "coilmaster.json").read_text(encoding="utf-8"))
         self.assertEqual(saved["filter_nos"], "7C1167,7c0103,2c0106")
+        ch = [x for x in self.records() if x["event"] == "設定変更"][-1]
+        self.assertEqual((ch["ok"], ch["detail"]["keys"], ch["detail"]["after"]["filter_nos"]),
+                         (True, ["filter_nos"], "7C1167,7c0103,2c0106"))
+        self.assertEqual(ch["detail"]["before"]["filter_nos"], ",".join(original))
         st, s, _ = self.req("POST", "/api/coilmaster/open", {})
         self.assertEqual([x[1] for x in s["lb2"]], ["7C1167", "7C0103", "2C0106"])
         self.req("POST", "/api/maintenance/filter-nos", {"text": ",".join(original)})
+
+    # ------------------------------------------------------------------ ログ（記録・状態画面）
+    def test_records_and_log_viewer(self):
+        from app_core.log_output import pc_name
+        self.req("POST", "/api/coilmaster/open", {"refresh": True})
+        self.req("POST", "/api/coilmaster/open", {})                 # 一時保存を使った分は記録しない
+        rec = [r for r in self.records() if r["event"] == "マスタ読込"]
+        self.assertTrue(rec and rec[-1]["ok"] and rec[-1]["detail"]["refresh"])
+        self.assertGreater(rec[-1]["detail"]["rows"], 0)
+        n = len(rec)
+        self.req("POST", "/api/coilmaster/open", {})
+        self.assertEqual(len([r for r in self.records() if r["event"] == "マスタ読込"]), n)
+
+        logs = self.core.paths.logs
+        (logs / "app.log").write_text("2026/01/01 00:00:00 | INFO | 前の場所のログ 旧ログ行\n", encoding="utf-8")
+        other = logs / "coilspec" / ("coilspec_PC-OTHER_%s.log" % time.strftime("%Y%m%d"))
+        other.write_text("他の PC の行\n", encoding="utf-8")
+        st, r, _ = self.req("GET", "/api/system/logs")
+        self.assertEqual(st, 200)
+        self.assertEqual((r["status"]["tool_id"], r["status"]["pc"], r["status"]["using"]), ("coilspec", pc_name(), "local"))
+        names = {f["name"]: f for f in r["files"]}
+        self.assertIn("coilspec_%s_%s.log" % (pc_name(), time.strftime("%Y%m%d")), names)
+        self.assertIn("coilspec_記録_%s_%s.jsonl" % (pc_name(), time.strftime("%Y%m%d")), names)
+        self.assertEqual(names["app.log"]["where"], "legacy")
+        self.assertNotIn(other.name, names)                         # 既定はこの端末のものだけ
+        self.assertTrue(all("path" not in f for f in r["files"]))
+        st, r2, _ = self.req("GET", "/api/system/logs?all_pc=1")
+        self.assertIn(other.name, {f["name"] for f in r2["files"]})
+        # 表示（絞り込み）・前の場所のログも読める
+        st, v, _ = self.req("GET", "/api/system/logs/view?id=%s&q=LoadFromAccdb" % names["coilspec_%s_%s.log" % (
+            pc_name(), time.strftime("%Y%m%d"))]["id"])
+        self.assertTrue(v["lines"] and all("LoadFromAccdb" in x for x in v["lines"]))
+        st, v, _ = self.req("GET", "/api/system/logs/view?id=%s" % names["app.log"]["id"])
+        self.assertIn("旧ログ行", "\n".join(v["lines"]))
+        st, v, _ = self.req("GET", "/api/system/logs/view?id=0123456789abcdef")
+        self.assertEqual(st, 404)
+        # 探す（この端末のログ＋前の場所）
+        st, h, _ = self.req("GET", "/api/system/logs/search?q=" + quote("旧ログ行"))
+        self.assertEqual([x["file"] for x in h["hits"]], ["app.log"])
+        st, h, _ = self.req("GET", "/api/system/logs/search?q=" + quote("他の PC の行"))
+        self.assertEqual(h["hits"], [])
+        st, h, _ = self.req("GET", "/api/system/logs/search?q=")
+        self.assertEqual(st, 400)
+
+    def test_unexpected_error_is_recorded(self):
+        @self.core_web.router.route("GET", "/api/test/boom")
+        def boom(req):
+            raise RuntimeError("テスト用の例外")
+        st, r, _ = self.req("GET", "/api/test/boom")
+        self.assertEqual((st, r["code"]), (500, "internal"))
+        err = [x for x in self.records() if x["event"] == "エラー"]
+        self.assertIn("テスト用の例外", err[-1]["message"])
+        self.assertEqual(err[-1]["detail"]["path"], "/api/test/boom")
+        self.assertIn("テスト用の例外", self.log_text("サーバー"))
 
     # ------------------------------------------------------------------ マスタ整備
     def test_maintenance_flow(self):

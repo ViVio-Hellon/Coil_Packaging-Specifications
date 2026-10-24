@@ -81,8 +81,10 @@ class AppConfig:
     port_fallback_count: int = 5
     startup_timeout_sec: int = 90
     log_level: str = "INFO"
-    log_max_bytes: int = 1_048_576
-    log_backup_count: int = 5
+    log_tool_id: str = "coilspec"        # ログのフォルダー名・ファイル名の先頭（半角英小文字）
+    log_output_dir: str = ""             # ログの出力パス（空 = この端末のローカル logs）
+    log_retention_days: int = 90         # この端末のログを残す日数（0 = 消さない）
+    log_shared_retry_sec: float = 60.0   # 出力パスに書けなかったとき、ローカルに書きながら再試行する間隔
     monitor: MonitorConfig = field(default_factory=MonitorConfig)
 
 
@@ -111,8 +113,15 @@ def load_app_config() -> AppConfig:
     if not isinstance(logging_cfg, dict):
         raise ConfigError(path, "logging はオブジェクトで指定してください")
     cfg.log_level = _get(logging_cfg, "level", str, "INFO", path).upper()
-    cfg.log_max_bytes = _get(logging_cfg, "max_bytes", int, 1_048_576, path)
-    cfg.log_backup_count = _get(logging_cfg, "backup_count", int, 5, path)
+    cfg.log_tool_id = _get(logging_cfg, "tool_id", str, "coilspec", path)
+    cfg.log_output_dir = _get(logging_cfg, "output_dir", str, "", path).strip()
+    cfg.log_retention_days = _get(logging_cfg, "retention_days", int, 90, path)
+    cfg.log_shared_retry_sec = _get(logging_cfg, "shared_retry_sec", float, 60.0, path)
+    from .log_output import TOOL_ID_RE
+    if not TOOL_ID_RE.match(cfg.log_tool_id):
+        raise ConfigError(path, "logging.tool_id は半角英小文字（2 文字目以降は数字も可）で指定してください")
+    if cfg.log_retention_days < 0 or cfg.log_shared_retry_sec <= 0:
+        raise ConfigError(path, "logging.retention_days は 0 以上、shared_retry_sec は正の数で指定してください")
 
     mon = data.get("monitor", {})
     if not isinstance(mon, dict):

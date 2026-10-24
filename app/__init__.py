@@ -99,6 +99,7 @@ def create_app(core: CoreContext) -> WebApp:
     from .routes import coilmaster_routes, maintenance_routes, page_routes
 
     web = WebApp(core.loggers["server"])
+    web.on_error = lambda method, path, summary: core.record("エラー", False, summary, method=method, path=path)
     register_system_routes(web, core)
     services = build_services(core)
     page_routes.register(web, services)

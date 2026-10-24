@@ -6,7 +6,7 @@ import os
 import sys
 import time
 from dataclasses import dataclass, field
-from typing import Callable, Dict
+from typing import Any, Callable, Dict, Optional
 
 from .client_monitor import ClientMonitor
 from .config import AppConfig
@@ -29,6 +29,13 @@ class CoreContext:
     started_at: float = field(default_factory=time.time)
     ready: bool = False
     stage: str = "starting"
+    log_output: Optional[Any] = None     # app_core.log_output.LogOutput
+    events: Optional[Any] = None         # 出来事の記録（LogOutput.events）
+
+    def record(self, event: str, ok: bool = True, message: str = "", **detail: Any) -> None:
+        """出来事の記録（<ツールID>_記録_<PC>_<日付>.jsonl）。記録できなくても処理は続ける。"""
+        if self.events is not None:
+            self.events.record(event, ok, message, **detail)
 
     def health(self, full: bool = True) -> dict:
         data = {

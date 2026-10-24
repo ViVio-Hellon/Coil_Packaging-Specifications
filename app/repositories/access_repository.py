@@ -242,6 +242,7 @@ class CachedReader:
         self._table: Optional[MasterTable] = None
         self._at = 0.0
         self._day = ""
+        self.last_hit = False      # 直前の read_table が一時保存を使ったか（記録用）
 
     def invalidate(self) -> None:
         with self._lock:
@@ -275,8 +276,10 @@ class CachedReader:
                     reason = "他の PC でマスタが更新されたため"
             if not reason:
                 self.log.info("[LoadFromAccdb] 一時保存のデータを使用（%s 読込分）", cached.loaded_at)
+                self.last_hit = True
                 return cached
             self.log.info("[LoadFromAccdb] %s読み直します", reason)
+        self.last_hit = False
         sig = self.signature(db_path)      # 読む前に取る（読込中に書き込まれても次回に検知できる）
         data = self.reader.read_table(db_path, table)
         if data.signature is None:

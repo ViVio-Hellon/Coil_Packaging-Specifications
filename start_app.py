@@ -147,6 +147,7 @@ def main(argv=None) -> int:
 
     from app_core.config import ConfigError, load_app_config
     from app_core.launch_status import LaunchStatus
+    from app_core.log_output import create_log_output
     from app_core.logging_setup import setup_logging
     from app_core.paths import RuntimePaths
 
@@ -167,9 +168,21 @@ def main(argv=None) -> int:
         return 1
 
     paths = RuntimePaths(cfg.app_id).ensure()
-    log = setup_logging(paths.logs, ["launcher"], cfg.log_level, cfg.log_max_bytes, cfg.log_backup_count,
-                        console=diag)["launcher"]
-    status = LaunchStatus(paths.launch_status_js, cfg.app_name, str(paths.logs))
+    output = create_log_output(cfg, paths)
+    try:
+        return _run(args, cfg, paths, output, t0)
+    finally:
+        output.close()
+
+
+def _run(args, cfg, paths, output, t0) -> int:
+    from app_core.launch_status import LaunchStatus
+    from app_core.logging_setup import setup_logging
+
+    diag = args.diagnose
+    log = setup_logging(output, ["launcher"], cfg.log_level, console=diag)["launcher"]
+    log_dir = output.status()["current_dir"]
+    status = LaunchStatus(paths.launch_status_js, cfg.app_name, log_dir)
     status.update("env")
     log.info("=== 起動開始 pid=%d mode=%s", os.getpid(), "diagnose" if diag else ("vbs" if args.from_vbs else "direct"))
     log.info("Python=%s (%s) / OS=%s / アプリ配置=%s / ローカル=%s / pycache=%s",
@@ -181,7 +194,12 @@ def main(argv=None) -> int:
     _print(diag, "OS          : %s" % platform.platform())
     _print(diag, "アプリ配置  : %s" % APP_ROOT)
     _print(diag, "ローカル領域: %s" % paths.base)
-    _print(diag, "ログ        : %s" % paths.logs)
+    lst = output.status()
+    _print(diag, "ログ        : %s（%s）" % (log_dir, "出力パス" if lst["using"] == "shared" else "この端末のローカル"))
+    if lst["output_dir"] and lst["using"] != "shared":
+        _print(diag, "  ※ ログの出力パス %s に書けないため、ローカルに書きます（%s）" % (lst["output_dir"], lst["last_error"]))
+    elif not lst["output_dir"]:
+        _print(diag, "  ※ ログの出力パスが未設定です（config\\app_config.json の logging.output_dir）")
     _print(diag, "cscript     : %s" % (shutil.which("cscript") or "PATH 上に見つかりません"))
 
     if diag:
@@ -196,12 +214,12 @@ def main(argv=None) -> int:
     except LaunchError as exc:
         log.error("起動失敗: %s", exc)
         status.update("connect", "error", message=str(exc))
-        _print(True, "\n起動失敗: %s\nログ: %s" % (exc, paths.logs))
+        _print(True, "\n起動失敗: %s\nログ: %s" % (exc, log_dir))
         return 2
     except Exception as exc:
         log.error("起動処理で想定外の例外\n%s", traceback.format_exc())
         status.update("prepare", "error", message="起動処理で想定外のエラー: %s" % exc)
-        _print(True, "\n起動処理で想定外のエラー: %s\nログ: %s" % (exc, paths.logs))
+        _print(True, "\n起動処理で想定外のエラー: %s\nログ: %s" % (exc, log_dir))
         return 2
 
     elapsed = time.monotonic() - t0

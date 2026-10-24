@@ -7,7 +7,7 @@ import sys
 import time
 import unittest
 
-from tests.helpers import ROOT, TempEnv, null_logger
+from tests.helpers import ROOT, TempEnv, null_logger, read_logs
 
 from app_core.config import load_app_config
 from app_core.instance import http_json, probe_health, read_instance_info, write_instance_info
@@ -70,8 +70,14 @@ class LauncherTest(unittest.TestCase):
         self.assertIsNone(probe_health(url))
         self.assertFalse(pid_alive(info["pid"]))
         self.assertIsNone(read_instance_info(self.paths))
-        log = (self.paths.logs / "server.log").read_text(encoding="utf-8")
+        log = read_logs(self.paths.logs, "サーバー")
         self.assertIn("サーバー終了 理由=stop.bat", log)
+        # 出来事の記録（jsonl）と、前の名前のファイルを作らないこと
+        rec = [json.loads(line) for line in read_logs(self.paths.logs, "記録", "jsonl").splitlines()]
+        self.assertEqual([r["event"] for r in rec if r["event"].startswith("サーバー")][-2:], ["サーバー起動", "サーバー終了"])
+        self.assertEqual(rec[-1]["detail"]["reason"], "stop.bat")
+        for old in ("server.log", "app.log", "monitor.log", "launcher.log", "server_stdout.log"):
+            self.assertFalse((self.paths.logs / old).exists(), old)
 
     def test_stale_record_is_cleaned(self):
         write_instance_info(self.paths, {"pid": 999999, "url": "http://127.0.0.1:1/", "instance_id": "old",
@@ -140,7 +146,7 @@ class AutoExitProcessTest(unittest.TestCase):
     def test_exits_when_no_browser(self):
         self.start()
         self.assertTrue(self.wait_exit(15))
-        log = (self.paths.logs / "server.log").read_text(encoding="utf-8")
+        log = read_logs(self.paths.logs, "サーバー")
         self.assertIn("自動終了", log)
 
     def test_background_client_keeps_server_alive(self):

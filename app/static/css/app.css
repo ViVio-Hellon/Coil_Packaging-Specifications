@@ -175,3 +175,21 @@ table.grid thead th.hl { background: #ffe9a3; }
   .lcard-cols.cols-4 span:nth-child(3), .listbox.cols-4 .lb-row span:nth-child(3) { display: none; }
   .page { padding: 8px; }
 }
+
+/* ---- 状態画面: ログ ---- */
+.logbar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 8px 0; }
+.logbar input[type="search"] { flex: 1; min-width: 14em; padding: 5px 8px; border: 1px solid #9aa4b2; border-radius: 4px; }
+.logbar select { padding: 5px 6px; border: 1px solid #9aa4b2; border-radius: 4px; background: #fff; }
+.chk { display: inline-flex; gap: 6px; align-items: center; }
+.logfiles { max-height: 260px; overflow: auto; }
+.logfiles tr.sel td { background: var(--blue-soft); }
+.logfiles td button { padding: 1px 10px; }
+.logview-head { margin-top: 8px; font-weight: bold; color: var(--sub); overflow-wrap: anywhere; }
+.logview { margin: 6px 0 0; max-height: 420px; overflow: auto; background: #1f2633; color: #e6ebf2; padding: 10px 12px; border-radius: 4px;
+  font-family: var(--mono); font-size: 12px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.logview:empty { display: none; }
+.logview .hit { color: #ffd479; }
+.where { font-size: 11px; padding: 0 6px; border-radius: 8px; white-space: nowrap; }
+.where.shared { background: var(--green-soft); color: var(--green); }
+.where.local { background: var(--blue-soft); color: var(--blue-dark); }
+.where.legacy { background: #eee; color: #666; }

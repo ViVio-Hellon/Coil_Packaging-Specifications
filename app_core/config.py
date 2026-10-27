@@ -62,6 +62,9 @@ class MonitorConfig:
     sleep_gap_threshold_sec: int = 30
     watchdog_interval_sec: float = 5.0
     lost_client_retention_sec: int = 3600
+    # 「閉じた」合図が無いまま心拍が途絶えた画面（表示中のまま止まった・ブラウザーだけ遅れて復帰など）を
+    # 開いているものとみなして自動終了を止めておく時間。0 = 止めない（途絶後 auto_exit_idle_minutes で終了）
+    silent_client_hold_sec: int = 43200
 
     def to_client(self) -> Dict[str, Any]:
         return {
@@ -138,10 +141,11 @@ def load_app_config() -> AppConfig:
         sleep_gap_threshold_sec=_get(mon, "sleep_gap_threshold_sec", int, defaults.sleep_gap_threshold_sec, path),
         watchdog_interval_sec=_get(mon, "watchdog_interval_sec", float, defaults.watchdog_interval_sec, path),
         lost_client_retention_sec=_get(mon, "lost_client_retention_sec", int, defaults.lost_client_retention_sec, path),
+        silent_client_hold_sec=_get(mon, "silent_client_hold_sec", int, defaults.silent_client_hold_sec, path),
     )
     m = cfg.monitor
     if m.heartbeat_interval_sec < 1 or m.foreground_timeout_sec <= m.heartbeat_interval_sec:
         raise ConfigError(path, "foreground_timeout_sec は heartbeat_interval_sec より大きくしてください")
-    if m.background_timeout_sec < 0 or m.watchdog_interval_sec <= 0:
+    if m.background_timeout_sec < 0 or m.watchdog_interval_sec <= 0 or m.silent_client_hold_sec < 0:
         raise ConfigError(path, "monitor の値が正しくありません")
     return cfg

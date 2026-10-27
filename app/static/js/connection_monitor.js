@@ -7,6 +7,9 @@
  *      サーバーは background 信号を受けたクライアントを、心拍が止まっても切断扱いにしない。
  *  - フォアグラウンド復帰（visible / pageshow / resume / online）で信号＋即時心拍
  *  - スリープ復帰検知：一定間隔のタイマーの「時刻の飛び」で判定し sleep-resume 信号
+ *    （壁時計 Date.now と、時刻合わせの影響を受けない performance.now の大きい方で判定。
+ *      復帰後に時計が戻っても検知を逃さない。非表示中もタイマー間引きより長い空白なら検知）
+ *  - 非表示・凍結の合図は sendBeacon に加え、心拍（keepalive）でも送る（片方が届かなくても伝わる）
  *  - サーバー再起動検知：instance_id の変化で 'restart' イベント
  *  - 切断時は画面上部に表示し、自動再接続（指数バックオフ）＋手動の再接続・再読込ボタン
  */
@@ -37,7 +40,11 @@
   var hbTimer = null;
   var backoffMs = 0;
   var nextRetryAt = 0;
+  var HIDDEN_SLEEP_GAP_MS = 5 * 60 * 1000;   // 非表示中はタイマーが 1 分に 1 回程度まで間引かれるため長めに見る
+  function perfNow() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
   var lastTick = Date.now();
+  var lastPerf = perfNow();
+  function resetTick() { lastTick = Date.now(); lastPerf = perfNow(); }
   var hiddenAt = document.visibilityState === 'hidden' ? Date.now() : null;
   var listeners = { restart: [], resume: [], state: [] };
   var started = false;
@@ -84,6 +91,16 @@
           headers: { 'Content-Type': 'text/plain' } }).catch(function () {});
       } catch (e) { /* 送れなくても継続 */ }
     }
+  }
+
+  /* 心拍を keepalive で 1 回送る（ページが隠れる・凍結する瞬間の予備。応答は待たない） */
+  function keepaliveHeartbeat(reason) {
+    try {
+      fetch('/api/client/heartbeat', { method: 'POST', keepalive: true, cache: 'no-store',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ client_id: clientId, visibility: visibility(), reason: reason, page: cfg.page })
+      }).catch(function () {});
+    } catch (e) { /* 送れなくても継続 */ }
   }
 
   function signal(event, detail) {
@@ -184,11 +201,12 @@
       if (document.visibilityState === 'hidden') {
         hiddenAt = Date.now();
         beacon('background', { reason: 'visibilitychange' });
+        keepaliveHeartbeat('hidden');
         schedule();
       } else {
         var away = hiddenAt ? Date.now() - hiddenAt : 0;
         hiddenAt = null;
-        lastTick = Date.now();
+        resetTick();
         signal('foreground', { away_ms: away });
         heartbeat('foreground').then(function () { emit('resume', { kind: 'foreground', detail: { away_ms: away } }); });
       }
@@ -197,20 +215,27 @@
       beacon(e.persisted ? 'pagehide-persisted' : 'closed', { reason: 'pagehide', persisted: !!e.persisted });
     });
     window.addEventListener('pageshow', function (e) {
-      if (e.persisted) { lastTick = Date.now(); onResume('bfcache', {}); }
+      if (e.persisted) { resetTick(); onResume('bfcache', {}); }
     });
-    document.addEventListener('freeze', function () { beacon('freeze', { reason: 'freeze' }); });
-    document.addEventListener('resume', function () { lastTick = Date.now(); onResume('page-resume', {}); });
+    document.addEventListener('freeze', function () {
+      beacon('freeze', { reason: 'freeze' });
+      keepaliveHeartbeat('freeze');
+    });
+    document.addEventListener('resume', function () { resetTick(); onResume('page-resume', {}); });
     window.addEventListener('online', function () { onResume('online', {}); });
     window.addEventListener('offline', function () { setConnected(false, 'offline'); });
 
-    /* スリープ復帰検知（表示中のタイマーの時刻が大きく飛んだら復帰とみなす） */
+    /* スリープ復帰検知（タイマーの時刻が大きく飛んだら復帰とみなす）。
+       壁時計は復帰後の時刻合わせで戻ることがあるため、単調な performance.now との大きい方を使う */
     setInterval(function () {
       var now = Date.now();
-      var gap = now - lastTick;
+      var p = perfNow();
+      var gap = Math.max(now - lastTick, p - lastPerf);
       lastTick = now;
-      if (gap > cfg.sleepGapMs && document.visibilityState === 'visible') {
-        onResume('sleep', { gap_ms: gap });
+      lastPerf = p;
+      var hidden = document.visibilityState === 'hidden';
+      if (gap > (hidden ? Math.max(cfg.sleepGapMs, HIDDEN_SLEEP_GAP_MS) : cfg.sleepGapMs)) {
+        onResume('sleep', { gap_ms: Math.round(gap), hidden: hidden });
       }
       if (connected === false) { renderStatus(); }
     }, cfg.tickMs);

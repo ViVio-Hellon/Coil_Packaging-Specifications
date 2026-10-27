@@ -2,8 +2,9 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var SUPPRESS = { background_client: 'バックグラウンドの画面あり', resume_grace: '復帰直後の猶予中', jobs_running: '処理実行中' };
-  var STATE = { active: '表示中', background: 'バックグラウンド', lost: '心拍途絶' };
+  var SUPPRESS = { background_client: 'バックグラウンドの画面あり', silent_client: '応答が途絶えた画面あり（閉じた合図なし）',
+    resume_grace: '復帰直後の猶予中', jobs_running: '処理実行中' };
+  var STATE = { active: '表示中', background: 'バックグラウンド', lost: '応答途絶（開いているとみなす）' };
 
   function kv(dl, items) {
     dl.textContent = '';
@@ -36,6 +37,7 @@
       var m = s.monitor_status;
       kv($('monitor'), [
         ['接続中（表示中＋バックグラウンド）', String(m.present)],
+        ['応答が途絶えた画面', m.silent ? m.silent + '（閉じた合図が無いため、最長 ' + Math.round(m.silent_client_hold_sec / 3600) + ' 時間は開いているとみなす）' : 'なし'],
         ['自動終了', m.auto_exit_enabled ? ('有効（接続なしが ' + m.auto_exit_idle_minutes + ' 分続いたら停止）') : '無効'],
         ['接続なしの継続時間', m.present ? '－' : Math.round(m.idle_sec) + ' 秒'],
         ['自動終了の抑制', m.suppress.length ? m.suppress.map(function (x) { return SUPPRESS[x] || x; }).join('、') : 'なし'],

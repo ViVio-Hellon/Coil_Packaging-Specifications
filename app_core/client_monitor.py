@@ -9,7 +9,11 @@
 * フォアグラウンド復帰・スリープ復帰を検知したら、待機猶予（resume_grace_sec）を
   設けて、その間は失効判定・空き判定・自動終了を行わない。
 * サーバー自身のスリープ復帰は、監視ループの経過時間の飛びで検知する。
-* 自動終了は「接続中のブラウザーが 1 つも無い（バックグラウンドも無い）」
+* 表示中のまま心拍が途絶えた画面（lost）は、「閉じた」合図（pagehide）が来ていない限り
+  開いているものとみなし、silent_client_hold_sec の間は自動終了しない。
+  ブラウザーだけが止まっている（OS がブラウザーを先に止める・復帰が遅れる・ダイアログ表示中・
+  非表示の合図が届かないまま凍結 など）のか、本当に閉じたのかは区別できないため、終了しない側に倒す。
+* 自動終了は「接続中のブラウザーが 1 つも無い（バックグラウンドも途絶中の画面も無い）」
   「実行中処理が無い」「猶予期間外」の状態が idle 分続いたときだけ行う。
 """
 from __future__ import annotations
@@ -46,6 +50,7 @@ class ClientInfo:
     last_event: str = "register"
     heartbeats: int = 0
     lost_since_mono: Optional[float] = None
+    hold_expired: bool = False      # 途絶後の保持期限を過ぎた（閉じたものとみなした）
     events: List[str] = field(default_factory=list)
 
     def public(self, now_mono: float) -> Dict[str, Any]:
@@ -115,7 +120,11 @@ class ClientMonitor:
         elif state == STATE_ACTIVE:
             c.background_since_wall = None
         c.lost_since_mono = self._mono() if state == STATE_LOST else None
+        c.hold_expired = False
         self.log.info("クライアント状態 %s: %s → %s（%s）", c.client_id[:8], prev, state, reason)
+        if state == STATE_LOST and self.cfg.silent_client_hold_sec > 0:
+            self.log.info("  閉じた合図が無いため、画面は開いているものとみなし最長 %.1f 時間は自動終了しません",
+                          self.cfg.silent_client_hold_sec / 3600)
 
     def _ensure(self, client_id: str, page: str = "", visibility: str = "visible", ua: str = "") -> ClientInfo:
         c = self._clients.get(client_id)
@@ -202,6 +211,26 @@ class ClientMonitor:
     def _present(self) -> List[ClientInfo]:
         return [c for c in self._clients.values() if c.state in (STATE_ACTIVE, STATE_BACKGROUND)]
 
+    def _silent_held(self, now_m: float) -> List[ClientInfo]:
+        """心拍は途絶えたが「閉じた」合図の無い画面のうち、保持期限内のもの（自動終了を止める）。"""
+        hold = self.cfg.silent_client_hold_sec
+        if hold <= 0:
+            return []
+        return [c for c in self._clients.values()
+                if c.state == STATE_LOST and c.lost_since_mono is not None and now_m - c.lost_since_mono < hold]
+
+    def _suppress_reasons(self, present: List[ClientInfo], held: List[ClientInfo], in_grace: bool) -> List[str]:
+        reasons: List[str] = []
+        if any(c.state == STATE_BACKGROUND for c in present):
+            reasons.append("background_client")
+        if held:
+            reasons.append("silent_client")
+        if in_grace:
+            reasons.append("resume_grace")
+        if self.jobs.count():
+            reasons.append("jobs_running")
+        return reasons
+
     def _begin_grace(self, reason: str, gap_ms: Any = None) -> None:
         now_m = self._mono()
         self._grace_until_mono = max(self._grace_until_mono, now_m + self.cfg.resume_grace_sec)
@@ -241,22 +270,24 @@ class ClientMonitor:
                 elif (c.state == STATE_BACKGROUND and self.cfg.background_timeout_sec > 0
                       and silence > self.cfg.background_timeout_sec):
                     self._set_state(c, STATE_LOST, "バックグラウンド上限 %.0f 秒" % silence)
-                elif c.state == STATE_LOST and c.lost_since_mono is not None and \
-                        now_m - c.lost_since_mono > self.cfg.lost_client_retention_sec:
-                    self._clients.pop(c.client_id, None)
+                elif c.state == STATE_LOST and c.lost_since_mono is not None:
+                    lost_for = now_m - c.lost_since_mono
+                    hold = self.cfg.silent_client_hold_sec
+                    if hold > 0 and not c.hold_expired and lost_for >= hold:
+                        c.hold_expired = True
+                        self.log.info("心拍が途絶えた画面 %s は %.1f 時間戻らないため、閉じたものとみなします",
+                                      c.client_id[:8], lost_for / 3600)
+                        self._record("silent_expired", client=c.client_id[:8], lost_sec=round(lost_for))
+                    if lost_for > max(self.cfg.lost_client_retention_sec, hold):
+                        self._clients.pop(c.client_id, None)
 
             present = self._present()
+            held = self._silent_held(now_m)
             background = [c for c in present if c.state == STATE_BACKGROUND]
             running = self.jobs.count()
-            suppress: List[str] = []
-            if background:
-                suppress.append("background_client")
-            if in_grace:
-                suppress.append("resume_grace")
-            if running:
-                suppress.append("jobs_running")
+            suppress = self._suppress_reasons(present, held, in_grace)
 
-            if present or running:
+            if present or running or held:
                 self._idle_since_mono = None
             elif self._idle_since_mono is None:
                 self._idle_since_mono = now_m
@@ -275,6 +306,7 @@ class ClientMonitor:
                 "sleep_detected": sleep_detected,
                 "present": len(present),
                 "background": len(background),
+                "silent": len(held),
                 "running_jobs": running,
                 "suppress": suppress,
                 "idle_sec": round(idle_sec, 1),
@@ -296,16 +328,13 @@ class ClientMonitor:
             idle_sec = (now_m - self._idle_since_mono) if self._idle_since_mono is not None else 0.0
             in_grace = now_m < self._grace_until_mono
             present = self._present()
-            suppress = []
-            if any(c.state == STATE_BACKGROUND for c in present):
-                suppress.append("background_client")
-            if in_grace:
-                suppress.append("resume_grace")
-            if self.jobs.count():
-                suppress.append("jobs_running")
+            held = self._silent_held(now_m)
+            suppress = self._suppress_reasons(present, held, in_grace)
             return {
                 "clients": [c.public(now_m) for c in self._clients.values()],
                 "present": len(present),
+                "silent": len(held),
+                "silent_client_hold_sec": self.cfg.silent_client_hold_sec,
                 "idle_sec": round(idle_sec, 1),
                 "auto_exit_enabled": self.cfg.auto_exit_enabled,
                 "auto_exit_idle_minutes": self.cfg.auto_exit_idle_minutes,

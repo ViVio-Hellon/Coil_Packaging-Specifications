@@ -169,21 +169,100 @@ class MonitorTest(unittest.TestCase):
         self.assertTrue(r["registered"])
         self.assertEqual(self.state_of("new"), STATE_ACTIVE)
 
-    def test_lost_client_pruned_after_retention(self):
+    def test_lost_client_pruned_after_retention_and_hold(self):
         self.mon.cfg.lost_client_retention_sec = 600
+        self.mon.cfg.silent_client_hold_sec = 1800
         self.mon.register("c1", "/", "visible")
         self.mon.tick()
         self.run_for(200)
         self.assertEqual(self.state_of("c1"), STATE_LOST)
-        self.run_for(700)
+        self.run_for(900)
+        self.assertEqual(self.state_of("c1"), STATE_LOST)     # 保持期限内は残す
+        self.run_for(1000)
         self.assertIsNone(self.state_of("c1"))
 
-    def test_lost_client_does_not_block_exit(self):
+    # ------------------------------------------------------------------ 途絶した画面（閉じた合図なし）
+    def test_silent_visible_client_blocks_exit_until_hold(self):
+        """表示中のまま心拍が途絶えた画面は、閉じた合図が無い限り保持期限まで自動終了させない。"""
+        self.mon.register("c1", "/", "visible")
+        self.mon.tick()
+        d = self.run_for(3 * 3600)
+        self.assertEqual(self.state_of("c1"), STATE_LOST)
+        self.assertEqual(self.exits, [])
+        self.assertIn("silent_client", d["suppress"])
+        self.assertEqual((d["present"], d["silent"]), (0, 1))
+        st = self.mon.status()
+        self.assertEqual((st["silent"], st["silent_client_hold_sec"]), (1, 43200))
+        self.assertIn("silent_client", st["suppress"])
+        # 保持期限（12 時間）を過ぎたら閉じたものとみなし、そこから 30 分で終了
+        self.run_for(12 * 3600 - 3 * 3600 + 25 * 60)
+        self.assertEqual(self.exits, [])
+        self.run_for(10 * 60)
+        self.assertEqual(len(self.exits), 1)
+
+    def test_hold_zero_restores_previous_behavior(self):
+        self.mon.cfg.silent_client_hold_sec = 0
         self.mon.register("c1", "/", "visible")
         self.mon.tick()
         self.run_for(30 * 60 + 300)
         self.assertEqual(len(self.exits), 1)
 
+    def test_closed_tab_still_exits_after_idle(self):
+        """閉じた合図（pagehide）が来た画面は保持しない。従来どおり 30 分で終了。"""
+        self.mon.register("c1", "/", "visible")
+        self.mon.tick()
+        self.mon.signal("c1", "closed")
+        self.run_for(29 * 60)
+        self.assertEqual(self.exits, [])
+        self.run_for(2 * 60)
+        self.assertEqual(len(self.exits), 1)
+
+    def test_browser_resumes_long_after_server(self):
+        """スリープ復帰でサーバーだけ先に戻り、ブラウザーが 40 分遅れて戻る（調査で誤終了した例）。"""
+        self.mon.register("c1", "/", "visible")
+        self.mon.tick()
+        self.clock.advance(8 * 3600)
+        self.assertTrue(self.mon.tick()["sleep_detected"])
+        self.run_for(40 * 60)
+        self.assertEqual(self.exits, [])
+        self.mon.signal("c1", "sleep-resume", "visible", detail={"gap_ms": 9 * 3600 * 1000})
+        self.mon.heartbeat("c1", "visible")
+        self.assertEqual(self.state_of("c1"), STATE_ACTIVE)
+        for _ in range(240):
+            self.run_for(15)
+            self.mon.heartbeat("c1", "visible")
+        self.assertEqual(self.exits, [])
+
+    def test_hidden_signal_lost_then_frozen(self):
+        """非表示の合図が届かないまま凍結（サーバーからは表示中のまま途絶）でも終了しない。"""
+        self.mon.register("c1", "/", "visible")
+        self.mon.tick()
+        self.run_for(5 * 3600)
+        self.assertEqual(self.exits, [])
+        self.mon.signal("c1", "resume", "hidden")                # 凍結から再開（まだ非表示）
+        self.assertEqual(self.state_of("c1"), STATE_BACKGROUND)
+
+    def test_browser_only_stopped_then_back(self):
+        """ブラウザーだけ止まり（サーバーは動作）、40 分後に戻る。戻ったら保持は解除。"""
+        self.mon.register("c1", "/", "visible")
+        self.mon.tick()
+        self.run_for(40 * 60)
+        self.assertEqual(self.exits, [])
+        self.mon.heartbeat("c1", "visible")
+        d = self.mon.tick()
+        self.assertEqual((self.state_of("c1"), d["silent"]), (STATE_ACTIVE, 0))
+        self.assertNotIn("silent_client", d["suppress"])
+
+    def test_hold_counts_from_last_lost(self):
+        """一度戻ってからまた途絶えた場合は、保持期限を数え直す。"""
+        self.mon.cfg.silent_client_hold_sec = 3600
+        self.mon.register("c1", "/", "visible")
+        self.mon.tick()
+        self.run_for(50 * 60)
+        self.mon.heartbeat("c1", "visible")
+        self.run_for(50 * 60)
+        self.assertEqual(self.exits, [])
+        self.assertIn("silent_client", self.mon.tick()["suppress"])
 
 if __name__ == "__main__":
     unittest.main()

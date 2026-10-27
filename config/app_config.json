@@ -23,6 +23,7 @@
     "resume_grace_sec": 300,
     "sleep_gap_threshold_sec": 30,
     "watchdog_interval_sec": 5,
-    "lost_client_retention_sec": 3600
+    "lost_client_retention_sec": 3600,
+    "silent_client_hold_sec": 43200
   }
 }

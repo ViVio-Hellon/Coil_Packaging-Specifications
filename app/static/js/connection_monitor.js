@@ -48,6 +48,7 @@
   var hiddenAt = document.visibilityState === 'hidden' ? Date.now() : null;
   var listeners = { restart: [], resume: [], state: [] };
   var started = false;
+  var stopped = false;           // アプリを終了した後は監視しない（切断表示・再接続をしない）
 
   function emit(name, arg) {
     (listeners[name] || []).forEach(function (fn) {
@@ -122,6 +123,7 @@
   }
 
   function setConnected(ok, reason) {
+    if (stopped) { return; }
     var changed = connected !== ok;
     connected = ok;
     if (ok) { backoffMs = 0; }
@@ -131,6 +133,7 @@
 
   function heartbeat(reason) {
     clearTimeout(hbTimer);
+    if (stopped) { return Promise.resolve(null); }
     return postJson('/api/client/heartbeat', { client_id: clientId, visibility: visibility(),
       reason: reason || 'timer', page: cfg.page })
       .then(function (data) { handleReply(data); schedule(); return data; },
@@ -144,6 +147,7 @@
 
   function schedule() {
     clearTimeout(hbTimer);
+    if (stopped) { return; }
     var delay;
     if (connected === false && backoffMs) {
       delay = backoffMs;
@@ -155,6 +159,7 @@
   }
 
   function onResume(kind, detail) {
+    if (stopped) { return; }
     detail = detail || {};
     signal(kind === 'sleep' ? 'sleep-resume' : (kind === 'online' ? 'online' : 'resume'), detail);
     heartbeat(kind).then(function () { emit('resume', { kind: kind, detail: detail }); });
@@ -228,6 +233,7 @@
     /* スリープ復帰検知（タイマーの時刻が大きく飛んだら復帰とみなす）。
        壁時計は復帰後の時刻合わせで戻ることがあるため、単調な performance.now との大きい方を使う */
     setInterval(function () {
+      if (stopped) { return; }
       var now = Date.now();
       var p = perfNow();
       var gap = Math.max(now - lastTick, p - lastPerf);
@@ -266,6 +272,7 @@
     clientId: function () { return clientId; },
     instanceId: function () { return instanceId; },
     isConnected: function () { return connected; },
-    markDisconnected: function () { setConnected(false); backoffMs = backoffMs || 2000; schedule(); }
+    markDisconnected: function () { setConnected(false); backoffMs = backoffMs || 2000; schedule(); },
+    stop: function () { stopped = true; clearTimeout(hbTimer); if (banner) { banner.hidden = true; } }
   };
 })();

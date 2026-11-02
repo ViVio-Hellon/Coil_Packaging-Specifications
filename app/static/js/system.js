@@ -145,13 +145,6 @@
     $('log-q').addEventListener('keydown', function (e) { if (e.key === 'Enter') { searchLogs(); } });
     setInterval(function () { if (document.visibilityState === 'visible') { refresh(); } }, 10000);
     ConnectionMonitor.on('resume', refresh);
-    $('btn-stop').addEventListener('click', function () {
-      if (!window.confirm('アプリ（サーバー）を停止します。開いているすべての画面が使えなくなります。よろしいですか？')) { return; }
-      UI.post('/api/shutdown', { confirm: true }).then(function () {
-        UI.showMessage({ kind: 'information', title: '停止', text: '停止しました。再開するときは Start.vbs を実行してください。' });
-      }, function (e) {
-        UI.showMessage({ kind: 'exclamation', title: '停止', text: e.message });
-      });
-    });
+    $('btn-stop').addEventListener('click', function () { UI.exitApp(); });
   });
 })();

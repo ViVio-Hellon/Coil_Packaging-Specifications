@@ -104,6 +104,94 @@
     return msgQueue;
   }
 
+  /* 確認（はい／いいえ）。戻り値: Promise<boolean> */
+  function confirmDialog(m) {
+    msgQueue = msgQueue.then(function () {
+      return new Promise(function (resolve) {
+        var modal = document.getElementById('modal');
+        if (!modal) { resolve(window.confirm(m.text)); return; }
+        var actions = modal.querySelector('.modal-actions');
+        var ok = modal.querySelector('.modal-ok');
+        var cancel = el('button', { type: 'button', 'class': 'modal-cancel' }, m.cancelText || 'キャンセル');
+        var okText = ok.textContent;
+        ok.textContent = m.okText || 'OK';
+        actions.insertBefore(cancel, ok);
+        modal.querySelector('.modal-title').textContent = m.title || document.title;
+        var icon = modal.querySelector('.modal-icon');
+        icon.textContent = ICONS[m.kind] || '?';
+        icon.setAttribute('data-kind', m.kind || 'exclamation');
+        modal.querySelector('.modal-text').textContent = m.text;
+        var prev = document.activeElement;
+        modal.hidden = false;
+        cancel.focus();                       // 誤操作で終了しないよう「キャンセル」を既定に
+        function close(result) {
+          modal.hidden = true;
+          ok.textContent = okText;
+          ok.removeEventListener('click', onOk);
+          cancel.removeEventListener('click', onCancel);
+          modal.removeEventListener('keydown', onKey);
+          actions.removeChild(cancel);
+          if (prev && prev.focus) { try { prev.focus(); } catch (e) { /* noop */ } }
+          resolve(result);
+        }
+        function onOk() { close(true); }
+        function onCancel() { close(false); }
+        function onKey(e) { if (e.key === 'Escape') { e.preventDefault(); close(false); } }
+        ok.addEventListener('click', onOk);
+        cancel.addEventListener('click', onCancel);
+        modal.addEventListener('keydown', onKey);
+      });
+    });
+    return msgQueue;
+  }
+
+  /* ---------- アプリの終了（全画面のアプリバーの［終了］・状態画面の停止ボタン） ---------- */
+  var exiting = false;
+  function exitApp() {
+    if (exiting) { return Promise.resolve(false); }
+    return confirmDialog({ title: '終了', kind: 'exclamation', okText: '終了する',
+      text: 'コイル包装仕様表示を終了します。\n開いているほかの画面（タブ）も使えなくなります。\n\n次に使うときは Start.vbs（または業務ツールのランチャー）から起動してください。'
+    }).then(function (yes) {
+      if (!yes) { return false; }
+      exiting = true;
+      return request('POST', '/api/shutdown', { confirm: true, reason: '画面の［終了］' }).catch(function (e) {
+        if (e.code !== 'jobs_running') { throw e; }
+        var names = ((e.data && e.data.jobs) || []).map(function (j) { return j.name; }).join('、');
+        return confirmDialog({ title: '終了', kind: 'exclamation', okText: '中断して終了',
+          text: '処理を実行中です（' + names + '）。\n中断して終了しますか？（途中の処理は失われます）'
+        }).then(function (force) {
+          if (!force) { exiting = false; return null; }
+          return request('POST', '/api/shutdown', { confirm: true, force: true, reason: '画面の［終了］（処理中を中断）' });
+        });
+      }).then(function (r) {
+        if (!r) { return false; }
+        showExited();
+        return true;
+      }, function (e) {
+        exiting = false;
+        return showMessage({ kind: 'exclamation', title: '終了', text: '終了できませんでした: ' + e.message }).then(function () { return false; });
+      });
+    });
+  }
+
+  function showExited() {
+    if (window.ConnectionMonitor && window.ConnectionMonitor.stop) { window.ConnectionMonitor.stop(); }
+    try { sessionStorage.clear(); } catch (e) { /* noop */ }
+    var box = el('div', { 'class': 'exited', role: 'status' });
+    box.appendChild(el('h1', null, '終了しました'));
+    box.appendChild(el('p', null, 'このタブ（ウィンドウ）は閉じてかまいません。'));
+    box.appendChild(el('p', { 'class': 'muted' }, '次に使うときは Start.vbs（または業務ツールのランチャー）から起動してください。'));
+    document.body.textContent = '';
+    document.body.appendChild(box);
+    document.title = '終了しました';
+    setTimeout(function () { try { window.close(); } catch (e) { /* 閉じられないブラウザーもある */ } }, 800);
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var b = document.getElementById('btn-exit');
+    if (b) { b.addEventListener('click', function () { exitApp(); }); }
+  });
+
   var toastTimer = null;
   function toast(text, ms) {
     var el = document.getElementById('toast');
@@ -131,6 +219,8 @@
     post: function (url, body) { return request('POST', url, body === undefined ? {} : body); },
     OpQueue: OpQueue,
     showMessage: showMessage,
+    confirm: confirmDialog,
+    exitApp: exitApp,
     toast: toast,
     el: el
   };

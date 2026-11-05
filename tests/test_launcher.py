@@ -97,20 +97,66 @@ class LauncherTest(unittest.TestCase):
         finally:
             blocker.close()
 
-    def test_stop_refuses_unverified_pid(self):
-        """記録の PID が本アプリの server.py でなければ強制停止しない。"""
-        sleeper = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])
-        try:
-            write_instance_info(self.paths, {"pid": sleeper.pid, "url": "http://127.0.0.1:1/", "token": "x"})
-            import process_manager
+    # ------------------------------------------------------------------ PID の使い回し（再起動後に残った記録）
+    def sleeper(self):
+        p = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+        self.addCleanup(lambda: (p.kill(), p.wait()))
+        return p
 
-            rc = process_manager.stop(self.paths, self.log, False, 1, interactive=False)
-            self.assertEqual(rc, 2)
-            self.assertTrue(pid_alive(sleeper.pid))
-        finally:
-            sleeper.kill()
-            sleeper.wait()
-            os.remove(self.paths.instance_file)
+    def test_stop_cleans_record_of_reused_pid(self):
+        """記録の PID を別のプログラムが使っている → そのプログラムは止めず、記録だけ片付けて正常終了。"""
+        from app_core.winapi import process_start_time
+        other = self.sleeper()
+        write_instance_info(self.paths, {"pid": other.pid, "url": "http://127.0.0.1:1/", "token": "x",
+                                         "pid_start": process_start_time(other.pid) - 3600, "written_at": time.time() - 3600})
+        import process_manager
+        rc = process_manager.stop(self.paths, self.log, False, 15, interactive=False)
+        self.assertEqual(rc, 0)
+        self.assertTrue(pid_alive(other.pid))                 # 関係のないプログラムは止めない
+        self.assertIsNone(read_instance_info(self.paths))     # 記録は片付けた
+
+    def test_stop_cleans_old_format_record(self):
+        """起動時刻が入っていない前の版の記録: 記録を書いた後に起動したプロセスは本人ではない。"""
+        write_instance_info(self.paths, {"pid": 0, "url": "http://127.0.0.1:1/", "token": "x"})
+        old = time.time() - 3600
+        os.utime(str(self.paths.instance_file), (old, old))
+        other = self.sleeper()
+        info = json.loads(self.paths.instance_file.read_text(encoding="utf-8"))
+        info["pid"] = other.pid
+        self.paths.instance_file.write_text(json.dumps(info), encoding="utf-8")
+        os.utime(str(self.paths.instance_file), (old, old))
+        import process_manager
+        t0 = time.monotonic()
+        self.assertEqual(process_manager.stop(self.paths, self.log, False, 15, interactive=False), 0)
+        self.assertLess(time.monotonic() - t0, 5)            # 応答待ちで長く止まらない
+        self.assertTrue(pid_alive(other.pid))
+        self.assertIsNone(read_instance_info(self.paths))
+
+    def test_start_with_record_of_reused_pid(self):
+        """再起動後に残った記録（別のプログラムが同じ PID）でも、普通に起動できる。"""
+        from app_core.winapi import process_start_time
+        other = self.sleeper()
+        write_instance_info(self.paths, {"pid": other.pid, "url": "http://127.0.0.1:1/", "instance_id": "old",
+                                         "state": "ready", "pid_start": process_start_time(other.pid) - 3600})
+        url = self.ensure()
+        self.assertIsNotNone(probe_health(url))
+        self.assertTrue(pid_alive(other.pid))
+        self.assertNotEqual(read_instance_info(self.paths)["pid"], other.pid)
+
+    def test_start_replaces_hung_previous_server(self):
+        """前回のサーバーが本当に残っていて応答しない → 5 秒で終わらせて起動し直す。"""
+        import signal
+        url = self.ensure()
+        old = read_instance_info(self.paths)
+        self.assertIsInstance(old.get("pid_start"), float)
+        os.kill(old["pid"], signal.SIGSTOP)                   # 固まった状態
+        t0 = time.monotonic()
+        url2 = self.ensure()
+        self.assertLess(time.monotonic() - t0, 20)
+        self.assertFalse(pid_alive(old["pid"]))
+        new = read_instance_info(self.paths)
+        self.assertNotEqual(new["pid"], old["pid"])
+        self.assertEqual(probe_health(url2)["instance_id"], new["instance_id"])
 
 
 class AutoExitProcessTest(unittest.TestCase):

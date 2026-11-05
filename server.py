@@ -50,7 +50,7 @@ def main(argv=None) -> int:
     from app_core.logging_setup import setup_logging
     from app_core.paths import RuntimePaths
     from app_core.web import AppHTTPServer
-    from app_core.winapi import NamedLock
+    from app_core.winapi import NamedLock, process_start_time
 
     try:
         cfg = load_app_config()
@@ -131,6 +131,8 @@ def main(argv=None) -> int:
             "app_root": str(APP_ROOT),
             "server_script": str(APP_ROOT / "server.py"),
             "started_at": time.strftime("%Y/%m/%d %H:%M:%S"),
+            "pid_start": process_start_time(os.getpid()),   # PID の使い回しと区別するための起動時刻
+            "written_at": time.time(),
             "state": "ready",
         })
 

@@ -25,12 +25,14 @@ from app_core.instance import (base_url, port_is_free, probe_health, read_instan
                                remove_instance_info, write_instance_info)
 from app_core.launch_status import LaunchStatus
 from app_core.paths import APP_ROOT, RuntimePaths
-from app_core.winapi import (CREATE_NEW_PROCESS_GROUP, DETACHED_PROCESS, IS_WINDOWS, NamedLock, pid_alive,
-                             process_command_line)
+from app_core.winapi import (CREATE_NEW_PROCESS_GROUP, DETACHED_PROCESS, IS_WINDOWS, NamedLock,
+                             hidden_creationflags, pid_alive, process_command_line, process_start_time)
 
 SERVER_SCRIPT = APP_ROOT / "server.py"
 EXIT_PORT = 4
 EXIT_ALREADY = 3
+HUNG_WAIT_SEC = 5.0          # 前回のサーバーが本当に残っていて、これだけ応答が無ければ終わらせて起動し直す
+START_TIME_TOLERANCE = 2.0   # 起動時刻の比較の許容（秒）
 
 
 class LaunchError(Exception):
@@ -45,6 +47,60 @@ def is_our_server(pid: int) -> bool:
     norm = cmd.replace("/", "\\").lower() if IS_WINDOWS else cmd
     target = str(SERVER_SCRIPT).replace("/", "\\").lower() if IS_WINDOWS else str(SERVER_SCRIPT)
     return target in norm
+
+
+def record_owner(info: dict) -> str:
+    """記録（instance.json）の PID が、記録を書いたサーバー本人か。
+
+    戻り値 "ours"（本人が動いている）/ "gone"（終了済み、または PID が別のプログラムに使い回された）。
+    Windows は PID を使い回すため、PC の再起動後に別のプログラムが同じ番号を持つことがある。
+    番号と起動時刻の両方が合うときだけ本人とみなす。起動時刻が入っていない前の版の記録は
+    「記録を書いた時刻より後に起動したプロセスは本人ではない」と判断する。"""
+    pid = int(info.get("pid") or 0)
+    if not pid or not pid_alive(pid):
+        return "gone"
+    started = process_start_time(pid)
+    recorded = info.get("pid_start")
+    if started is not None and isinstance(recorded, (int, float)):
+        return "ours" if abs(started - recorded) <= START_TIME_TOLERANCE else "gone"
+    if started is not None:
+        written = info.get("written_at")
+        if not isinstance(written, (int, float)):
+            written = _file_mtime(info.get("_path"))
+        if written is not None and started > written + START_TIME_TOLERANCE:
+            return "gone"
+    # 起動時刻が分からない・前の版の記録で判断がつかない場合は、コマンドラインで本人確認する
+    return "ours" if is_our_server(pid) else "gone"
+
+
+def _file_mtime(path) -> Optional[float]:
+    try:
+        return os.path.getmtime(str(path)) if path else None
+    except OSError:
+        return None
+
+
+def terminate_pid(pid: int) -> bool:
+    """本人確認済みのサーバーを終わらせる。終わったら True。"""
+    if IS_WINDOWS:  # pragma: no cover
+        subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True,
+                       creationflags=hidden_creationflags())
+    else:
+        import signal
+        for sig in (signal.SIGTERM, signal.SIGKILL):
+            try:
+                os.kill(pid, sig)
+            except OSError:
+                pass
+            for _ in range(20):
+                if not pid_alive(pid):
+                    return True
+                time.sleep(0.1)
+    for _ in range(20):
+        if not pid_alive(pid):
+            return True
+        time.sleep(0.25)
+    return not pid_alive(pid)
 
 
 def _matches(health: Optional[dict], cfg: AppConfig, instance_id: Optional[str] = None) -> bool:
@@ -143,13 +199,31 @@ def ensure_server(cfg: AppConfig, paths: RuntimePaths, status: LaunchStatus, log
                 log.info("既存インスタンスを使用 pid=%s url=%s", info.get("pid"), url)
                 return url
             pid = int(info.get("pid") or 0)
-            if pid and pid_alive(pid) and is_our_server(pid):
-                log.info("起動途中または応答のないサーバーを検出 pid=%d。応答を待ちます", pid)
-                status.update("connect", detail="既存のサーバー(PID=%d)の応答を待っています" % pid)
-                if url and wait_ready(url, cfg, info.get("instance_id"), cfg.startup_timeout_sec):
-                    return url
-                raise LaunchError("既存のサーバー（PID=%d）が応答しません。stop.bat で停止してから起動し直してください。" % pid)
-            log.info("前回の記録（異常終了の痕跡）を削除します pid=%s", pid)
+            info["_path"] = str(paths.instance_file)
+            owner = record_owner(info)
+            if owner == "ours":
+                log.info("前回のサーバーが残っています pid=%d。%.0f 秒だけ応答を待ちます", pid, HUNG_WAIT_SEC)
+                status.update("connect", detail="前回のサーバー(PID=%d)の応答を確認しています" % pid)
+                deadline = time.monotonic() + HUNG_WAIT_SEC
+                answered = None
+                while time.monotonic() < deadline and pid_alive(pid):
+                    answered = probe_health(url, 1.0) if url else None
+                    if answered:
+                        break
+                    time.sleep(0.5)
+                if answered and answered.get("app_id") == cfg.app_id:
+                    # 応答はある（起動途中など）→ 準備完了まで待つ
+                    if wait_ready(url, cfg, info.get("instance_id"), cfg.startup_timeout_sec):
+                        log.info("前回のサーバーを使用 pid=%d url=%s", pid, url)
+                        return url
+                    raise LaunchError("前回のサーバー（PID=%d）の準備が完了しません。stop.bat で停止してから起動し直してください。" % pid)
+                if pid_alive(pid):
+                    log.warning("前回のサーバー pid=%d が %.0f 秒応答しないため終わらせて起動し直します", pid, HUNG_WAIT_SEC)
+                    if not terminate_pid(pid):
+                        raise LaunchError("応答しない前回のサーバー（PID=%d）を終わらせられませんでした。PC を再起動してください。" % pid)
+            else:
+                log.info("前回の記録が残っていました（pid=%s は終了済み、または別のプログラムが同じ番号を使用）。"
+                         "記録を片付けて起動します", pid)
             remove_instance_info(paths)
 
         # ---- ポート選択と起動 ----
@@ -176,7 +250,8 @@ def ensure_server(cfg: AppConfig, paths: RuntimePaths, status: LaunchStatus, log
             log.info("サーバー起動 pid=%d port=%d python=%s", proc.pid, port, exe)
             write_instance_info(paths, {"app_id": cfg.app_id, "instance_id": instance_id, "pid": proc.pid,
                                         "port": port, "url": url, "state": "starting",
-                                        "server_script": str(SERVER_SCRIPT)})
+                                        "server_script": str(SERVER_SCRIPT),
+                                        "pid_start": process_start_time(proc.pid), "written_at": time.time()})
             status.update("connect", detail="応答を確認しています（PID=%d）" % proc.pid)
             h = wait_ready(url, cfg, instance_id, cfg.startup_timeout_sec, proc)
             if h:

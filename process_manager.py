@@ -25,15 +25,13 @@ from app_core.bootstrap import setup_pycache  # noqa: E402
 setup_pycache(APP_ROOT)
 
 import argparse  # noqa: E402
-import subprocess  # noqa: E402
 import time  # noqa: E402
 
 from app_core.config import ConfigError, load_app_config  # noqa: E402
 from app_core.instance import http_json, probe_health, read_instance_info, remove_instance_info  # noqa: E402
 from app_core.logging_setup import setup_logging  # noqa: E402
 from app_core.paths import RuntimePaths  # noqa: E402
-from app_core.winapi import IS_WINDOWS, hidden_creationflags, pid_alive  # noqa: E402
-from launch_guard import is_our_server  # noqa: E402
+from app_core.winapi import pid_alive  # noqa: E402
 
 
 def _out(text: str) -> None:
@@ -87,6 +85,17 @@ def stop(paths: RuntimePaths, log, force: bool, timeout: float, interactive: boo
         requested = code == 200
         _out("正常終了を要求しました" if requested else "正常終了の要求に失敗しました（%s）" % data.get("error", code))
 
+    if not requested:
+        # 接続できない: 記録の PID が本人かを番号と起動時刻で確かめる（PID は使い回される）
+        from launch_guard import record_owner
+        info["_path"] = str(paths.instance_file)
+        if record_owner(info) == "gone":
+            remove_instance_info(paths, only_pid=pid)
+            _out("前回の記録が残っていただけでした（PID %s は終了済み、または別のプログラム）。片付けました。Start.vbs で起動できます" % pid)
+            log.info("記録の片付け pid=%s（本人ではない・終了済み）。片付けました。Start.vbs で起動できます", pid)
+            return 0
+        timeout = min(timeout, 5.0)     # 本人だが応答しない → 少しだけ待って強制停止
+
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         if not pid or not pid_alive(pid):
@@ -96,35 +105,21 @@ def stop(paths: RuntimePaths, log, force: bool, timeout: float, interactive: boo
             return 0
         time.sleep(0.3)
 
-    # 2. 応答しない場合だけ PID で停止（本人確認つき）
-    if not pid_alive(pid):
+    # 2. 応答しない場合だけ PID で停止（番号と起動時刻・コマンドラインで本人確認つき）
+    from launch_guard import record_owner, terminate_pid
+    info["_path"] = str(paths.instance_file)
+    if not pid_alive(pid) or record_owner(info) == "gone":
         remove_instance_info(paths, only_pid=pid)
-        _out("停止しました")
+        _out("停止しました（記録を片付けました。Start.vbs で起動できます）")
+        log.info("記録の片付け pid=%s。片付けました。Start.vbs で起動できます", pid)
         return 0
-    if not is_our_server(pid):
-        _out("PID %d が本アプリのサーバーであることを確認できないため、強制停止しません" % pid)
-        log.warning("強制停止を中止 pid=%d（本人確認できず）", pid)
-        return 2
     _out("応答がないため PID %d を強制停止します" % pid)
     log.warning("強制停止 pid=%d", pid)
-    if IS_WINDOWS:
-        subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True,
-                       creationflags=hidden_creationflags())
-    else:
-        import os
-        import signal
-        try:
-            os.kill(pid, signal.SIGTERM)
-        except OSError:
-            pass
-    for _ in range(20):
-        if not pid_alive(pid):
-            break
-        time.sleep(0.25)
+    stopped = terminate_pid(pid)
     remove_instance_info(paths, only_pid=pid)
-    alive = pid_alive(pid)
-    _out("停止できませんでした" if alive else "停止しました（強制）")
-    return 2 if alive else 0
+    _out("停止しました（強制）。Start.vbs で起動できます" if stopped else "停止できませんでした")
+    log.info("強制停止 %s pid=%d", "完了" if stopped else "失敗", pid)
+    return 0 if stopped else 2
 
 
 def main(argv=None) -> int:

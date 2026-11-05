@@ -34,6 +34,8 @@ if IS_WINDOWS:  # pragma: no cover - Windows 専用
     _kernel32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
     _kernel32.OpenProcess.restype = wintypes.HANDLE
     _kernel32.GetExitCodeProcess.argtypes = [wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD)]
+    _kernel32.GetProcessTimes.argtypes = [wintypes.HANDLE] + [ctypes.POINTER(wintypes.FILETIME)] * 4
+    _kernel32.GetProcessTimes.restype = wintypes.BOOL
     _kernel32.GetExitCodeProcess.restype = wintypes.BOOL
     _kernel32.GlobalAlloc.argtypes = [wintypes.UINT, ctypes.c_size_t]
     _kernel32.GlobalAlloc.restype = wintypes.HGLOBAL
@@ -146,6 +148,37 @@ def pid_alive(pid: int) -> bool:
     except (OSError, IndexError):
         pass
     return True
+
+
+def process_start_time(pid: int) -> Optional[float]:
+    """プロセスが起動した時刻（UNIX 秒）。分からなければ None。
+
+    PID は使い回されるため、「記録した PID のプロセスが本人か」を起動時刻で確かめる。
+    Windows は GetProcessTimes（PowerShell・wmic を使わないので速く、ポリシーにも左右されない）。"""
+    if pid <= 0:
+        return None
+    if IS_WINDOWS:  # pragma: no cover
+        handle = _kernel32.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, False, pid)
+        if not handle:
+            return None
+        try:
+            created, exited, kernel, user = (wintypes.FILETIME() for _ in range(4))
+            if not _kernel32.GetProcessTimes(handle, ctypes.byref(created), ctypes.byref(exited),
+                                             ctypes.byref(kernel), ctypes.byref(user)):
+                return None
+            ticks = (created.dwHighDateTime << 32) | created.dwLowDateTime   # 1601-01-01 からの 100ns
+            return ticks / 1e7 - 11644473600.0
+        finally:
+            _kernel32.CloseHandle(handle)
+    try:
+        with open("/proc/%d/stat" % pid, "rb") as fp:
+            fields = fp.read().rsplit(b")", 1)[-1].split()
+        start_ticks = int(fields[19])        # 22 番目の項目 starttime（起動からの clock tick）
+        with open("/proc/stat", "rb") as fp:
+            btime = next(int(line.split()[1]) for line in fp if line.startswith(b"btime"))
+        return btime + start_ticks / os.sysconf("SC_CLK_TCK")
+    except (OSError, ValueError, IndexError, StopIteration):
+        return None
 
 
 def process_command_line(pid: int) -> Optional[str]:

@@ -1,0 +1,29 @@
+# コイル包装仕様表示の exe(1つ)。業務の処理は ../core が持つ。
+#   CoilPackagingSpec.exe             デスクトップ版(窓・ポートなし)
+#   CoilPackagingSpec.exe --browser   ブラウザ版(127.0.0.1 のポート0。Start.vbs から)
+[package]
+name = "coil-packaging-spec"
+version = "2.0.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "CoilPackagingSpec"
+path = "src/main.rs"
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+coil-core = { path = "../core" }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true

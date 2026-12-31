@@ -1,0 +1,1794 @@
+{
+"cases": [
+[
+"app_config",
+"eyJhcHBfaWQiOiAiQ29pbFBhY2thZ2luZ1NwZWMiLCAiYXBwX25hbWUiOiAi44Kz44Kk44Or5YyF6KOF5LuV5qeY6KGo56S6IiwgInZlcnNpb24iOiAiMS4xLjAiLCAiaG9zdCI6ICIxMjcuMC4wLjEiLCAicG9ydCI6IDE4NzY1LCAicG9ydF9mYWxsYmFja19jb3VudCI6IDUsICJzdGFydHVwX3RpbWVvdXRfc2VjIjogOTAsICJsb2dnaW5nIjogeyJsZXZlbCI6ICJJTkZPIiwgInRvb2xfaWQiOiAiY29pbHNwZWMiLCAib3V0cHV0X2RpciI6ICIiLCAicmV0ZW50aW9uX2RheXMiOiA5MCwgInNoYXJlZF9yZXRyeV9zZWMiOiA2MH0sICJtb25pdG9yIjogeyJoZWFydGJlYXRfaW50ZXJ2YWxfc2VjIjogMTUsICJoaWRkZW5faGVhcnRiZWF0X2ludGVydmFsX3NlYyI6IDYwLCAiZm9yZWdyb3VuZF90aW1lb3V0X3NlYyI6IDEyMCwgImJhY2tncm91bmRfdGltZW91dF9zZWMiOiAwLCAiYXV0b19leGl0X2VuYWJsZWQiOiB0cnVlLCAiYXV0b19leGl0X2lkbGVfbWludXRlcyI6IDMwLCAicmVzdW1lX2dyYWNlX3NlYyI6IDMwMCwgInNsZWVwX2dhcF90aHJlc2hvbGRfc2VjIjogMzAsICJ3YXRjaGRvZ19pbnRlcnZhbF9zZWMiOiA1LCAibG9zdF9jbGllbnRfcmV0ZW50aW9uX3NlYyI6IDM2MDAsICJzaWxlbnRfY2xpZW50X2hvbGRfc2VjIjogNDMyMDB9fQ==",
+{
+"app_id": "CoilPackagingSpec",
+"app_name": "コイル包装仕様表示",
+"version": "1.1.0",
+"host": "127.0.0.1",
+"port": 18765,
+"port_fallback_count": 5,
+"startup_timeout_sec": 90,
+"log_level": "INFO",
+"log_tool_id": "coilspec",
+"log_output_dir": "",
+"log_retention_days": 90,
+"log_shared_retry_sec": 60.0,
+"monitor": {
+"heartbeat_interval_sec": 15,
+"hidden_heartbeat_interval_sec": 60,
+"foreground_timeout_sec": 120,
+"background_timeout_sec": 0,
+"auto_exit_enabled": true,
+"auto_exit_idle_minutes": 30.0,
+"resume_grace_sec": 300,
+"sleep_gap_threshold_sec": 30,
+"watchdog_interval_sec": 5.0,
+"lost_client_retention_sec": 3600,
+"silent_client_hold_sec": 43200
+}
+},
+null
+],
+[
+"app_config",
+null,
+null,
+"設定ファイルが見つかりません"
+],
+[
+"app_config",
+"eyA=",
+null,
+"JSONの形式が正しくありません（1行 3列: Expecting property name enclosed in double quotes）"
+],
+[
+"app_config",
+"WzFd",
+null,
+"最上位はオブジェクト（{ }）である必要があります"
+],
+[
+"app_config",
+"77u/e30=",
+null,
+"app_id はフォルダー名に使える英数字で指定してください"
+],
+[
+"app_config",
+"eyJhIjoxLH0=",
+null,
+"JSONの形式が正しくありません（1行 7列: Illegal trailing comma before end of object）"
+],
+[
+"app_config",
+"eyJhcHBfaWQiOiAiQ29pbFBhY2thZ2luZ1NwZWMiLCAiYXBwX25hbWUiOiAi44Kz44Kk44Or5YyF6KOF5LuV5qeY6KGo56S6IiwgInZlcnNpb24iOiAiMS4xLjAiLCAiaG9zdCI6ICIxMjcuMC4wLjEiLCAicG9ydCI6IDE4NzY1LCAicG9ydF9mYWxsYmFja19jb3VudCI6IDUsICJzdGFydHVwX3RpbWVvdXRfc2VjIjogOTAsICJsb2dnaW5nIjogMSwgIm1vbml0b3IiOiB7ImhlYXJ0YmVhdF9pbnRlcnZhbF9zZWMiOiAxNSwgImhpZGRlbl9oZWFydGJlYXRfaW50ZXJ2YWxfc2VjIjogNjAsICJmb3JlZ3JvdW5kX3RpbWVvdXRfc2VjIjogMTIwLCAiYmFja2dyb3VuZF90aW1lb3V0X3NlYyI6IDAsICJhdXRvX2V4aXRfZW5hYmxlZCI6IHRydWUsICJhdXRvX2V4aXRfaWRsZV9taW51dGVzIjogMzAsICJyZXN1bWVfZ3JhY2Vfc2VjIjogMzAwLCAic2xlZXBfZ2FwX3RocmVzaG9sZF9zZWMiOiAzMCwgIndhdGNoZG9nX2ludGVydmFsX3NlYyI6IDUsICJsb3N0X2NsaWVudF9yZXRlbnRpb25fc2VjIjogMzYwMCwgInNpbGVudF9jbGllbnRfaG9sZF9zZWMiOiA0MzIwMH19",
+null,
+"logging はオブジェクトで指定してください"
+],
+[
+"app_config",
+"eyJhcHBfaWQiOiAiQ29pbFBhY2thZ2luZ1NwZWMiLCAiYXBwX25hbWUiOiAi44Kz44Kk44Or5YyF6KOF5LuV5qeY6KGo56S6IiwgInZlcnNpb24iOiAiMS4xLjAiLCAiaG9zdCI6ICIxMjcuMC4wLjEiLCAicG9ydCI6IDE4NzY1LCAicG9ydF9mYWxsYmFja19jb3VudCI6IDUsICJzdGFydHVwX3RpbWVvdXRfc2VjIjogOTAsICJsb2dnaW5nIjogeyJ0b29sX2lkIjogIkJhZCJ9LCAibW9uaXRvciI6IHsiaGVhcnRiZWF0X2ludGVydmFsX3NlYyI6IDE1LCAiaGlkZGVuX2hlYXJ0YmVhdF9pbnRlcnZhbF9zZWMiOiA2MCwgImZvcmVncm91bmRfdGltZW91dF9zZWMiOiAxMjAsICJiYWNrZ3JvdW5kX3RpbWVvdXRfc2VjIjogMCwgImF1dG9fZXhpdF9lbmFibGVkIjogdHJ1ZSwgImF1dG9fZXhpdF9pZGxlX21pbnV0ZXMiOiAzMCwgInJlc3VtZV9ncmFjZV9zZWMiOiAzMDAsICJzbGVlcF9nYXBfdGhyZXNob2xkX3NlYyI6IDMwLCAid2F0Y2hkb2dfaW50ZXJ2YWxfc2VjIjogNSwgImxvc3RfY2xpZW50X3JldGVudGlvbl9zZWMiOiAzNjAwLCAic2lsZW50X2NsaWVudF9ob2xkX3NlYyI6IDQzMjAwfX0=",
+null,
+"logging.tool_id は半角英小文字（2 文字目以降は数字も可）で指定してください"
+],
+[
+"app_config",
+"eyJhcHBfaWQiOiAiQ29pbFBhY2thZ2luZ1NwZWMiLCAiYXBwX25hbWUiOiAi44Kz44Kk44Or5YyF6KOF5LuV5qeY6KGo56S6IiwgInZlcnNpb24iOiAiMS4xLjAiLCAiaG9zdCI6ICIxMjcuMC4wLjEiLCAicG9ydCI6IDE4NzY1LCAicG9ydF9mYWxsYmFja19jb3VudCI6IDUsICJzdGFydHVwX3RpbWVvdXRfc2VjIjogOTAsICJsb2dnaW5nIjogeyJ0b29sX2lkIjogM30sICJtb25pdG9yIjogeyJoZWFydGJlYXRfaW50ZXJ2YWxfc2VjIjogMTUsICJoaWRkZW5faGVhcnRiZWF0X2ludGVydmFsX3NlYyI6IDYwLCAiZm9yZWdyb3VuZF90aW1lb3V0X3NlYyI6IDEyMCwgImJhY2tncm91bmRfdGltZW91dF9zZWMiOiAwLCAiYXV0b19leGl0X2VuYWJsZWQiOiB0cnVlLCAiYXV0b19leGl0X2lkbGVfbWludXRlcyI6IDMwLCAicmVzdW1lX2dyYWNlX3NlYyI6IDMwMCwgInNsZWVwX2dhcF90aHJlc2hvbGRfc2VjIjogMzAsICJ3YXRjaGRvZ19pbnRlcnZhbF9zZWMiOiA1LCAibG9zdF9jbGllbnRfcmV0ZW50aW9uX3NlYyI6IDM2MDAsICJzaWxlbnRfY2xpZW50X2hvbGRfc2VjIjogNDMyMDB9fQ==",
+null,
+"tool_id の型が正しくありません（str を指定）"
+],
+[
+"app_config",
+"eyJhcHBfaWQiOiAiQ29pbFBhY2thZ2luZ1NwZWMiLCAiYXBwX25hbWUiOiAi44Kz44Kk44Or5YyF6KOF5LuV5qeY6KGo56S6IiwgInZlcnNpb24iOiAiMS4xLjAiLCAiaG9zdCI6ICIxMjcuMC4wLjEiLCAicG9ydCI6IDE4NzY1LCAicG9ydF9mYWxsYmFja19jb3VudCI6IDUsICJzdGFydHVwX3RpbWVvdXRfc2VjIjogOTAsICJsb2dnaW5nIjogeyJyZXRlbnRpb25fZGF5cyI6IC0xfSwgIm1vbml0b3IiOiB7ImhlYXJ0YmVhdF9pbnRlcnZhbF9zZWMiOiAxNSwgImhpZGRlbl9oZWFydGJlYXRfaW50ZXJ2YWxfc2VjIjogNjAsICJmb3JlZ3JvdW5kX3RpbWVvdXRfc2VjIjogMTIwLCAiYmFja2dyb3VuZF90aW1lb3V0X3NlYyI6IDAsICJhdXRvX2V4aXRfZW5hYmxlZCI6IHRydWUsICJhdXRvX2V4aXRfaWRsZV9taW51dGVzIjogMzAsICJyZXN1bWVfZ3JhY2Vfc2VjIjogMzAwLCAic2xlZXBfZ2FwX3RocmVzaG9sZF9zZWMiOiAzMCwgIndhdGNoZG9nX2ludGVydmFsX3NlYyI6IDUsICJsb3N0X2NsaWVudF9yZXRlbnRpb25fc2VjIjogMzYwMCwgInNpbGVudF9jbGllbnRfaG9sZF9zZWMiOiA0MzIwMH19",
+null,
+"logging.retention_days は 0 以上、shared_retry_sec は正の数で指定してください"
+],
+[
+"app_config",
+"eyJhcHBfaWQiOiAiQ29pbFBhY2thZ2luZ1NwZWMiLCAiYXBwX25hbWUiOiAi44Kz44Kk44Or5YyF6KOF5LuV5qeY6KGo56S6IiwgInZlcnNpb24iOiAiMS4xLjAiLCAiaG9zdCI6ICIxMjcuMC4wLjEiLCAicG9ydCI6IDE4NzY1LCAicG9ydF9mYWxsYmFja19jb3VudCI6IDUsICJzdGFydHVwX3RpbWVvdXRfc2VjIjogOTAsICJsb2dnaW5nIjogeyJzaGFyZWRfcmV0cnlfc2VjIjogMH0sICJtb25pdG9yIjogeyJoZWFydGJlYXRfaW50ZXJ2YWxfc2VjIjogMTUsICJoaWRkZW5faGVhcnRiZWF0X2ludGVydmFsX3NlYyI6IDYwLCAiZm9yZWdyb3VuZF90aW1lb3V0X3NlYyI6IDEyMCwgImJhY2tncm91bmRfdGltZW91dF9zZWMiOiAwLCAiYXV0b19leGl0X2VuYWJsZWQiOiB0cnVlLCAiYXV0b19leGl0X2lkbGVfbWludXRlcyI6IDMwLCAicmVzdW1lX2dyYWNlX3NlYyI6IDMwMCwgInNsZWVwX2dhcF90aHJlc2hvbGRfc2VjIjogMzAsICJ3YXRjaGRvZ19pbnRlcnZhbF9zZWMiOiA1LCAibG9zdF9jbGllbnRfcmV0ZW50aW9uX3NlYyI6IDM2MDAsICJzaWxlbnRfY2xpZW50X2hvbGRfc2VjIjogNDMyMDB9fQ==",
+null,
+"logging.retention_days は 0 以上、shared_retry_sec は正の数で指定してください"
+],
+[
+"app_config",
+"eyJhcHBfaWQiOiAiQ29pbFBhY2thZ2luZ1NwZWMiLCAiYXBwX25hbWUiOiAi44Kz44Kk44Or5YyF6KOF5LuV5qeY6KGo56S6IiwgInZlcnNpb24iOiAiMS4xLjAiLCAiaG9zdCI6ICIxMjcuMC4wLjEiLCAicG9ydCI6IDE4NzY1LCAicG9ydF9mYWxsYmFja19jb3VudCI6IDUsICJzdGFydHVwX3RpbWVvdXRfc2VjIjogOTAsICJsb2dnaW5nIjogeyJyZXRlbnRpb25fZGF5cyI6IHRydWV9LCAibW9uaXRvciI6IHsiaGVhcnRiZWF0X2ludGVydmFsX3NlYyI6IDE1LCAiaGlkZGVuX2hlYXJ0YmVhdF9pbnRlcnZhbF9zZWMiOiA2MCwgImZvcmVncm91bmRfdGltZW91dF9zZWMiOiAxMjAsICJiYWNrZ3JvdW5kX3RpbWVvdXRfc2VjIjogMCwgImF1dG9fZXhpdF9lbmFibGVkIjogdHJ1ZSwgImF1dG9fZXhpdF9pZGxlX21pbnV0ZXMiOiAzMCwgInJlc3VtZV9ncmFjZV9zZWMiOiAzMDAsICJzbGVlcF9nYXBfdGhyZXNob2xkX3NlYyI6IDMwLCAid2F0Y2hkb2dfaW50ZXJ2YWxfc2VjIjogNSwgImxvc3RfY2xpZW50X3JldGVudGlvbl9zZWMiOiAzNjAwLCAic2lsZW50X2NsaWVudF9ob2xkX3NlYyI6IDQzMjAwfX0=",
+null,
+"retention_days は整数で指定してください"
+],
+[
+"app_config",
+"eyJhcHBfaWQiOiAiQ29pbFBhY2thZ2luZ1NwZWMiLCAiYXBwX25hbWUiOiAi44Kz44Kk44Or5YyF6KOF5LuV5qeY6KGo56S6IiwgInZlcnNpb24iOiAiMS4xLjAiLCAiaG9zdCI6ICIxMjcuMC4wLjEiLCAicG9ydCI6IDE4NzY1LCAicG9ydF9mYWxsYmFja19jb3VudCI6IDUsICJzdGFydHVwX3RpbWVvdXRfc2VjIjogOTAsICJsb2dnaW5nIjogeyJsZXZlbCI6ICJkZWJ1ZyIsICJvdXRwdXRfZGlyIjogIiAgL3ggIn0sICJtb25pdG9yIjogeyJoZWFydGJlYXRfaW50ZXJ2YWxfc2VjIjogMTUsICJoaWRkZW5faGVhcnRiZWF0X2ludGVydmFsX3NlYyI6IDYwLCAiZm9yZWdyb3VuZF90aW1lb3V0X3NlYyI6IDEyMCwgImJhY2tncm91bmRfdGltZW91dF9zZWMiOiAwLCAiYXV0b19leGl0X2VuYWJsZWQiOiB0cnVlLCAiYXV0b19leGl0X2lkbGVfbWludXRlcyI6IDMwLCAicmVzdW1lX2dyYWNlX3NlYyI6IDMwMCwgInNsZWVwX2dhcF90aHJlc2hvbGRfc2VjIjogMzAsICJ3YXRjaGRvZ19pbnRlcnZhbF9zZWMiOiA1LCAibG9zdF9jbGllbnRfcmV0ZW50aW9uX3NlYyI6IDM2MDAsICJzaWxlbnRfY2xpZW50X2hvbGRfc2VjIjogNDMyMDB9fQ==",
+{
+"app_id": "CoilPackagingSpec",
+"app_name": "コイル包装仕様表示",
+"version": "1.1.0",
+"host": "127.0.0.1",
+"port": 18765,
+"port_fallback_count": 5,
+"startup_timeout_sec": 90,
+"log_level": "DEBUG",
+"log_tool_id": "coilspec",
+"log_output_dir": "/x",
+"log_retention_days": 90,
+"log_shared_retry_sec": 60.0,
+"monitor": {
+"heartbeat_interval_sec": 15,
+"hidden_heartbeat_interval_sec": 60,
+"foreground_timeout_sec": 120,
+"background_timeout_sec": 0,
+"auto_exit_enabled": true,
+"auto_exit_idle_minutes": 30.0,
+"resume_grace_sec": 300,
+"sleep_gap_threshold_sec": 30,
+"watchdog_interval_sec": 5.0,
+"lost_client_retention_sec": 3600,
+"silent_client_hold_sec": 43200
+}
+},
+null
+],
+[
+"app_config",
+"eyJhcHBfaWQiOiAiQ29pbFBhY2thZ2luZ1NwZWMiLCAiYXBwX25hbWUiOiAi44Kz44Kk44Or5YyF6KOF5LuV5qeY6KGo56S6IiwgInZlcnNpb24iOiAiMS4xLjAiLCAiaG9zdCI6ICIxMjcuMC4wLjEiLCAicG9ydCI6IDE4NzY1LCAicG9ydF9mYWxsYmFja19jb3VudCI6IDUsICJzdGFydHVwX3RpbWVvdXRfc2VjIjogOTAsICJsb2dnaW5nIjogeyJsZXZlbCI6ICJJTkZPIiwgInRvb2xfaWQiOiAiY29pbHNwZWMiLCAib3V0cHV0X2RpciI6ICIiLCAicmV0ZW50aW9uX2RheXMiOiA5MCwgInNoYXJlZF9yZXRyeV9zZWMiOiA2MH0sICJtb25pdG9yIjogW119",
+null,
+"monitor はオブジェクトで指定してください"
+],
+[
+"app_config",
+"eyJhcHBfaWQiOiAiQ29pbFBhY2thZ2luZ1NwZWMiLCAiYXBwX25hbWUiOiAi44Kz44Kk44Or5YyF6KOF5LuV5qeY6KGo56S6IiwgInZlcnNpb24iOiAiMS4xLjAiLCAiaG9zdCI6ICIxMjcuMC4wLjEiLCAicG9ydCI6IDE4NzY1LCAicG9ydF9mYWxsYmFja19jb3VudCI6IDUsICJzdGFydHVwX3RpbWVvdXRfc2VjIjogOTAsICJsb2dnaW5nIjogeyJsZXZlbCI6ICJJTkZPIiwgInRvb2xfaWQiOiAiY29pbHNwZWMiLCAib3V0cHV0X2RpciI6ICIiLCAicmV0ZW50aW9uX2RheXMiOiA5MCwgInNoYXJlZF9yZXRyeV9zZWMiOiA2MH0sICJtb25pdG9yIjogeyJoZWFydGJlYXRfaW50ZXJ2YWxfc2VjIjogMH19",
+null,
+"foreground_timeout_sec は heartbeat_interval_sec より大きくしてください"
+],
+[
+"app_config",
+"eyJhcHBfaWQiOiAiQ29pbFBhY2thZ2luZ1NwZWMiLCAiYXBwX25hbWUiOiAi44Kz44Kk44Or5YyF6KOF5LuV5qeY6KGo56S6IiwgInZlcnNpb24iOiAiMS4xLjAiLCAiaG9zdCI6ICIxMjcuMC4wLjEiLCAicG9ydCI6IDE4NzY1LCAicG9ydF9mYWxsYmFja19jb3VudCI6IDUsICJzdGFydHVwX3RpbWVvdXRfc2VjIjogOTAsICJsb2dnaW5nIjogeyJsZXZlbCI6ICJJTkZPIiwgInRvb2xfaWQiOiAiY29pbHNwZWMiLCAib3V0cHV0X2RpciI6ICIiLCAicmV0ZW50aW9uX2RheXMiOiA5MCwgInNoYXJlZF9yZXRyeV9zZWMiOiA2MH0sICJtb25pdG9yIjogeyJmb3JlZ3JvdW5kX3RpbWVvdXRfc2VjIjogMTB9fQ==",
+null,
+"foreground_timeout_sec は heartbeat_interval_sec より大きくしてください"
+],
+[
+"app_config",
+"eyJhcHBfaWQiOiAiQ29pbFBhY2thZ2luZ1NwZWMiLCAiYXBwX25hbWUiOiAi44Kz44Kk44Or5YyF6KOF5LuV5qeY6KGo56S6IiwgInZlcnNpb24iOiAiMS4xLjAiLCAiaG9zdCI6ICIxMjcuMC4wLjEiLCAicG9ydCI6IDE4NzY1LCAicG9ydF9mYWxsYmFja19jb3VudCI6IDUsICJzdGFydHVwX3RpbWVvdXRfc2VjIjogOTAsICJsb2dnaW5nIjogeyJsZXZlbCI6ICJJTkZPIiwgInRvb2xfaWQiOiAiY29pbHNwZWMiLCAib3V0cHV0X2RpciI6ICIiLCAicmV0ZW50aW9uX2RheXMiOiA5MCwgInNoYXJlZF9yZXRyeV9zZWMiOiA2MH0sICJtb25pdG9yIjogeyJ3YXRjaGRvZ19pbnRlcnZhbF9zZWMiOiAwfX0=",
+null,
+"monitor の値が正しくありません"
+],
+[
+"app_config",
+"eyJhcHBfaWQiOiAiQ29pbFBhY2thZ2luZ1NwZWMiLCAiYXBwX25hbWUiOiAi44Kz44Kk44Or5YyF6KOF5LuV5qeY6KGo56S6IiwgInZlcnNpb24iOiAiMS4xLjAiLCAiaG9zdCI6ICIxMjcuMC4wLjEiLCAicG9ydCI6IDE4NzY1LCAicG9ydF9mYWxsYmFja19jb3VudCI6IDUsICJzdGFydHVwX3RpbWVvdXRfc2VjIjogOTAsICJsb2dnaW5nIjogeyJsZXZlbCI6ICJJTkZPIiwgInRvb2xfaWQiOiAiY29pbHNwZWMiLCAib3V0cHV0X2RpciI6ICIiLCAicmV0ZW50aW9uX2RheXMiOiA5MCwgInNoYXJlZF9yZXRyeV9zZWMiOiA2MH0sICJtb25pdG9yIjogeyJhdXRvX2V4aXRfZW5hYmxlZCI6IDF9fQ==",
+null,
+"auto_exit_enabled の型が正しくありません（bool を指定）"
+],
+[
+"app_config",
+"eyJhcHBfaWQiOiAiQ29pbFBhY2thZ2luZ1NwZWMiLCAiYXBwX25hbWUiOiAi44Kz44Kk44Or5YyF6KOF5LuV5qeY6KGo56S6IiwgInZlcnNpb24iOiAiMS4xLjAiLCAiaG9zdCI6ICIxMjcuMC4wLjEiLCAicG9ydCI6IDE4NzY1LCAicG9ydF9mYWxsYmFja19jb3VudCI6IDUsICJzdGFydHVwX3RpbWVvdXRfc2VjIjogOTAsICJsb2dnaW5nIjogeyJsZXZlbCI6ICJJTkZPIiwgInRvb2xfaWQiOiAiY29pbHNwZWMiLCAib3V0cHV0X2RpciI6ICIiLCAicmV0ZW50aW9uX2RheXMiOiA5MCwgInNoYXJlZF9yZXRyeV9zZWMiOiA2MH0sICJtb25pdG9yIjogeyJhdXRvX2V4aXRfaWRsZV9taW51dGVzIjogNX19",
+{
+"app_id": "CoilPackagingSpec",
+"app_name": "コイル包装仕様表示",
+"version": "1.1.0",
+"host": "127.0.0.1",
+"port": 18765,
+"port_fallback_count": 5,
+"startup_timeout_sec": 90,
+"log_level": "INFO",
+"log_tool_id": "coilspec",
+"log_output_dir": "",
+"log_retention_days": 90,
+"log_shared_retry_sec": 60.0,
+"monitor": {
+"heartbeat_interval_sec": 15,
+"hidden_heartbeat_interval_sec": 60,
+"foreground_timeout_sec": 120,
+"background_timeout_sec": 0,
+"auto_exit_enabled": true,
+"auto_exit_idle_minutes": 5.0,
+"resume_grace_sec": 300,
+"sleep_gap_threshold_sec": 30,
+"watchdog_interval_sec": 5.0,
+"lost_client_retention_sec": 3600,
+"silent_client_hold_sec": 43200
+}
+},
+null
+],
+[
+"app_config",
+"eyJhcHBfaWQiOiAiQ29pbFBhY2thZ2luZ1NwZWMiLCAiYXBwX25hbWUiOiAi44Kz44Kk44Or5YyF6KOF5LuV5qeY6KGo56S6IiwgInZlcnNpb24iOiAiMS4xLjAiLCAiaG9zdCI6ICIxMjcuMC4wLjEiLCAicG9ydCI6IDE4NzY1LCAicG9ydF9mYWxsYmFja19jb3VudCI6IDUsICJzdGFydHVwX3RpbWVvdXRfc2VjIjogOTAsICJsb2dnaW5nIjogeyJsZXZlbCI6ICJJTkZPIiwgInRvb2xfaWQiOiAiY29pbHNwZWMiLCAib3V0cHV0X2RpciI6ICIiLCAicmV0ZW50aW9uX2RheXMiOiA5MCwgInNoYXJlZF9yZXRyeV9zZWMiOiA2MH0sICJtb25pdG9yIjogeyJoZWFydGJlYXRfaW50ZXJ2YWxfc2VjIjogMS41fX0=",
+null,
+"heartbeat_interval_sec の型が正しくありません（int を指定）"
+],
+[
+"app_config",
+"eyJhcHBfaWQiOiAiQ29pbFBhY2thZ2luZ1NwZWMiLCAiYXBwX25hbWUiOiAxLCAidmVyc2lvbiI6ICIxLjEuMCIsICJob3N0IjogIjEyNy4wLjAuMSIsICJwb3J0IjogMTg3NjUsICJwb3J0X2ZhbGxiYWNrX2NvdW50IjogNSwgInN0YXJ0dXBfdGltZW91dF9zZWMiOiA5MCwgImxvZ2dpbmciOiB7ImxldmVsIjogIklORk8iLCAidG9vbF9pZCI6ICJjb2lsc3BlYyIsICJvdXRwdXRfZGlyIjogIiIsICJyZXRlbnRpb25fZGF5cyI6IDkwLCAic2hhcmVkX3JldHJ5X3NlYyI6IDYwfSwgIm1vbml0b3IiOiB7ImhlYXJ0YmVhdF9pbnRlcnZhbF9zZWMiOiAxNSwgImhpZGRlbl9oZWFydGJlYXRfaW50ZXJ2YWxfc2VjIjogNjAsICJmb3JlZ3JvdW5kX3RpbWVvdXRfc2VjIjogMTIwLCAiYmFja2dyb3VuZF90aW1lb3V0X3NlYyI6IDAsICJhdXRvX2V4aXRfZW5hYmxlZCI6IHRydWUsICJhdXRvX2V4aXRfaWRsZV9taW51dGVzIjogMzAsICJyZXN1bWVfZ3JhY2Vfc2VjIjogMzAwLCAic2xlZXBfZ2FwX3RocmVzaG9sZF9zZWMiOiAzMCwgIndhdGNoZG9nX2ludGVydmFsX3NlYyI6IDUsICJsb3N0X2NsaWVudF9yZXRlbnRpb25fc2VjIjogMzYwMCwgInNpbGVudF9jbGllbnRfaG9sZF9zZWMiOiA0MzIwMH19",
+null,
+"app_name の型が正しくありません（str を指定）"
+],
+[
+"app_config",
+"eyJhcHBfaWQiOiAiQ29pbFBhY2thZ2luZ1NwZWMiLCAiYXBwX25hbWUiOiAi5Yil5ZCNIiwgInZlcnNpb24iOiAiMS4xLjAiLCAiaG9zdCI6ICIxMjcuMC4wLjEiLCAicG9ydCI6IDE4NzY1LCAicG9ydF9mYWxsYmFja19jb3VudCI6IDUsICJzdGFydHVwX3RpbWVvdXRfc2VjIjogOTAsICJsb2dnaW5nIjogeyJsZXZlbCI6ICJJTkZPIiwgInRvb2xfaWQiOiAiY29pbHNwZWMiLCAib3V0cHV0X2RpciI6ICIiLCAicmV0ZW50aW9uX2RheXMiOiA5MCwgInNoYXJlZF9yZXRyeV9zZWMiOiA2MH0sICJtb25pdG9yIjogeyJoZWFydGJlYXRfaW50ZXJ2YWxfc2VjIjogMTUsICJoaWRkZW5faGVhcnRiZWF0X2ludGVydmFsX3NlYyI6IDYwLCAiZm9yZWdyb3VuZF90aW1lb3V0X3NlYyI6IDEyMCwgImJhY2tncm91bmRfdGltZW91dF9zZWMiOiAwLCAiYXV0b19leGl0X2VuYWJsZWQiOiB0cnVlLCAiYXV0b19leGl0X2lkbGVfbWludXRlcyI6IDMwLCAicmVzdW1lX2dyYWNlX3NlYyI6IDMwMCwgInNsZWVwX2dhcF90aHJlc2hvbGRfc2VjIjogMzAsICJ3YXRjaGRvZ19pbnRlcnZhbF9zZWMiOiA1LCAibG9zdF9jbGllbnRfcmV0ZW50aW9uX3NlYyI6IDM2MDAsICJzaWxlbnRfY2xpZW50X2hvbGRfc2VjIjogNDMyMDB9fQ==",
+{
+"app_id": "CoilPackagingSpec",
+"app_name": "別名",
+"version": "1.1.0",
+"host": "127.0.0.1",
+"port": 18765,
+"port_fallback_count": 5,
+"startup_timeout_sec": 90,
+"log_level": "INFO",
+"log_tool_id": "coilspec",
+"log_output_dir": "",
+"log_retention_days": 90,
+"log_shared_retry_sec": 60.0,
+"monitor": {
+"heartbeat_interval_sec": 15,
+"hidden_heartbeat_interval_sec": 60,
+"foreground_timeout_sec": 120,
+"background_timeout_sec": 0,
+"auto_exit_enabled": true,
+"auto_exit_idle_minutes": 30.0,
+"resume_grace_sec": 300,
+"sleep_gap_threshold_sec": 30,
+"watchdog_interval_sec": 5.0,
+"lost_client_retention_sec": 3600,
+"silent_client_hold_sec": 43200
+}
+},
+null
+],
+[
+"app_config",
+"eyJhcHBfbmFtZSI6ICLjgrPjgqTjg6vljIXoo4Xku5Xmp5jooajnpLoiLCAidmVyc2lvbiI6ICIxLjEuMCIsICJob3N0IjogIjEyNy4wLjAuMSIsICJwb3J0IjogMTg3NjUsICJwb3J0X2ZhbGxiYWNrX2NvdW50IjogNSwgInN0YXJ0dXBfdGltZW91dF9zZWMiOiA5MCwgImxvZ2dpbmciOiB7ImxldmVsIjogIklORk8iLCAidG9vbF9pZCI6ICJjb2lsc3BlYyIsICJvdXRwdXRfZGlyIjogIiIsICJyZXRlbnRpb25fZGF5cyI6IDkwLCAic2hhcmVkX3JldHJ5X3NlYyI6IDYwfSwgIm1vbml0b3IiOiB7ImhlYXJ0YmVhdF9pbnRlcnZhbF9zZWMiOiAxNSwgImhpZGRlbl9oZWFydGJlYXRfaW50ZXJ2YWxfc2VjIjogNjAsICJmb3JlZ3JvdW5kX3RpbWVvdXRfc2VjIjogMTIwLCAiYmFja2dyb3VuZF90aW1lb3V0X3NlYyI6IDAsICJhdXRvX2V4aXRfZW5hYmxlZCI6IHRydWUsICJhdXRvX2V4aXRfaWRsZV9taW51dGVzIjogMzAsICJyZXN1bWVfZ3JhY2Vfc2VjIjogMzAwLCAic2xlZXBfZ2FwX3RocmVzaG9sZF9zZWMiOiAzMCwgIndhdGNoZG9nX2ludGVydmFsX3NlYyI6IDUsICJsb3N0X2NsaWVudF9yZXRlbnRpb25fc2VjIjogMzYwMCwgInNpbGVudF9jbGllbnRfaG9sZF9zZWMiOiA0MzIwMH19",
+null,
+"app_id はフォルダー名に使える英数字で指定してください"
+],
+[
+"app_config",
+"eyJhcHBfaWQiOiAiQ29pbFBhY2thZ2luZ1NwZWMiLCAidmVyc2lvbiI6ICIxLjEuMCIsICJob3N0IjogIjEyNy4wLjAuMSIsICJwb3J0IjogMTg3NjUsICJwb3J0X2ZhbGxiYWNrX2NvdW50IjogNSwgInN0YXJ0dXBfdGltZW91dF9zZWMiOiA5MCwgImxvZ2dpbmciOiB7ImxldmVsIjogIklORk8iLCAidG9vbF9pZCI6ICJjb2lsc3BlYyIsICJvdXRwdXRfZGlyIjogIiIsICJyZXRlbnRpb25fZGF5cyI6IDkwLCAic2hhcmVkX3JldHJ5X3NlYyI6IDYwfSwgIm1vbml0b3IiOiB7ImhlYXJ0YmVhdF9pbnRlcnZhbF9zZWMiOiAxNSwgImhpZGRlbl9oZWFydGJlYXRfaW50ZXJ2YWxfc2VjIjogNjAsICJmb3JlZ3JvdW5kX3RpbWVvdXRfc2VjIjogMTIwLCAiYmFja2dyb3VuZF90aW1lb3V0X3NlYyI6IDAsICJhdXRvX2V4aXRfZW5hYmxlZCI6IHRydWUsICJhdXRvX2V4aXRfaWRsZV9taW51dGVzIjogMzAsICJyZXN1bWVfZ3JhY2Vfc2VjIjogMzAwLCAic2xlZXBfZ2FwX3RocmVzaG9sZF9zZWMiOiAzMCwgIndhdGNoZG9nX2ludGVydmFsX3NlYyI6IDUsICJsb3N0X2NsaWVudF9yZXRlbnRpb25fc2VjIjogMzYwMCwgInNpbGVudF9jbGllbnRfaG9sZF9zZWMiOiA0MzIwMH19",
+{
+"app_id": "CoilPackagingSpec",
+"app_name": "CoilPackagingSpec",
+"version": "1.1.0",
+"host": "127.0.0.1",
+"port": 18765,
+"port_fallback_count": 5,
+"startup_timeout_sec": 90,
+"log_level": "INFO",
+"log_tool_id": "coilspec",
+"log_output_dir": "",
+"log_retention_days": 90,
+"log_shared_retry_sec": 60.0,
+"monitor": {
+"heartbeat_interval_sec": 15,
+"hidden_heartbeat_interval_sec": 60,
+"foreground_timeout_sec": 120,
+"background_timeout_sec": 0,
+"auto_exit_enabled": true,
+"auto_exit_idle_minutes": 30.0,
+"resume_grace_sec": 300,
+"sleep_gap_threshold_sec": 30,
+"watchdog_interval_sec": 5.0,
+"lost_client_retention_sec": 3600,
+"silent_client_hold_sec": 43200
+}
+},
+null
+],
+[
+"app_config",
+"eyJhcHBfaWQiOiAiQ29pbFBhY2thZ2luZ1NwZWMiLCAiYXBwX25hbWUiOiAi44Kz44Kk44Or5YyF6KOF5LuV5qeY6KGo56S6IiwgImhvc3QiOiAiMTI3LjAuMC4xIiwgInBvcnQiOiAxODc2NSwgInBvcnRfZmFsbGJhY2tfY291bnQiOiA1LCAic3RhcnR1cF90aW1lb3V0X3NlYyI6IDkwLCAibG9nZ2luZyI6IHsibGV2ZWwiOiAiSU5GTyIsICJ0b29sX2lkIjogImNvaWxzcGVjIiwgIm91dHB1dF9kaXIiOiAiIiwgInJldGVudGlvbl9kYXlzIjogOTAsICJzaGFyZWRfcmV0cnlfc2VjIjogNjB9LCAibW9uaXRvciI6IHsiaGVhcnRiZWF0X2ludGVydmFsX3NlYyI6IDE1LCAiaGlkZGVuX2hlYXJ0YmVhdF9pbnRlcnZhbF9zZWMiOiA2MCwgImZvcmVncm91bmRfdGltZW91dF9zZWMiOiAxMjAsICJiYWNrZ3JvdW5kX3RpbWVvdXRfc2VjIjogMCwgImF1dG9fZXhpdF9lbmFibGVkIjogdHJ1ZSwgImF1dG9fZXhpdF9pZGxlX21pbnV0ZXMiOiAzMCwgInJlc3VtZV9ncmFjZV9zZWMiOiAzMDAsICJzbGVlcF9nYXBfdGhyZXNob2xkX3NlYyI6IDMwLCAid2F0Y2hkb2dfaW50ZXJ2YWxfc2VjIjogNSwgImxvc3RfY2xpZW50X3JldGVudGlvbl9zZWMiOiAzNjAwLCAic2lsZW50X2NsaWVudF9ob2xkX3NlYyI6IDQzMjAwfX0=",
+{
+"app_id": "CoilPackagingSpec",
+"app_name": "コイル包装仕様表示",
+"version": "0.0.0",
+"host": "127.0.0.1",
+"port": 18765,
+"port_fallback_count": 5,
+"startup_timeout_sec": 90,
+"log_level": "INFO",
+"log_tool_id": "coilspec",
+"log_output_dir": "",
+"log_retention_days": 90,
+"log_shared_retry_sec": 60.0,
+"monitor": {
+"heartbeat_interval_sec": 15,
+"hidden_heartbeat_interval_sec": 60,
+"foreground_timeout_sec": 120,
+"background_timeout_sec": 0,
+"auto_exit_enabled": true,
+"auto_exit_idle_minutes": 30.0,
+"resume_grace_sec": 300,
+"sleep_gap_threshold_sec": 30,
+"watchdog_interval_sec": 5.0,
+"lost_client_retention_sec": 3600,
+"silent_client_hold_sec": 43200
+}
+},
+null
+],
+[
+"app_config",
+"eyJhcHBfaWQiOiAiQ29pbFBhY2thZ2luZ1NwZWMiLCAiYXBwX25hbWUiOiAi44Kz44Kk44Or5YyF6KOF5LuV5qeY6KGo56S6IiwgInZlcnNpb24iOiAiMS4xLjAiLCAicG9ydCI6IDE4NzY1LCAicG9ydF9mYWxsYmFja19jb3VudCI6IDUsICJzdGFydHVwX3RpbWVvdXRfc2VjIjogOTAsICJsb2dnaW5nIjogeyJsZXZlbCI6ICJJTkZPIiwgInRvb2xfaWQiOiAiY29pbHNwZWMiLCAib3V0cHV0X2RpciI6ICIiLCAicmV0ZW50aW9uX2RheXMiOiA5MCwgInNoYXJlZF9yZXRyeV9zZWMiOiA2MH0sICJtb25pdG9yIjogeyJoZWFydGJlYXRfaW50ZXJ2YWxfc2VjIjogMTUsICJoaWRkZW5faGVhcnRiZWF0X2ludGVydmFsX3NlYyI6IDYwLCAiZm9yZWdyb3VuZF90aW1lb3V0X3NlYyI6IDEyMCwgImJhY2tncm91bmRfdGltZW91dF9zZWMiOiAwLCAiYXV0b19leGl0X2VuYWJsZWQiOiB0cnVlLCAiYXV0b19leGl0X2lkbGVfbWludXRlcyI6IDMwLCAicmVzdW1lX2dyYWNlX3NlYyI6IDMwMCwgInNsZWVwX2dhcF90aHJlc2hvbGRfc2VjIjogMzAsICJ3YXRjaGRvZ19pbnRlcnZhbF9zZWMiOiA1LCAibG9zdF9jbGllbnRfcmV0ZW50aW9uX3NlYyI6IDM2MDAsICJzaWxlbnRfY2xpZW50X2hvbGRfc2VjIjogNDMyMDB9fQ==",
+{
+"app_id": "CoilPackagingSpec",
+"app_name": "コイル包装仕様表示",
+"version": "1.1.0",
+"host": "127.0.0.1",
+"port": 18765,
+"port_fallback_count": 5,
+"startup_timeout_sec": 90,
+"log_level": "INFO",
+"log_tool_id": "coilspec",
+"log_output_dir": "",
+"log_retention_days": 90,
+"log_shared_retry_sec": 60.0,
+"monitor": {
+"heartbeat_interval_sec": 15,
+"hidden_heartbeat_interval_sec": 60,
+"foreground_timeout_sec": 120,
+"background_timeout_sec": 0,
+"auto_exit_enabled": true,
+"auto_exit_idle_minutes": 30.0,
+"resume_grace_sec": 300,
+"sleep_gap_threshold_sec": 30,
+"watchdog_interval_sec": 5.0,
+"lost_client_retention_sec": 3600,
+"silent_client_hold_sec": 43200
+}
+},
+null
+],
+[
+"app_config",
+"eyJhcHBfaWQiOiAiQ29pbFBhY2thZ2luZ1NwZWMiLCAiYXBwX25hbWUiOiAi44Kz44Kk44Or5YyF6KOF5LuV5qeY6KGo56S6IiwgInZlcnNpb24iOiAiMS4xLjAiLCAiaG9zdCI6ICIxMjcuMC4wLjEiLCAicG9ydF9mYWxsYmFja19jb3VudCI6IDUsICJzdGFydHVwX3RpbWVvdXRfc2VjIjogOTAsICJsb2dnaW5nIjogeyJsZXZlbCI6ICJJTkZPIiwgInRvb2xfaWQiOiAiY29pbHNwZWMiLCAib3V0cHV0X2RpciI6ICIiLCAicmV0ZW50aW9uX2RheXMiOiA5MCwgInNoYXJlZF9yZXRyeV9zZWMiOiA2MH0sICJtb25pdG9yIjogeyJoZWFydGJlYXRfaW50ZXJ2YWxfc2VjIjogMTUsICJoaWRkZW5faGVhcnRiZWF0X2ludGVydmFsX3NlYyI6IDYwLCAiZm9yZWdyb3VuZF90aW1lb3V0X3NlYyI6IDEyMCwgImJhY2tncm91bmRfdGltZW91dF9zZWMiOiAwLCAiYXV0b19leGl0X2VuYWJsZWQiOiB0cnVlLCAiYXV0b19leGl0X2lkbGVfbWludXRlcyI6IDMwLCAicmVzdW1lX2dyYWNlX3NlYyI6IDMwMCwgInNsZWVwX2dhcF90aHJlc2hvbGRfc2VjIjogMzAsICJ3YXRjaGRvZ19pbnRlcnZhbF9zZWMiOiA1LCAibG9zdF9jbGllbnRfcmV0ZW50aW9uX3NlYyI6IDM2MDAsICJzaWxlbnRfY2xpZW50X2hvbGRfc2VjIjogNDMyMDB9fQ==",
+{
+"app_id": "CoilPackagingSpec",
+"app_name": "コイル包装仕様表示",
+"version": "1.1.0",
+"host": "127.0.0.1",
+"port": 18765,
+"port_fallback_count": 5,
+"startup_timeout_sec": 90,
+"log_level": "INFO",
+"log_tool_id": "coilspec",
+"log_output_dir": "",
+"log_retention_days": 90,
+"log_shared_retry_sec": 60.0,
+"monitor": {
+"heartbeat_interval_sec": 15,
+"hidden_heartbeat_interval_sec": 60,
+"foreground_timeout_sec": 120,
+"background_timeout_sec": 0,
+"auto_exit_enabled": true,
+"auto_exit_idle_minutes": 30.0,
+"resume_grace_sec": 300,
+"sleep_gap_threshold_sec": 30,
+"watchdog_interval_sec": 5.0,
+"lost_client_retention_sec": 3600,
+"silent_client_hold_sec": 43200
+}
+},
+null
+],
+[
+"app_config",
+"eyJhcHBfaWQiOiAiQ29pbFBhY2thZ2luZ1NwZWMiLCAiYXBwX25hbWUiOiAi44Kz44Kk44Or5YyF6KOF5LuV5qeY6KGo56S6IiwgInZlcnNpb24iOiAiMS4xLjAiLCAiaG9zdCI6ICIxMjcuMC4wLjEiLCAicG9ydCI6IDE4NzY1LCAic3RhcnR1cF90aW1lb3V0X3NlYyI6IDkwLCAibG9nZ2luZyI6IHsibGV2ZWwiOiAiSU5GTyIsICJ0b29sX2lkIjogImNvaWxzcGVjIiwgIm91dHB1dF9kaXIiOiAiIiwgInJldGVudGlvbl9kYXlzIjogOTAsICJzaGFyZWRfcmV0cnlfc2VjIjogNjB9LCAibW9uaXRvciI6IHsiaGVhcnRiZWF0X2ludGVydmFsX3NlYyI6IDE1LCAiaGlkZGVuX2hlYXJ0YmVhdF9pbnRlcnZhbF9zZWMiOiA2MCwgImZvcmVncm91bmRfdGltZW91dF9zZWMiOiAxMjAsICJiYWNrZ3JvdW5kX3RpbWVvdXRfc2VjIjogMCwgImF1dG9fZXhpdF9lbmFibGVkIjogdHJ1ZSwgImF1dG9fZXhpdF9pZGxlX21pbnV0ZXMiOiAzMCwgInJlc3VtZV9ncmFjZV9zZWMiOiAzMDAsICJzbGVlcF9nYXBfdGhyZXNob2xkX3NlYyI6IDMwLCAid2F0Y2hkb2dfaW50ZXJ2YWxfc2VjIjogNSwgImxvc3RfY2xpZW50X3JldGVudGlvbl9zZWMiOiAzNjAwLCAic2lsZW50X2NsaWVudF9ob2xkX3NlYyI6IDQzMjAwfX0=",
+{
+"app_id": "CoilPackagingSpec",
+"app_name": "コイル包装仕様表示",
+"version": "1.1.0",
+"host": "127.0.0.1",
+"port": 18765,
+"port_fallback_count": 5,
+"startup_timeout_sec": 90,
+"log_level": "INFO",
+"log_tool_id": "coilspec",
+"log_output_dir": "",
+"log_retention_days": 90,
+"log_shared_retry_sec": 60.0,
+"monitor": {
+"heartbeat_interval_sec": 15,
+"hidden_heartbeat_interval_sec": 60,
+"foreground_timeout_sec": 120,
+"background_timeout_sec": 0,
+"auto_exit_enabled": true,
+"auto_exit_idle_minutes": 30.0,
+"resume_grace_sec": 300,
+"sleep_gap_threshold_sec": 30,
+"watchdog_interval_sec": 5.0,
+"lost_client_retention_sec": 3600,
+"silent_client_hold_sec": 43200
+}
+},
+null
+],
+[
+"app_config",
+"eyJhcHBfaWQiOiAiQ29pbFBhY2thZ2luZ1NwZWMiLCAiYXBwX25hbWUiOiAi44Kz44Kk44Or5YyF6KOF5LuV5qeY6KGo56S6IiwgInZlcnNpb24iOiAiMS4xLjAiLCAiaG9zdCI6ICIxMjcuMC4wLjEiLCAicG9ydCI6IDE4NzY1LCAicG9ydF9mYWxsYmFja19jb3VudCI6IDUsICJsb2dnaW5nIjogeyJsZXZlbCI6ICJJTkZPIiwgInRvb2xfaWQiOiAiY29pbHNwZWMiLCAib3V0cHV0X2RpciI6ICIiLCAicmV0ZW50aW9uX2RheXMiOiA5MCwgInNoYXJlZF9yZXRyeV9zZWMiOiA2MH0sICJtb25pdG9yIjogeyJoZWFydGJlYXRfaW50ZXJ2YWxfc2VjIjogMTUsICJoaWRkZW5faGVhcnRiZWF0X2ludGVydmFsX3NlYyI6IDYwLCAiZm9yZWdyb3VuZF90aW1lb3V0X3NlYyI6IDEyMCwgImJhY2tncm91bmRfdGltZW91dF9zZWMiOiAwLCAiYXV0b19leGl0X2VuYWJsZWQiOiB0cnVlLCAiYXV0b19leGl0X2lkbGVfbWludXRlcyI6IDMwLCAicmVzdW1lX2dyYWNlX3NlYyI6IDMwMCwgInNsZWVwX2dhcF90aHJlc2hvbGRfc2VjIjogMzAsICJ3YXRjaGRvZ19pbnRlcnZhbF9zZWMiOiA1LCAibG9zdF9jbGllbnRfcmV0ZW50aW9uX3NlYyI6IDM2MDAsICJzaWxlbnRfY2xpZW50X2hvbGRfc2VjIjogNDMyMDB9fQ==",
+{
+"app_id": "CoilPackagingSpec",
+"app_name": "コイル包装仕様表示",
+"version": "1.1.0",
+"host": "127.0.0.1",
+"port": 18765,
+"port_fallback_count": 5,
+"startup_timeout_sec": 90,
+"log_level": "INFO",
+"log_tool_id": "coilspec",
+"log_output_dir": "",
+"log_retention_days": 90,
+"log_shared_retry_sec": 60.0,
+"monitor": {
+"heartbeat_interval_sec": 15,
+"hidden_heartbeat_interval_sec": 60,
+"foreground_timeout_sec": 120,
+"background_timeout_sec": 0,
+"auto_exit_enabled": true,
+"auto_exit_idle_minutes": 30.0,
+"resume_grace_sec": 300,
+"sleep_gap_threshold_sec": 30,
+"watchdog_interval_sec": 5.0,
+"lost_client_retention_sec": 3600,
+"silent_client_hold_sec": 43200
+}
+},
+null
+],
+[
+"app_config",
+"eyJhcHBfaWQiOiAiQ29pbFBhY2thZ2luZ1NwZWMiLCAiYXBwX25hbWUiOiAi44Kz44Kk44Or5YyF6KOF5LuV5qeY6KGo56S6IiwgInZlcnNpb24iOiAiMS4xLjAiLCAiaG9zdCI6ICIxMjcuMC4wLjEiLCAicG9ydCI6IDE4NzY1LCAicG9ydF9mYWxsYmFja19jb3VudCI6IDUsICJzdGFydHVwX3RpbWVvdXRfc2VjIjogOTAsICJtb25pdG9yIjogeyJoZWFydGJlYXRfaW50ZXJ2YWxfc2VjIjogMTUsICJoaWRkZW5faGVhcnRiZWF0X2ludGVydmFsX3NlYyI6IDYwLCAiZm9yZWdyb3VuZF90aW1lb3V0X3NlYyI6IDEyMCwgImJhY2tncm91bmRfdGltZW91dF9zZWMiOiAwLCAiYXV0b19leGl0X2VuYWJsZWQiOiB0cnVlLCAiYXV0b19leGl0X2lkbGVfbWludXRlcyI6IDMwLCAicmVzdW1lX2dyYWNlX3NlYyI6IDMwMCwgInNsZWVwX2dhcF90aHJlc2hvbGRfc2VjIjogMzAsICJ3YXRjaGRvZ19pbnRlcnZhbF9zZWMiOiA1LCAibG9zdF9jbGllbnRfcmV0ZW50aW9uX3NlYyI6IDM2MDAsICJzaWxlbnRfY2xpZW50X2hvbGRfc2VjIjogNDMyMDB9fQ==",
+{
+"app_id": "CoilPackagingSpec",
+"app_name": "コイル包装仕様表示",
+"version": "1.1.0",
+"host": "127.0.0.1",
+"port": 18765,
+"port_fallback_count": 5,
+"startup_timeout_sec": 90,
+"log_level": "INFO",
+"log_tool_id": "coilspec",
+"log_output_dir": "",
+"log_retention_days": 90,
+"log_shared_retry_sec": 60.0,
+"monitor": {
+"heartbeat_interval_sec": 15,
+"hidden_heartbeat_interval_sec": 60,
+"foreground_timeout_sec": 120,
+"background_timeout_sec": 0,
+"auto_exit_enabled": true,
+"auto_exit_idle_minutes": 30.0,
+"resume_grace_sec": 300,
+"sleep_gap_threshold_sec": 30,
+"watchdog_interval_sec": 5.0,
+"lost_client_retention_sec": 3600,
+"silent_client_hold_sec": 43200
+}
+},
+null
+],
+[
+"app_config",
+"eyJhcHBfaWQiOiAiQ29pbFBhY2thZ2luZ1NwZWMiLCAiYXBwX25hbWUiOiAi44Kz44Kk44Or5YyF6KOF5LuV5qeY6KGo56S6IiwgInZlcnNpb24iOiAiMS4xLjAiLCAiaG9zdCI6ICIxMjcuMC4wLjEiLCAicG9ydCI6IDE4NzY1LCAicG9ydF9mYWxsYmFja19jb3VudCI6IDUsICJzdGFydHVwX3RpbWVvdXRfc2VjIjogOTAsICJsb2dnaW5nIjogeyJsZXZlbCI6ICJJTkZPIiwgInRvb2xfaWQiOiAiY29pbHNwZWMiLCAib3V0cHV0X2RpciI6ICIiLCAicmV0ZW50aW9uX2RheXMiOiA5MCwgInNoYXJlZF9yZXRyeV9zZWMiOiA2MH19",
+{
+"app_id": "CoilPackagingSpec",
+"app_name": "コイル包装仕様表示",
+"version": "1.1.0",
+"host": "127.0.0.1",
+"port": 18765,
+"port_fallback_count": 5,
+"startup_timeout_sec": 90,
+"log_level": "INFO",
+"log_tool_id": "coilspec",
+"log_output_dir": "",
+"log_retention_days": 90,
+"log_shared_retry_sec": 60.0,
+"monitor": {
+"heartbeat_interval_sec": 15,
+"hidden_heartbeat_interval_sec": 60,
+"foreground_timeout_sec": 120,
+"background_timeout_sec": 0,
+"auto_exit_enabled": true,
+"auto_exit_idle_minutes": 30.0,
+"resume_grace_sec": 300,
+"sleep_gap_threshold_sec": 30,
+"watchdog_interval_sec": 5.0,
+"lost_client_retention_sec": 3600,
+"silent_client_hold_sec": 43200
+}
+},
+null
+],
+[
+"coilmaster",
+"eyJkYXRhX3NvdXJjZSI6ICJzcWxpdGUiLCAiZGJfZm9sZGVyIjogIlxcXFxzZXJ2ZXJcXHNoYXJlXFwiLCAiZGJfZmlsZSI6ICLopovmnKwuc3FsaXRlMyIsICJ0YWJsZV9uYW1lIjogIuOCs+OCpOODq+WMheijheS7leanmOODnuOCueOCvyIsICJwcm92aWRlciI6ICJNaWNyb3NvZnQuQUNFLk9MRURCLjEyLjAiLCAidGFyZ2V0X3VybCI6ICJodHRwOi8vZXhhbXBsZS5pbnZhbGlkLyIsICJmaWx0ZXJfbm9zIjogIjlhMDAwNyw5QTAwMTQsIDlhOTk5OSAs77yZYTAwMjEsLDliMDAwOSw5YzAwMDAsOUEwMDM1IiwgImxiMV9pbmRleF9tb2RlIjogInNlbGVjdGVkX3JvdyIsICJkdW1wX2ZpbGUiOiAiZGF0YS9zYW1wbGUvY29pbF9tYXN0ZXJfc2FtcGxlLnRzdiIsICJjc2NyaXB0IjogeyJwYXRocyI6IFsiJVN5c3RlbVJvb3QlXFxTeXN0ZW0zMlxcY3NjcmlwdC5leGUiLCAiJVN5c3RlbVJvb3QlXFxTeXNXT1c2NFxcY3NjcmlwdC5leGUiXSwgInRpbWVvdXRfc2VjIjogMTIwfSwgInNlYXJjaF9maWVsZHMiOiBbIue0jeWFpeWFiOWQjSIsICLnlKjpgJTlkI0iLCAi5YyF6KOF5LuV5qeY5pu44oSWIl0sICJkYXRhX2NhY2hlX21pbnV0ZXMiOiAxMCwgInNxbGl0ZSI6IHsiYnVzeV90aW1lb3V0X3NlYyI6IDUsICJyZXRyaWVzIjogMywgInJldHJ5X3dhaXRfc2VjIjogMX0sICJmcmVzaG5lc3NfY2hlY2tfc2VjIjogNjB9",
+{
+"data_source": "sqlite",
+"db_folder": "\\\\server\\share\\",
+"db_file": "見本.sqlite3",
+"table_name": "コイル包装仕様マスタ",
+"provider": "Microsoft.ACE.OLEDB.12.0",
+"target_url": "http://example.invalid/",
+"filter_nos": "9a0007,9A0014, 9a9999 ,９a0021,,9b0009,9c0000,9A0035",
+"cscript_paths": [
+"%SystemRoot%\\System32\\cscript.exe",
+"%SystemRoot%\\SysWOW64\\cscript.exe"
+],
+"cscript_timeout_sec": 120,
+"lb1_index_mode": "selected_row",
+"search_fields": [
+"納入先名",
+"用途名",
+"包装仕様書№"
+],
+"data_cache_minutes": 10.0,
+"sqlite_busy_timeout_sec": 5.0,
+"sqlite_retries": 3,
+"sqlite_retry_wait_sec": 1.0,
+"freshness_check_sec": 60,
+"db_path": "\\\\server\\share\\見本.sqlite3",
+"label": "SQLite",
+"ext": [
+".sqlite3",
+".sqlite",
+".db"
+]
+},
+null
+],
+[
+"coilmaster",
+null,
+null,
+"設定ファイルが見つかりません"
+],
+[
+"coilmaster",
+"eyA=",
+null,
+"JSONの形式が正しくありません（1行 3列: Expecting property name enclosed in double quotes）"
+],
+[
+"coilmaster",
+"WzFd",
+null,
+"最上位はオブジェクト（{ }）である必要があります"
+],
+[
+"coilmaster",
+"77u/e30=",
+null,
+"db_folder は文字列で指定してください"
+],
+[
+"coilmaster",
+"eyJhIjoxLH0=",
+null,
+"JSONの形式が正しくありません（1行 7列: Illegal trailing comma before end of object）"
+],
+[
+"coilmaster",
+"eyJkYXRhX3NvdXJjZSI6ICJ4IiwgImRiX2ZvbGRlciI6ICJcXFxcc2VydmVyXFxzaGFyZVxcIiwgImRiX2ZpbGUiOiAi6KaL5pysLnNxbGl0ZTMiLCAidGFibGVfbmFtZSI6ICLjgrPjgqTjg6vljIXoo4Xku5Xmp5jjg57jgrnjgr8iLCAicHJvdmlkZXIiOiAiTWljcm9zb2Z0LkFDRS5PTEVEQi4xMi4wIiwgInRhcmdldF91cmwiOiAiaHR0cDovL2V4YW1wbGUuaW52YWxpZC8iLCAiZmlsdGVyX25vcyI6ICI5YTAwMDcsOUEwMDE0LCA5YTk5OTkgLO+8mWEwMDIxLCw5YjAwMDksOWMwMDAwLDlBMDAzNSIsICJsYjFfaW5kZXhfbW9kZSI6ICJzZWxlY3RlZF9yb3ciLCAiZHVtcF9maWxlIjogImRhdGEvc2FtcGxlL2NvaWxfbWFzdGVyX3NhbXBsZS50c3YiLCAiY3NjcmlwdCI6IHsicGF0aHMiOiBbIiVTeXN0ZW1Sb290JVxcU3lzdGVtMzJcXGNzY3JpcHQuZXhlIiwgIiVTeXN0ZW1Sb290JVxcU3lzV09XNjRcXGNzY3JpcHQuZXhlIl0sICJ0aW1lb3V0X3NlYyI6IDEyMH0sICJzZWFyY2hfZmllbGRzIjogWyLntI3lhaXlhYjlkI0iLCAi55So6YCU5ZCNIiwgIuWMheijheS7leanmOabuOKEliJdLCAiZGF0YV9jYWNoZV9taW51dGVzIjogMTAsICJzcWxpdGUiOiB7ImJ1c3lfdGltZW91dF9zZWMiOiA1LCAicmV0cmllcyI6IDMsICJyZXRyeV93YWl0X3NlYyI6IDF9LCAiZnJlc2huZXNzX2NoZWNrX3NlYyI6IDYwfQ==",
+null,
+"data_source は sqlite / access / dump_file のいずれかを指定してください"
+],
+[
+"coilmaster",
+"eyJkYXRhX3NvdXJjZSI6IDEsICJkYl9mb2xkZXIiOiAiXFxcXHNlcnZlclxcc2hhcmVcXCIsICJkYl9maWxlIjogIuimi+acrC5zcWxpdGUzIiwgInRhYmxlX25hbWUiOiAi44Kz44Kk44Or5YyF6KOF5LuV5qeY44Oe44K544K/IiwgInByb3ZpZGVyIjogIk1pY3Jvc29mdC5BQ0UuT0xFREIuMTIuMCIsICJ0YXJnZXRfdXJsIjogImh0dHA6Ly9leGFtcGxlLmludmFsaWQvIiwgImZpbHRlcl9ub3MiOiAiOWEwMDA3LDlBMDAxNCwgOWE5OTk5ICzvvJlhMDAyMSwsOWIwMDA5LDljMDAwMCw5QTAwMzUiLCAibGIxX2luZGV4X21vZGUiOiAic2VsZWN0ZWRfcm93IiwgImR1bXBfZmlsZSI6ICJkYXRhL3NhbXBsZS9jb2lsX21hc3Rlcl9zYW1wbGUudHN2IiwgImNzY3JpcHQiOiB7InBhdGhzIjogWyIlU3lzdGVtUm9vdCVcXFN5c3RlbTMyXFxjc2NyaXB0LmV4ZSIsICIlU3lzdGVtUm9vdCVcXFN5c1dPVzY0XFxjc2NyaXB0LmV4ZSJdLCAidGltZW91dF9zZWMiOiAxMjB9LCAic2VhcmNoX2ZpZWxkcyI6IFsi57SN5YWl5YWI5ZCNIiwgIueUqOmAlOWQjSIsICLljIXoo4Xku5Xmp5jmm7jihJYiXSwgImRhdGFfY2FjaGVfbWludXRlcyI6IDEwLCAic3FsaXRlIjogeyJidXN5X3RpbWVvdXRfc2VjIjogNSwgInJldHJpZXMiOiAzLCAicmV0cnlfd2FpdF9zZWMiOiAxfSwgImZyZXNobmVzc19jaGVja19zZWMiOiA2MH0=",
+null,
+"data_source は文字列で指定してください"
+],
+[
+"coilmaster",
+"eyJkYXRhX3NvdXJjZSI6ICJhY2Nlc3MiLCAiZGJfZm9sZGVyIjogIlxcXFxzZXJ2ZXJcXHNoYXJlXFwiLCAiZGJfZmlsZSI6ICLopovmnKwuc3FsaXRlMyIsICJ0YWJsZV9uYW1lIjogIuOCs+OCpOODq+WMheijheS7leanmOODnuOCueOCvyIsICJwcm92aWRlciI6ICJNaWNyb3NvZnQuQUNFLk9MRURCLjEyLjAiLCAidGFyZ2V0X3VybCI6ICJodHRwOi8vZXhhbXBsZS5pbnZhbGlkLyIsICJmaWx0ZXJfbm9zIjogIjlhMDAwNyw5QTAwMTQsIDlhOTk5OSAs77yZYTAwMjEsLDliMDAwOSw5YzAwMDAsOUEwMDM1IiwgImxiMV9pbmRleF9tb2RlIjogInNlbGVjdGVkX3JvdyIsICJkdW1wX2ZpbGUiOiAiZGF0YS9zYW1wbGUvY29pbF9tYXN0ZXJfc2FtcGxlLnRzdiIsICJjc2NyaXB0IjogeyJwYXRocyI6IFsiJVN5c3RlbVJvb3QlXFxTeXN0ZW0zMlxcY3NjcmlwdC5leGUiLCAiJVN5c3RlbVJvb3QlXFxTeXNXT1c2NFxcY3NjcmlwdC5leGUiXSwgInRpbWVvdXRfc2VjIjogMTIwfSwgInNlYXJjaF9maWVsZHMiOiBbIue0jeWFpeWFiOWQjSIsICLnlKjpgJTlkI0iLCAi5YyF6KOF5LuV5qeY5pu44oSWIl0sICJkYXRhX2NhY2hlX21pbnV0ZXMiOiAxMCwgInNxbGl0ZSI6IHsiYnVzeV90aW1lb3V0X3NlYyI6IDUsICJyZXRyaWVzIjogMywgInJldHJ5X3dhaXRfc2VjIjogMX0sICJmcmVzaG5lc3NfY2hlY2tfc2VjIjogNjB9",
+{
+"data_source": "access",
+"db_folder": "\\\\server\\share\\",
+"db_file": "見本.sqlite3",
+"table_name": "コイル包装仕様マスタ",
+"provider": "Microsoft.ACE.OLEDB.12.0",
+"target_url": "http://example.invalid/",
+"filter_nos": "9a0007,9A0014, 9a9999 ,９a0021,,9b0009,9c0000,9A0035",
+"cscript_paths": [
+"%SystemRoot%\\System32\\cscript.exe",
+"%SystemRoot%\\SysWOW64\\cscript.exe"
+],
+"cscript_timeout_sec": 120,
+"lb1_index_mode": "selected_row",
+"search_fields": [
+"納入先名",
+"用途名",
+"包装仕様書№"
+],
+"data_cache_minutes": 10.0,
+"sqlite_busy_timeout_sec": 5.0,
+"sqlite_retries": 3,
+"sqlite_retry_wait_sec": 1.0,
+"freshness_check_sec": 60,
+"db_path": "\\\\server\\share\\見本.sqlite3",
+"label": "Access",
+"ext": [
+".accdb",
+".mdb"
+]
+},
+null
+],
+[
+"coilmaster",
+"eyJkYXRhX3NvdXJjZSI6ICJkdW1wX2ZpbGUiLCAiZGJfZm9sZGVyIjogIlxcXFxzZXJ2ZXJcXHNoYXJlXFwiLCAiZGJfZmlsZSI6ICLopovmnKwuc3FsaXRlMyIsICJ0YWJsZV9uYW1lIjogIuOCs+OCpOODq+WMheijheS7leanmOODnuOCueOCvyIsICJwcm92aWRlciI6ICJNaWNyb3NvZnQuQUNFLk9MRURCLjEyLjAiLCAidGFyZ2V0X3VybCI6ICJodHRwOi8vZXhhbXBsZS5pbnZhbGlkLyIsICJmaWx0ZXJfbm9zIjogIjlhMDAwNyw5QTAwMTQsIDlhOTk5OSAs77yZYTAwMjEsLDliMDAwOSw5YzAwMDAsOUEwMDM1IiwgImxiMV9pbmRleF9tb2RlIjogInNlbGVjdGVkX3JvdyIsICJkdW1wX2ZpbGUiOiAiZGF0YS9zYW1wbGUvY29pbF9tYXN0ZXJfc2FtcGxlLnRzdiIsICJjc2NyaXB0IjogeyJwYXRocyI6IFsiJVN5c3RlbVJvb3QlXFxTeXN0ZW0zMlxcY3NjcmlwdC5leGUiLCAiJVN5c3RlbVJvb3QlXFxTeXNXT1c2NFxcY3NjcmlwdC5leGUiXSwgInRpbWVvdXRfc2VjIjogMTIwfSwgInNlYXJjaF9maWVsZHMiOiBbIue0jeWFpeWFiOWQjSIsICLnlKjpgJTlkI0iLCAi5YyF6KOF5LuV5qeY5pu44oSWIl0sICJkYXRhX2NhY2hlX21pbnV0ZXMiOiAxMCwgInNxbGl0ZSI6IHsiYnVzeV90aW1lb3V0X3NlYyI6IDUsICJyZXRyaWVzIjogMywgInJldHJ5X3dhaXRfc2VjIjogMX0sICJmcmVzaG5lc3NfY2hlY2tfc2VjIjogNjB9",
+{
+"data_source": "dump_file",
+"db_folder": "\\\\server\\share\\",
+"db_file": "見本.sqlite3",
+"table_name": "コイル包装仕様マスタ",
+"provider": "Microsoft.ACE.OLEDB.12.0",
+"target_url": "http://example.invalid/",
+"filter_nos": "9a0007,9A0014, 9a9999 ,９a0021,,9b0009,9c0000,9A0035",
+"cscript_paths": [
+"%SystemRoot%\\System32\\cscript.exe",
+"%SystemRoot%\\SysWOW64\\cscript.exe"
+],
+"cscript_timeout_sec": 120,
+"lb1_index_mode": "selected_row",
+"search_fields": [
+"納入先名",
+"用途名",
+"包装仕様書№"
+],
+"data_cache_minutes": 10.0,
+"sqlite_busy_timeout_sec": 5.0,
+"sqlite_retries": 3,
+"sqlite_retry_wait_sec": 1.0,
+"freshness_check_sec": 60,
+"db_path": "\\\\server\\share\\見本.sqlite3",
+"label": "開発用ファイル",
+"ext": [
+".sqlite3",
+".sqlite",
+".db",
+".accdb",
+".mdb",
+".tsv",
+".txt"
+]
+},
+null
+],
+[
+"coilmaster",
+"eyJkYXRhX3NvdXJjZSI6ICJzcWxpdGUiLCAiZGJfZm9sZGVyIjogIlxcXFxzZXJ2ZXJcXHNoYXJlXFwiLCAiZGJfZmlsZSI6ICLopovmnKwuc3FsaXRlMyIsICJ0YWJsZV9uYW1lIjogIuOCs+OCpOODq+WMheijheS7leanmOODnuOCueOCvyIsICJwcm92aWRlciI6ICJNaWNyb3NvZnQuQUNFLk9MRURCLjEyLjAiLCAidGFyZ2V0X3VybCI6ICJodHRwOi8vZXhhbXBsZS5pbnZhbGlkLyIsICJmaWx0ZXJfbm9zIjogIjlhMDAwNyw5QTAwMTQsIDlhOTk5OSAs77yZYTAwMjEsLDliMDAwOSw5YzAwMDAsOUEwMDM1IiwgImxiMV9pbmRleF9tb2RlIjogInNlbGVjdGVkX3JvdyIsICJkdW1wX2ZpbGUiOiAiZGF0YS9zYW1wbGUvY29pbF9tYXN0ZXJfc2FtcGxlLnRzdiIsICJjc2NyaXB0IjogeyJwYXRocyI6IFsiJVN5c3RlbVJvb3QlXFxTeXN0ZW0zMlxcY3NjcmlwdC5leGUiLCAiJVN5c3RlbVJvb3QlXFxTeXNXT1c2NFxcY3NjcmlwdC5leGUiXSwgInRpbWVvdXRfc2VjIjogMTIwfSwgInNlYXJjaF9maWVsZHMiOiBbIue0jeWFpeWFiOWQjSIsICLnlKjpgJTlkI0iLCAi5YyF6KOF5LuV5qeY5pu44oSWIl0sICJkYXRhX2NhY2hlX21pbnV0ZXMiOiAxMCwgInNxbGl0ZSI6IDEsICJmcmVzaG5lc3NfY2hlY2tfc2VjIjogNjB9",
+null,
+"sqlite はオブジェクトで指定してください"
+],
+[
+"coilmaster",
+"eyJkYXRhX3NvdXJjZSI6ICJzcWxpdGUiLCAiZGJfZm9sZGVyIjogIlxcXFxzZXJ2ZXJcXHNoYXJlXFwiLCAiZGJfZmlsZSI6ICLopovmnKwuc3FsaXRlMyIsICJ0YWJsZV9uYW1lIjogIuOCs+OCpOODq+WMheijheS7leanmOODnuOCueOCvyIsICJwcm92aWRlciI6ICJNaWNyb3NvZnQuQUNFLk9MRURCLjEyLjAiLCAidGFyZ2V0X3VybCI6ICJodHRwOi8vZXhhbXBsZS5pbnZhbGlkLyIsICJmaWx0ZXJfbm9zIjogIjlhMDAwNyw5QTAwMTQsIDlhOTk5OSAs77yZYTAwMjEsLDliMDAwOSw5YzAwMDAsOUEwMDM1IiwgImxiMV9pbmRleF9tb2RlIjogInNlbGVjdGVkX3JvdyIsICJkdW1wX2ZpbGUiOiAiZGF0YS9zYW1wbGUvY29pbF9tYXN0ZXJfc2FtcGxlLnRzdiIsICJjc2NyaXB0IjogeyJwYXRocyI6IFsiJVN5c3RlbVJvb3QlXFxTeXN0ZW0zMlxcY3NjcmlwdC5leGUiLCAiJVN5c3RlbVJvb3QlXFxTeXNXT1c2NFxcY3NjcmlwdC5leGUiXSwgInRpbWVvdXRfc2VjIjogMTIwfSwgInNlYXJjaF9maWVsZHMiOiBbIue0jeWFpeWFiOWQjSIsICLnlKjpgJTlkI0iLCAi5YyF6KOF5LuV5qeY5pu44oSWIl0sICJkYXRhX2NhY2hlX21pbnV0ZXMiOiAxMCwgInNxbGl0ZSI6IHsiYnVzeV90aW1lb3V0X3NlYyI6IC0xfSwgImZyZXNobmVzc19jaGVja19zZWMiOiA2MH0=",
+null,
+"busy_timeout_sec は 0 以上の数で指定してください"
+],
+[
+"coilmaster",
+"eyJkYXRhX3NvdXJjZSI6ICJzcWxpdGUiLCAiZGJfZm9sZGVyIjogIlxcXFxzZXJ2ZXJcXHNoYXJlXFwiLCAiZGJfZmlsZSI6ICLopovmnKwuc3FsaXRlMyIsICJ0YWJsZV9uYW1lIjogIuOCs+OCpOODq+WMheijheS7leanmOODnuOCueOCvyIsICJwcm92aWRlciI6ICJNaWNyb3NvZnQuQUNFLk9MRURCLjEyLjAiLCAidGFyZ2V0X3VybCI6ICJodHRwOi8vZXhhbXBsZS5pbnZhbGlkLyIsICJmaWx0ZXJfbm9zIjogIjlhMDAwNyw5QTAwMTQsIDlhOTk5OSAs77yZYTAwMjEsLDliMDAwOSw5YzAwMDAsOUEwMDM1IiwgImxiMV9pbmRleF9tb2RlIjogInNlbGVjdGVkX3JvdyIsICJkdW1wX2ZpbGUiOiAiZGF0YS9zYW1wbGUvY29pbF9tYXN0ZXJfc2FtcGxlLnRzdiIsICJjc2NyaXB0IjogeyJwYXRocyI6IFsiJVN5c3RlbVJvb3QlXFxTeXN0ZW0zMlxcY3NjcmlwdC5leGUiLCAiJVN5c3RlbVJvb3QlXFxTeXNXT1c2NFxcY3NjcmlwdC5leGUiXSwgInRpbWVvdXRfc2VjIjogMTIwfSwgInNlYXJjaF9maWVsZHMiOiBbIue0jeWFpeWFiOWQjSIsICLnlKjpgJTlkI0iLCAi5YyF6KOF5LuV5qeY5pu44oSWIl0sICJkYXRhX2NhY2hlX21pbnV0ZXMiOiAxMCwgInNxbGl0ZSI6IHsiYnVzeV90aW1lb3V0X3NlYyI6IHRydWV9LCAiZnJlc2huZXNzX2NoZWNrX3NlYyI6IDYwfQ==",
+null,
+"busy_timeout_sec は 0 以上の数で指定してください"
+],
+[
+"coilmaster",
+"eyJkYXRhX3NvdXJjZSI6ICJzcWxpdGUiLCAiZGJfZm9sZGVyIjogIlxcXFxzZXJ2ZXJcXHNoYXJlXFwiLCAiZGJfZmlsZSI6ICLopovmnKwuc3FsaXRlMyIsICJ0YWJsZV9uYW1lIjogIuOCs+OCpOODq+WMheijheS7leanmOODnuOCueOCvyIsICJwcm92aWRlciI6ICJNaWNyb3NvZnQuQUNFLk9MRURCLjEyLjAiLCAidGFyZ2V0X3VybCI6ICJodHRwOi8vZXhhbXBsZS5pbnZhbGlkLyIsICJmaWx0ZXJfbm9zIjogIjlhMDAwNyw5QTAwMTQsIDlhOTk5OSAs77yZYTAwMjEsLDliMDAwOSw5YzAwMDAsOUEwMDM1IiwgImxiMV9pbmRleF9tb2RlIjogInNlbGVjdGVkX3JvdyIsICJkdW1wX2ZpbGUiOiAiZGF0YS9zYW1wbGUvY29pbF9tYXN0ZXJfc2FtcGxlLnRzdiIsICJjc2NyaXB0IjogeyJwYXRocyI6IFsiJVN5c3RlbVJvb3QlXFxTeXN0ZW0zMlxcY3NjcmlwdC5leGUiLCAiJVN5c3RlbVJvb3QlXFxTeXNXT1c2NFxcY3NjcmlwdC5leGUiXSwgInRpbWVvdXRfc2VjIjogMTIwfSwgInNlYXJjaF9maWVsZHMiOiBbIue0jeWFpeWFiOWQjSIsICLnlKjpgJTlkI0iLCAi5YyF6KOF5LuV5qeY5pu44oSWIl0sICJkYXRhX2NhY2hlX21pbnV0ZXMiOiAxMCwgInNxbGl0ZSI6IHsicmV0cmllcyI6IDIxfSwgImZyZXNobmVzc19jaGVja19zZWMiOiA2MH0=",
+null,
+"sqlite.retries は 0～20 の整数で指定してください"
+],
+[
+"coilmaster",
+"eyJkYXRhX3NvdXJjZSI6ICJzcWxpdGUiLCAiZGJfZm9sZGVyIjogIlxcXFxzZXJ2ZXJcXHNoYXJlXFwiLCAiZGJfZmlsZSI6ICLopovmnKwuc3FsaXRlMyIsICJ0YWJsZV9uYW1lIjogIuOCs+OCpOODq+WMheijheS7leanmOODnuOCueOCvyIsICJwcm92aWRlciI6ICJNaWNyb3NvZnQuQUNFLk9MRURCLjEyLjAiLCAidGFyZ2V0X3VybCI6ICJodHRwOi8vZXhhbXBsZS5pbnZhbGlkLyIsICJmaWx0ZXJfbm9zIjogIjlhMDAwNyw5QTAwMTQsIDlhOTk5OSAs77yZYTAwMjEsLDliMDAwOSw5YzAwMDAsOUEwMDM1IiwgImxiMV9pbmRleF9tb2RlIjogInNlbGVjdGVkX3JvdyIsICJkdW1wX2ZpbGUiOiAiZGF0YS9zYW1wbGUvY29pbF9tYXN0ZXJfc2FtcGxlLnRzdiIsICJjc2NyaXB0IjogeyJwYXRocyI6IFsiJVN5c3RlbVJvb3QlXFxTeXN0ZW0zMlxcY3NjcmlwdC5leGUiLCAiJVN5c3RlbVJvb3QlXFxTeXNXT1c2NFxcY3NjcmlwdC5leGUiXSwgInRpbWVvdXRfc2VjIjogMTIwfSwgInNlYXJjaF9maWVsZHMiOiBbIue0jeWFpeWFiOWQjSIsICLnlKjpgJTlkI0iLCAi5YyF6KOF5LuV5qeY5pu44oSWIl0sICJkYXRhX2NhY2hlX21pbnV0ZXMiOiAxMCwgInNxbGl0ZSI6IHsicmV0cmllcyI6IDEuMH0sICJmcmVzaG5lc3NfY2hlY2tfc2VjIjogNjB9",
+null,
+"sqlite.retries は 0～20 の整数で指定してください"
+],
+[
+"coilmaster",
+"eyJkYXRhX3NvdXJjZSI6ICJzcWxpdGUiLCAiZGJfZm9sZGVyIjogIlxcXFxzZXJ2ZXJcXHNoYXJlXFwiLCAiZGJfZmlsZSI6ICLopovmnKwuc3FsaXRlMyIsICJ0YWJsZV9uYW1lIjogIuOCs+OCpOODq+WMheijheS7leanmOODnuOCueOCvyIsICJwcm92aWRlciI6ICJNaWNyb3NvZnQuQUNFLk9MRURCLjEyLjAiLCAidGFyZ2V0X3VybCI6ICJodHRwOi8vZXhhbXBsZS5pbnZhbGlkLyIsICJmaWx0ZXJfbm9zIjogIjlhMDAwNyw5QTAwMTQsIDlhOTk5OSAs77yZYTAwMjEsLDliMDAwOSw5YzAwMDAsOUEwMDM1IiwgImxiMV9pbmRleF9tb2RlIjogInNlbGVjdGVkX3JvdyIsICJkdW1wX2ZpbGUiOiAiZGF0YS9zYW1wbGUvY29pbF9tYXN0ZXJfc2FtcGxlLnRzdiIsICJjc2NyaXB0IjogeyJwYXRocyI6IFsiJVN5c3RlbVJvb3QlXFxTeXN0ZW0zMlxcY3NjcmlwdC5leGUiLCAiJVN5c3RlbVJvb3QlXFxTeXNXT1c2NFxcY3NjcmlwdC5leGUiXSwgInRpbWVvdXRfc2VjIjogMTIwfSwgInNlYXJjaF9maWVsZHMiOiBbIue0jeWFpeWFiOWQjSIsICLnlKjpgJTlkI0iLCAi5YyF6KOF5LuV5qeY5pu44oSWIl0sICJkYXRhX2NhY2hlX21pbnV0ZXMiOiAxMCwgInNxbGl0ZSI6IHsicmV0cnlfd2FpdF9zZWMiOiAwLjV9LCAiZnJlc2huZXNzX2NoZWNrX3NlYyI6IDYwfQ==",
+{
+"data_source": "sqlite",
+"db_folder": "\\\\server\\share\\",
+"db_file": "見本.sqlite3",
+"table_name": "コイル包装仕様マスタ",
+"provider": "Microsoft.ACE.OLEDB.12.0",
+"target_url": "http://example.invalid/",
+"filter_nos": "9a0007,9A0014, 9a9999 ,９a0021,,9b0009,9c0000,9A0035",
+"cscript_paths": [
+"%SystemRoot%\\System32\\cscript.exe",
+"%SystemRoot%\\SysWOW64\\cscript.exe"
+],
+"cscript_timeout_sec": 120,
+"lb1_index_mode": "selected_row",
+"search_fields": [
+"納入先名",
+"用途名",
+"包装仕様書№"
+],
+"data_cache_minutes": 10.0,
+"sqlite_busy_timeout_sec": 5.0,
+"sqlite_retries": 3,
+"sqlite_retry_wait_sec": 0.5,
+"freshness_check_sec": 60,
+"db_path": "\\\\server\\share\\見本.sqlite3",
+"label": "SQLite",
+"ext": [
+".sqlite3",
+".sqlite",
+".db"
+]
+},
+null
+],
+[
+"coilmaster",
+"eyJkYXRhX3NvdXJjZSI6ICJzcWxpdGUiLCAiZGJfZm9sZGVyIjogIlxcXFxzZXJ2ZXJcXHNoYXJlXFwiLCAiZGJfZmlsZSI6ICLopovmnKwuc3FsaXRlMyIsICJ0YWJsZV9uYW1lIjogIuOCs+OCpOODq+WMheijheS7leanmOODnuOCueOCvyIsICJwcm92aWRlciI6ICJNaWNyb3NvZnQuQUNFLk9MRURCLjEyLjAiLCAidGFyZ2V0X3VybCI6ICJodHRwOi8vZXhhbXBsZS5pbnZhbGlkLyIsICJmaWx0ZXJfbm9zIjogIjlhMDAwNyw5QTAwMTQsIDlhOTk5OSAs77yZYTAwMjEsLDliMDAwOSw5YzAwMDAsOUEwMDM1IiwgImxiMV9pbmRleF9tb2RlIjogInNlbGVjdGVkX3JvdyIsICJkdW1wX2ZpbGUiOiAiZGF0YS9zYW1wbGUvY29pbF9tYXN0ZXJfc2FtcGxlLnRzdiIsICJjc2NyaXB0IjogeyJwYXRocyI6IFsiJVN5c3RlbVJvb3QlXFxTeXN0ZW0zMlxcY3NjcmlwdC5leGUiLCAiJVN5c3RlbVJvb3QlXFxTeXNXT1c2NFxcY3NjcmlwdC5leGUiXSwgInRpbWVvdXRfc2VjIjogMTIwfSwgInNlYXJjaF9maWVsZHMiOiBbIue0jeWFpeWFiOWQjSIsICLnlKjpgJTlkI0iLCAi5YyF6KOF5LuV5qeY5pu44oSWIl0sICJkYXRhX2NhY2hlX21pbnV0ZXMiOiAxMCwgInNxbGl0ZSI6IHsiYnVzeV90aW1lb3V0X3NlYyI6IDUsICJyZXRyaWVzIjogMywgInJldHJ5X3dhaXRfc2VjIjogMX0sICJmcmVzaG5lc3NfY2hlY2tfc2VjIjogLTF9",
+null,
+"freshness_check_sec は 0 以上の整数で指定してください"
+],
+[
+"coilmaster",
+"eyJkYXRhX3NvdXJjZSI6ICJzcWxpdGUiLCAiZGJfZm9sZGVyIjogIlxcXFxzZXJ2ZXJcXHNoYXJlXFwiLCAiZGJfZmlsZSI6ICLopovmnKwuc3FsaXRlMyIsICJ0YWJsZV9uYW1lIjogIuOCs+OCpOODq+WMheijheS7leanmOODnuOCueOCvyIsICJwcm92aWRlciI6ICJNaWNyb3NvZnQuQUNFLk9MRURCLjEyLjAiLCAidGFyZ2V0X3VybCI6ICJodHRwOi8vZXhhbXBsZS5pbnZhbGlkLyIsICJmaWx0ZXJfbm9zIjogIjlhMDAwNyw5QTAwMTQsIDlhOTk5OSAs77yZYTAwMjEsLDliMDAwOSw5YzAwMDAsOUEwMDM1IiwgImxiMV9pbmRleF9tb2RlIjogInNlbGVjdGVkX3JvdyIsICJkdW1wX2ZpbGUiOiAiZGF0YS9zYW1wbGUvY29pbF9tYXN0ZXJfc2FtcGxlLnRzdiIsICJjc2NyaXB0IjogW10sICJzZWFyY2hfZmllbGRzIjogWyLntI3lhaXlhYjlkI0iLCAi55So6YCU5ZCNIiwgIuWMheijheS7leanmOabuOKEliJdLCAiZGF0YV9jYWNoZV9taW51dGVzIjogMTAsICJzcWxpdGUiOiB7ImJ1c3lfdGltZW91dF9zZWMiOiA1LCAicmV0cmllcyI6IDMsICJyZXRyeV93YWl0X3NlYyI6IDF9LCAiZnJlc2huZXNzX2NoZWNrX3NlYyI6IDYwfQ==",
+null,
+"cscript はオブジェクトで指定してください"
+],
+[
+"coilmaster",
+"eyJkYXRhX3NvdXJjZSI6ICJzcWxpdGUiLCAiZGJfZm9sZGVyIjogIlxcXFxzZXJ2ZXJcXHNoYXJlXFwiLCAiZGJfZmlsZSI6ICLopovmnKwuc3FsaXRlMyIsICJ0YWJsZV9uYW1lIjogIuOCs+OCpOODq+WMheijheS7leanmOODnuOCueOCvyIsICJwcm92aWRlciI6ICJNaWNyb3NvZnQuQUNFLk9MRURCLjEyLjAiLCAidGFyZ2V0X3VybCI6ICJodHRwOi8vZXhhbXBsZS5pbnZhbGlkLyIsICJmaWx0ZXJfbm9zIjogIjlhMDAwNyw5QTAwMTQsIDlhOTk5OSAs77yZYTAwMjEsLDliMDAwOSw5YzAwMDAsOUEwMDM1IiwgImxiMV9pbmRleF9tb2RlIjogInNlbGVjdGVkX3JvdyIsICJkdW1wX2ZpbGUiOiAiZGF0YS9zYW1wbGUvY29pbF9tYXN0ZXJfc2FtcGxlLnRzdiIsICJjc2NyaXB0IjogeyJwYXRocyI6IFsxXX0sICJzZWFyY2hfZmllbGRzIjogWyLntI3lhaXlhYjlkI0iLCAi55So6YCU5ZCNIiwgIuWMheijheS7leanmOabuOKEliJdLCAiZGF0YV9jYWNoZV9taW51dGVzIjogMTAsICJzcWxpdGUiOiB7ImJ1c3lfdGltZW91dF9zZWMiOiA1LCAicmV0cmllcyI6IDMsICJyZXRyeV93YWl0X3NlYyI6IDF9LCAiZnJlc2huZXNzX2NoZWNrX3NlYyI6IDYwfQ==",
+null,
+"cscript.paths は文字列の配列で指定してください"
+],
+[
+"coilmaster",
+"eyJkYXRhX3NvdXJjZSI6ICJzcWxpdGUiLCAiZGJfZm9sZGVyIjogIlxcXFxzZXJ2ZXJcXHNoYXJlXFwiLCAiZGJfZmlsZSI6ICLopovmnKwuc3FsaXRlMyIsICJ0YWJsZV9uYW1lIjogIuOCs+OCpOODq+WMheijheS7leanmOODnuOCueOCvyIsICJwcm92aWRlciI6ICJNaWNyb3NvZnQuQUNFLk9MRURCLjEyLjAiLCAidGFyZ2V0X3VybCI6ICJodHRwOi8vZXhhbXBsZS5pbnZhbGlkLyIsICJmaWx0ZXJfbm9zIjogIjlhMDAwNyw5QTAwMTQsIDlhOTk5OSAs77yZYTAwMjEsLDliMDAwOSw5YzAwMDAsOUEwMDM1IiwgImxiMV9pbmRleF9tb2RlIjogInNlbGVjdGVkX3JvdyIsICJkdW1wX2ZpbGUiOiAiZGF0YS9zYW1wbGUvY29pbF9tYXN0ZXJfc2FtcGxlLnRzdiIsICJjc2NyaXB0IjogeyJwYXRocyI6ICJ4In0sICJzZWFyY2hfZmllbGRzIjogWyLntI3lhaXlhYjlkI0iLCAi55So6YCU5ZCNIiwgIuWMheijheS7leanmOabuOKEliJdLCAiZGF0YV9jYWNoZV9taW51dGVzIjogMTAsICJzcWxpdGUiOiB7ImJ1c3lfdGltZW91dF9zZWMiOiA1LCAicmV0cmllcyI6IDMsICJyZXRyeV93YWl0X3NlYyI6IDF9LCAiZnJlc2huZXNzX2NoZWNrX3NlYyI6IDYwfQ==",
+null,
+"cscript.paths は文字列の配列で指定してください"
+],
+[
+"coilmaster",
+"eyJkYXRhX3NvdXJjZSI6ICJzcWxpdGUiLCAiZGJfZm9sZGVyIjogIlxcXFxzZXJ2ZXJcXHNoYXJlXFwiLCAiZGJfZmlsZSI6ICLopovmnKwuc3FsaXRlMyIsICJ0YWJsZV9uYW1lIjogIuOCs+OCpOODq+WMheijheS7leanmOODnuOCueOCvyIsICJwcm92aWRlciI6ICJNaWNyb3NvZnQuQUNFLk9MRURCLjEyLjAiLCAidGFyZ2V0X3VybCI6ICJodHRwOi8vZXhhbXBsZS5pbnZhbGlkLyIsICJmaWx0ZXJfbm9zIjogIjlhMDAwNyw5QTAwMTQsIDlhOTk5OSAs77yZYTAwMjEsLDliMDAwOSw5YzAwMDAsOUEwMDM1IiwgImxiMV9pbmRleF9tb2RlIjogInNlbGVjdGVkX3JvdyIsICJkdW1wX2ZpbGUiOiAiZGF0YS9zYW1wbGUvY29pbF9tYXN0ZXJfc2FtcGxlLnRzdiIsICJjc2NyaXB0IjogeyJ0aW1lb3V0X3NlYyI6IDB9LCAic2VhcmNoX2ZpZWxkcyI6IFsi57SN5YWl5YWI5ZCNIiwgIueUqOmAlOWQjSIsICLljIXoo4Xku5Xmp5jmm7jihJYiXSwgImRhdGFfY2FjaGVfbWludXRlcyI6IDEwLCAic3FsaXRlIjogeyJidXN5X3RpbWVvdXRfc2VjIjogNSwgInJldHJpZXMiOiAzLCAicmV0cnlfd2FpdF9zZWMiOiAxfSwgImZyZXNobmVzc19jaGVja19zZWMiOiA2MH0=",
+null,
+"cscript.timeout_sec は正の整数で指定してください"
+],
+[
+"coilmaster",
+"eyJkYXRhX3NvdXJjZSI6ICJzcWxpdGUiLCAiZGJfZm9sZGVyIjogIlxcXFxzZXJ2ZXJcXHNoYXJlXFwiLCAiZGJfZmlsZSI6ICLopovmnKwuc3FsaXRlMyIsICJ0YWJsZV9uYW1lIjogIuOCs+OCpOODq+WMheijheS7leanmOODnuOCueOCvyIsICJwcm92aWRlciI6ICJNaWNyb3NvZnQuQUNFLk9MRURCLjEyLjAiLCAidGFyZ2V0X3VybCI6ICJodHRwOi8vZXhhbXBsZS5pbnZhbGlkLyIsICJmaWx0ZXJfbm9zIjogIjlhMDAwNyw5QTAwMTQsIDlhOTk5OSAs77yZYTAwMjEsLDliMDAwOSw5YzAwMDAsOUEwMDM1IiwgImxiMV9pbmRleF9tb2RlIjogIngiLCAiZHVtcF9maWxlIjogImRhdGEvc2FtcGxlL2NvaWxfbWFzdGVyX3NhbXBsZS50c3YiLCAiY3NjcmlwdCI6IHsicGF0aHMiOiBbIiVTeXN0ZW1Sb290JVxcU3lzdGVtMzJcXGNzY3JpcHQuZXhlIiwgIiVTeXN0ZW1Sb290JVxcU3lzV09XNjRcXGNzY3JpcHQuZXhlIl0sICJ0aW1lb3V0X3NlYyI6IDEyMH0sICJzZWFyY2hfZmllbGRzIjogWyLntI3lhaXlhYjlkI0iLCAi55So6YCU5ZCNIiwgIuWMheijheS7leanmOabuOKEliJdLCAiZGF0YV9jYWNoZV9taW51dGVzIjogMTAsICJzcWxpdGUiOiB7ImJ1c3lfdGltZW91dF9zZWMiOiA1LCAicmV0cmllcyI6IDMsICJyZXRyeV93YWl0X3NlYyI6IDF9LCAiZnJlc2huZXNzX2NoZWNrX3NlYyI6IDYwfQ==",
+null,
+"lb1_index_mode は selected_row または vba_raw_index を指定してください"
+],
+[
+"coilmaster",
+"eyJkYXRhX3NvdXJjZSI6ICJzcWxpdGUiLCAiZGJfZm9sZGVyIjogIlxcXFxzZXJ2ZXJcXHNoYXJlXFwiLCAiZGJfZmlsZSI6ICLopovmnKwuc3FsaXRlMyIsICJ0YWJsZV9uYW1lIjogIuOCs+OCpOODq+WMheijheS7leanmOODnuOCueOCvyIsICJwcm92aWRlciI6ICJNaWNyb3NvZnQuQUNFLk9MRURCLjEyLjAiLCAidGFyZ2V0X3VybCI6ICJodHRwOi8vZXhhbXBsZS5pbnZhbGlkLyIsICJmaWx0ZXJfbm9zIjogIjlhMDAwNyw5QTAwMTQsIDlhOTk5OSAs77yZYTAwMjEsLDliMDAwOSw5YzAwMDAsOUEwMDM1IiwgImxiMV9pbmRleF9tb2RlIjogInNlbGVjdGVkX3JvdyIsICJkdW1wX2ZpbGUiOiAiIiwgImNzY3JpcHQiOiB7InBhdGhzIjogWyIlU3lzdGVtUm9vdCVcXFN5c3RlbTMyXFxjc2NyaXB0LmV4ZSIsICIlU3lzdGVtUm9vdCVcXFN5c1dPVzY0XFxjc2NyaXB0LmV4ZSJdLCAidGltZW91dF9zZWMiOiAxMjB9LCAic2VhcmNoX2ZpZWxkcyI6IFsi57SN5YWl5YWI5ZCNIiwgIueUqOmAlOWQjSIsICLljIXoo4Xku5Xmp5jmm7jihJYiXSwgImRhdGFfY2FjaGVfbWludXRlcyI6IDEwLCAic3FsaXRlIjogeyJidXN5X3RpbWVvdXRfc2VjIjogNSwgInJldHJpZXMiOiAzLCAicmV0cnlfd2FpdF9zZWMiOiAxfSwgImZyZXNobmVzc19jaGVja19zZWMiOiA2MH0=",
+null,
+"dump_file が空です"
+],
+[
+"coilmaster",
+"eyJkYXRhX3NvdXJjZSI6ICJzcWxpdGUiLCAiZGJfZm9sZGVyIjogIiIsICJkYl9maWxlIjogIuimi+acrC5zcWxpdGUzIiwgInRhYmxlX25hbWUiOiAi44Kz44Kk44Or5YyF6KOF5LuV5qeY44Oe44K544K/IiwgInByb3ZpZGVyIjogIk1pY3Jvc29mdC5BQ0UuT0xFREIuMTIuMCIsICJ0YXJnZXRfdXJsIjogImh0dHA6Ly9leGFtcGxlLmludmFsaWQvIiwgImZpbHRlcl9ub3MiOiAiOWEwMDA3LDlBMDAxNCwgOWE5OTk5ICzvvJlhMDAyMSwsOWIwMDA5LDljMDAwMCw5QTAwMzUiLCAibGIxX2luZGV4X21vZGUiOiAic2VsZWN0ZWRfcm93IiwgImR1bXBfZmlsZSI6ICJkYXRhL3NhbXBsZS9jb2lsX21hc3Rlcl9zYW1wbGUudHN2IiwgImNzY3JpcHQiOiB7InBhdGhzIjogWyIlU3lzdGVtUm9vdCVcXFN5c3RlbTMyXFxjc2NyaXB0LmV4ZSIsICIlU3lzdGVtUm9vdCVcXFN5c1dPVzY0XFxjc2NyaXB0LmV4ZSJdLCAidGltZW91dF9zZWMiOiAxMjB9LCAic2VhcmNoX2ZpZWxkcyI6IFsi57SN5YWl5YWI5ZCNIiwgIueUqOmAlOWQjSIsICLljIXoo4Xku5Xmp5jmm7jihJYiXSwgImRhdGFfY2FjaGVfbWludXRlcyI6IDEwLCAic3FsaXRlIjogeyJidXN5X3RpbWVvdXRfc2VjIjogNSwgInJldHJpZXMiOiAzLCAicmV0cnlfd2FpdF9zZWMiOiAxfSwgImZyZXNobmVzc19jaGVja19zZWMiOiA2MH0=",
+null,
+"db_folder が空です"
+],
+[
+"coilmaster",
+"eyJkYXRhX3NvdXJjZSI6ICJzcWxpdGUiLCAiZGJfZm9sZGVyIjogIlxcXFxzZXJ2ZXJcXHNoYXJlXFwiLCAiZGJfZmlsZSI6IG51bGwsICJ0YWJsZV9uYW1lIjogIuOCs+OCpOODq+WMheijheS7leanmOODnuOCueOCvyIsICJwcm92aWRlciI6ICJNaWNyb3NvZnQuQUNFLk9MRURCLjEyLjAiLCAidGFyZ2V0X3VybCI6ICJodHRwOi8vZXhhbXBsZS5pbnZhbGlkLyIsICJmaWx0ZXJfbm9zIjogIjlhMDAwNyw5QTAwMTQsIDlhOTk5OSAs77yZYTAwMjEsLDliMDAwOSw5YzAwMDAsOUEwMDM1IiwgImxiMV9pbmRleF9tb2RlIjogInNlbGVjdGVkX3JvdyIsICJkdW1wX2ZpbGUiOiAiZGF0YS9zYW1wbGUvY29pbF9tYXN0ZXJfc2FtcGxlLnRzdiIsICJjc2NyaXB0IjogeyJwYXRocyI6IFsiJVN5c3RlbVJvb3QlXFxTeXN0ZW0zMlxcY3NjcmlwdC5leGUiLCAiJVN5c3RlbVJvb3QlXFxTeXNXT1c2NFxcY3NjcmlwdC5leGUiXSwgInRpbWVvdXRfc2VjIjogMTIwfSwgInNlYXJjaF9maWVsZHMiOiBbIue0jeWFpeWFiOWQjSIsICLnlKjpgJTlkI0iLCAi5YyF6KOF5LuV5qeY5pu44oSWIl0sICJkYXRhX2NhY2hlX21pbnV0ZXMiOiAxMCwgInNxbGl0ZSI6IHsiYnVzeV90aW1lb3V0X3NlYyI6IDUsICJyZXRyaWVzIjogMywgInJldHJ5X3dhaXRfc2VjIjogMX0sICJmcmVzaG5lc3NfY2hlY2tfc2VjIjogNjB9",
+null,
+"db_file は文字列で指定してください"
+],
+[
+"coilmaster",
+"eyJkYXRhX3NvdXJjZSI6ICJzcWxpdGUiLCAiZGJfZm9sZGVyIjogIlxcXFxzZXJ2ZXJcXHNoYXJlXFwiLCAiZGJfZmlsZSI6ICLopovmnKwuc3FsaXRlMyIsICJ0YWJsZV9uYW1lIjogMSwgInByb3ZpZGVyIjogIk1pY3Jvc29mdC5BQ0UuT0xFREIuMTIuMCIsICJ0YXJnZXRfdXJsIjogImh0dHA6Ly9leGFtcGxlLmludmFsaWQvIiwgImZpbHRlcl9ub3MiOiAiOWEwMDA3LDlBMDAxNCwgOWE5OTk5ICzvvJlhMDAyMSwsOWIwMDA5LDljMDAwMCw5QTAwMzUiLCAibGIxX2luZGV4X21vZGUiOiAic2VsZWN0ZWRfcm93IiwgImR1bXBfZmlsZSI6ICJkYXRhL3NhbXBsZS9jb2lsX21hc3Rlcl9zYW1wbGUudHN2IiwgImNzY3JpcHQiOiB7InBhdGhzIjogWyIlU3lzdGVtUm9vdCVcXFN5c3RlbTMyXFxjc2NyaXB0LmV4ZSIsICIlU3lzdGVtUm9vdCVcXFN5c1dPVzY0XFxjc2NyaXB0LmV4ZSJdLCAidGltZW91dF9zZWMiOiAxMjB9LCAic2VhcmNoX2ZpZWxkcyI6IFsi57SN5YWl5YWI5ZCNIiwgIueUqOmAlOWQjSIsICLljIXoo4Xku5Xmp5jmm7jihJYiXSwgImRhdGFfY2FjaGVfbWludXRlcyI6IDEwLCAic3FsaXRlIjogeyJidXN5X3RpbWVvdXRfc2VjIjogNSwgInJldHJpZXMiOiAzLCAicmV0cnlfd2FpdF9zZWMiOiAxfSwgImZyZXNobmVzc19jaGVja19zZWMiOiA2MH0=",
+null,
+"table_name は文字列で指定してください"
+],
+[
+"coilmaster",
+"eyJkYXRhX3NvdXJjZSI6ICJzcWxpdGUiLCAiZGJfZm9sZGVyIjogIlxcXFxzZXJ2ZXJcXHNoYXJlXFwiLCAiZGJfZmlsZSI6ICLopovmnKwuc3FsaXRlMyIsICJ0YWJsZV9uYW1lIjogIuOCs+OCpOODq+WMheijheS7leanmOODnuOCueOCvyIsICJwcm92aWRlciI6ICJNaWNyb3NvZnQuQUNFLk9MRURCLjEyLjAiLCAidGFyZ2V0X3VybCI6ICIiLCAiZmlsdGVyX25vcyI6ICI5YTAwMDcsOUEwMDE0LCA5YTk5OTkgLO+8mWEwMDIxLCw5YjAwMDksOWMwMDAwLDlBMDAzNSIsICJsYjFfaW5kZXhfbW9kZSI6ICJzZWxlY3RlZF9yb3ciLCAiZHVtcF9maWxlIjogImRhdGEvc2FtcGxlL2NvaWxfbWFzdGVyX3NhbXBsZS50c3YiLCAiY3NjcmlwdCI6IHsicGF0aHMiOiBbIiVTeXN0ZW1Sb290JVxcU3lzdGVtMzJcXGNzY3JpcHQuZXhlIiwgIiVTeXN0ZW1Sb290JVxcU3lzV09XNjRcXGNzY3JpcHQuZXhlIl0sICJ0aW1lb3V0X3NlYyI6IDEyMH0sICJzZWFyY2hfZmllbGRzIjogWyLntI3lhaXlhYjlkI0iLCAi55So6YCU5ZCNIiwgIuWMheijheS7leanmOabuOKEliJdLCAiZGF0YV9jYWNoZV9taW51dGVzIjogMTAsICJzcWxpdGUiOiB7ImJ1c3lfdGltZW91dF9zZWMiOiA1LCAicmV0cmllcyI6IDMsICJyZXRyeV93YWl0X3NlYyI6IDF9LCAiZnJlc2huZXNzX2NoZWNrX3NlYyI6IDYwfQ==",
+null,
+"target_url が空です"
+],
+[
+"coilmaster",
+"eyJkYXRhX3NvdXJjZSI6ICJzcWxpdGUiLCAiZGJfZm9sZGVyIjogIlxcXFxzZXJ2ZXJcXHNoYXJlXFwiLCAiZGJfZmlsZSI6ICLopovmnKwuc3FsaXRlMyIsICJ0YWJsZV9uYW1lIjogIuOCs+OCpOODq+WMheijheS7leanmOODnuOCueOCvyIsICJwcm92aWRlciI6ICJNaWNyb3NvZnQuQUNFLk9MRURCLjEyLjAiLCAidGFyZ2V0X3VybCI6ICJodHRwOi8vZXhhbXBsZS5pbnZhbGlkLyIsICJmaWx0ZXJfbm9zIjogIiIsICJsYjFfaW5kZXhfbW9kZSI6ICJzZWxlY3RlZF9yb3ciLCAiZHVtcF9maWxlIjogImRhdGEvc2FtcGxlL2NvaWxfbWFzdGVyX3NhbXBsZS50c3YiLCAiY3NjcmlwdCI6IHsicGF0aHMiOiBbIiVTeXN0ZW1Sb290JVxcU3lzdGVtMzJcXGNzY3JpcHQuZXhlIiwgIiVTeXN0ZW1Sb290JVxcU3lzV09XNjRcXGNzY3JpcHQuZXhlIl0sICJ0aW1lb3V0X3NlYyI6IDEyMH0sICJzZWFyY2hfZmllbGRzIjogWyLntI3lhaXlhYjlkI0iLCAi55So6YCU5ZCNIiwgIuWMheijheS7leanmOabuOKEliJdLCAiZGF0YV9jYWNoZV9taW51dGVzIjogMTAsICJzcWxpdGUiOiB7ImJ1c3lfdGltZW91dF9zZWMiOiA1LCAicmV0cmllcyI6IDMsICJyZXRyeV93YWl0X3NlYyI6IDF9LCAiZnJlc2huZXNzX2NoZWNrX3NlYyI6IDYwfQ==",
+{
+"data_source": "sqlite",
+"db_folder": "\\\\server\\share\\",
+"db_file": "見本.sqlite3",
+"table_name": "コイル包装仕様マスタ",
+"provider": "Microsoft.ACE.OLEDB.12.0",
+"target_url": "http://example.invalid/",
+"filter_nos": "",
+"cscript_paths": [
+"%SystemRoot%\\System32\\cscript.exe",
+"%SystemRoot%\\SysWOW64\\cscript.exe"
+],
+"cscript_timeout_sec": 120,
+"lb1_index_mode": "selected_row",
+"search_fields": [
+"納入先名",
+"用途名",
+"包装仕様書№"
+],
+"data_cache_minutes": 10.0,
+"sqlite_busy_timeout_sec": 5.0,
+"sqlite_retries": 3,
+"sqlite_retry_wait_sec": 1.0,
+"freshness_check_sec": 60,
+"db_path": "\\\\server\\share\\見本.sqlite3",
+"label": "SQLite",
+"ext": [
+".sqlite3",
+".sqlite",
+".db"
+]
+},
+null
+],
+[
+"coilmaster",
+"eyJkYXRhX3NvdXJjZSI6ICJzcWxpdGUiLCAiZGJfZm9sZGVyIjogIlxcXFxzZXJ2ZXJcXHNoYXJlXFwiLCAiZGJfZmlsZSI6ICLopovmnKwuc3FsaXRlMyIsICJ0YWJsZV9uYW1lIjogIuOCs+OCpOODq+WMheijheS7leanmOODnuOCueOCvyIsICJwcm92aWRlciI6ICJNaWNyb3NvZnQuQUNFLk9MRURCLjEyLjAiLCAidGFyZ2V0X3VybCI6ICJodHRwOi8vZXhhbXBsZS5pbnZhbGlkLyIsICJmaWx0ZXJfbm9zIjogMSwgImxiMV9pbmRleF9tb2RlIjogInNlbGVjdGVkX3JvdyIsICJkdW1wX2ZpbGUiOiAiZGF0YS9zYW1wbGUvY29pbF9tYXN0ZXJfc2FtcGxlLnRzdiIsICJjc2NyaXB0IjogeyJwYXRocyI6IFsiJVN5c3RlbVJvb3QlXFxTeXN0ZW0zMlxcY3NjcmlwdC5leGUiLCAiJVN5c3RlbVJvb3QlXFxTeXNXT1c2NFxcY3NjcmlwdC5leGUiXSwgInRpbWVvdXRfc2VjIjogMTIwfSwgInNlYXJjaF9maWVsZHMiOiBbIue0jeWFpeWFiOWQjSIsICLnlKjpgJTlkI0iLCAi5YyF6KOF5LuV5qeY5pu44oSWIl0sICJkYXRhX2NhY2hlX21pbnV0ZXMiOiAxMCwgInNxbGl0ZSI6IHsiYnVzeV90aW1lb3V0X3NlYyI6IDUsICJyZXRyaWVzIjogMywgInJldHJ5X3dhaXRfc2VjIjogMX0sICJmcmVzaG5lc3NfY2hlY2tfc2VjIjogNjB9",
+null,
+"filter_nos は文字列で指定してください"
+],
+[
+"coilmaster",
+"eyJkYXRhX3NvdXJjZSI6ICJzcWxpdGUiLCAiZGJfZm9sZGVyIjogIlxcXFxzZXJ2ZXJcXHNoYXJlXFwiLCAiZGJfZmlsZSI6ICLopovmnKwuc3FsaXRlMyIsICJ0YWJsZV9uYW1lIjogIuOCs+OCpOODq+WMheijheS7leanmOODnuOCueOCvyIsICJwcm92aWRlciI6ICJNaWNyb3NvZnQuQUNFLk9MRURCLjEyLjAiLCAidGFyZ2V0X3VybCI6ICJodHRwOi8vZXhhbXBsZS5pbnZhbGlkLyIsICJmaWx0ZXJfbm9zIjogIjlhMDAwNyw5QTAwMTQsIDlhOTk5OSAs77yZYTAwMjEsLDliMDAwOSw5YzAwMDAsOUEwMDM1IiwgImxiMV9pbmRleF9tb2RlIjogInNlbGVjdGVkX3JvdyIsICJkdW1wX2ZpbGUiOiAiZGF0YS9zYW1wbGUvY29pbF9tYXN0ZXJfc2FtcGxlLnRzdiIsICJjc2NyaXB0IjogeyJwYXRocyI6IFsiJVN5c3RlbVJvb3QlXFxTeXN0ZW0zMlxcY3NjcmlwdC5leGUiLCAiJVN5c3RlbVJvb3QlXFxTeXNXT1c2NFxcY3NjcmlwdC5leGUiXSwgInRpbWVvdXRfc2VjIjogMTIwfSwgInNlYXJjaF9maWVsZHMiOiBbXSwgImRhdGFfY2FjaGVfbWludXRlcyI6IDEwLCAic3FsaXRlIjogeyJidXN5X3RpbWVvdXRfc2VjIjogNSwgInJldHJpZXMiOiAzLCAicmV0cnlfd2FpdF9zZWMiOiAxfSwgImZyZXNobmVzc19jaGVja19zZWMiOiA2MH0=",
+null,
+"search_fields は文字列の配列で指定してください"
+],
+[
+"coilmaster",
+"eyJkYXRhX3NvdXJjZSI6ICJzcWxpdGUiLCAiZGJfZm9sZGVyIjogIlxcXFxzZXJ2ZXJcXHNoYXJlXFwiLCAiZGJfZmlsZSI6ICLopovmnKwuc3FsaXRlMyIsICJ0YWJsZV9uYW1lIjogIuOCs+OCpOODq+WMheijheS7leanmOODnuOCueOCvyIsICJwcm92aWRlciI6ICJNaWNyb3NvZnQuQUNFLk9MRURCLjEyLjAiLCAidGFyZ2V0X3VybCI6ICJodHRwOi8vZXhhbXBsZS5pbnZhbGlkLyIsICJmaWx0ZXJfbm9zIjogIjlhMDAwNyw5QTAwMTQsIDlhOTk5OSAs77yZYTAwMjEsLDliMDAwOSw5YzAwMDAsOUEwMDM1IiwgImxiMV9pbmRleF9tb2RlIjogInNlbGVjdGVkX3JvdyIsICJkdW1wX2ZpbGUiOiAiZGF0YS9zYW1wbGUvY29pbF9tYXN0ZXJfc2FtcGxlLnRzdiIsICJjc2NyaXB0IjogeyJwYXRocyI6IFsiJVN5c3RlbVJvb3QlXFxTeXN0ZW0zMlxcY3NjcmlwdC5leGUiLCAiJVN5c3RlbVJvb3QlXFxTeXNXT1c2NFxcY3NjcmlwdC5leGUiXSwgInRpbWVvdXRfc2VjIjogMTIwfSwgInNlYXJjaF9maWVsZHMiOiBbImEiLCAiIl0sICJkYXRhX2NhY2hlX21pbnV0ZXMiOiAxMCwgInNxbGl0ZSI6IHsiYnVzeV90aW1lb3V0X3NlYyI6IDUsICJyZXRyaWVzIjogMywgInJldHJ5X3dhaXRfc2VjIjogMX0sICJmcmVzaG5lc3NfY2hlY2tfc2VjIjogNjB9",
+null,
+"search_fields は文字列の配列で指定してください"
+],
+[
+"coilmaster",
+"eyJkYXRhX3NvdXJjZSI6ICJzcWxpdGUiLCAiZGJfZm9sZGVyIjogIlxcXFxzZXJ2ZXJcXHNoYXJlXFwiLCAiZGJfZmlsZSI6ICLopovmnKwuc3FsaXRlMyIsICJ0YWJsZV9uYW1lIjogIuOCs+OCpOODq+WMheijheS7leanmOODnuOCueOCvyIsICJwcm92aWRlciI6ICJNaWNyb3NvZnQuQUNFLk9MRURCLjEyLjAiLCAidGFyZ2V0X3VybCI6ICJodHRwOi8vZXhhbXBsZS5pbnZhbGlkLyIsICJmaWx0ZXJfbm9zIjogIjlhMDAwNyw5QTAwMTQsIDlhOTk5OSAs77yZYTAwMjEsLDliMDAwOSw5YzAwMDAsOUEwMDM1IiwgImxiMV9pbmRleF9tb2RlIjogInNlbGVjdGVkX3JvdyIsICJkdW1wX2ZpbGUiOiAiZGF0YS9zYW1wbGUvY29pbF9tYXN0ZXJfc2FtcGxlLnRzdiIsICJjc2NyaXB0IjogeyJwYXRocyI6IFsiJVN5c3RlbVJvb3QlXFxTeXN0ZW0zMlxcY3NjcmlwdC5leGUiLCAiJVN5c3RlbVJvb3QlXFxTeXNXT1c2NFxcY3NjcmlwdC5leGUiXSwgInRpbWVvdXRfc2VjIjogMTIwfSwgInNlYXJjaF9maWVsZHMiOiBbIue0jeWFpeWFiOWQjSJdLCAiZGF0YV9jYWNoZV9taW51dGVzIjogMTAsICJzcWxpdGUiOiB7ImJ1c3lfdGltZW91dF9zZWMiOiA1LCAicmV0cmllcyI6IDMsICJyZXRyeV93YWl0X3NlYyI6IDF9LCAiZnJlc2huZXNzX2NoZWNrX3NlYyI6IDYwfQ==",
+{
+"data_source": "sqlite",
+"db_folder": "\\\\server\\share\\",
+"db_file": "見本.sqlite3",
+"table_name": "コイル包装仕様マスタ",
+"provider": "Microsoft.ACE.OLEDB.12.0",
+"target_url": "http://example.invalid/",
+"filter_nos": "9a0007,9A0014, 9a9999 ,９a0021,,9b0009,9c0000,9A0035",
+"cscript_paths": [
+"%SystemRoot%\\System32\\cscript.exe",
+"%SystemRoot%\\SysWOW64\\cscript.exe"
+],
+"cscript_timeout_sec": 120,
+"lb1_index_mode": "selected_row",
+"search_fields": [
+"納入先名"
+],
+"data_cache_minutes": 10.0,
+"sqlite_busy_timeout_sec": 5.0,
+"sqlite_retries": 3,
+"sqlite_retry_wait_sec": 1.0,
+"freshness_check_sec": 60,
+"db_path": "\\\\server\\share\\見本.sqlite3",
+"label": "SQLite",
+"ext": [
+".sqlite3",
+".sqlite",
+".db"
+]
+},
+null
+],
+[
+"coilmaster",
+"eyJkYXRhX3NvdXJjZSI6ICJzcWxpdGUiLCAiZGJfZm9sZGVyIjogIlxcXFxzZXJ2ZXJcXHNoYXJlXFwiLCAiZGJfZmlsZSI6ICLopovmnKwuc3FsaXRlMyIsICJ0YWJsZV9uYW1lIjogIuOCs+OCpOODq+WMheijheS7leanmOODnuOCueOCvyIsICJwcm92aWRlciI6ICJNaWNyb3NvZnQuQUNFLk9MRURCLjEyLjAiLCAidGFyZ2V0X3VybCI6ICJodHRwOi8vZXhhbXBsZS5pbnZhbGlkLyIsICJmaWx0ZXJfbm9zIjogIjlhMDAwNyw5QTAwMTQsIDlhOTk5OSAs77yZYTAwMjEsLDliMDAwOSw5YzAwMDAsOUEwMDM1IiwgImxiMV9pbmRleF9tb2RlIjogInNlbGVjdGVkX3JvdyIsICJkdW1wX2ZpbGUiOiAiZGF0YS9zYW1wbGUvY29pbF9tYXN0ZXJfc2FtcGxlLnRzdiIsICJjc2NyaXB0IjogeyJwYXRocyI6IFsiJVN5c3RlbVJvb3QlXFxTeXN0ZW0zMlxcY3NjcmlwdC5leGUiLCAiJVN5c3RlbVJvb3QlXFxTeXNXT1c2NFxcY3NjcmlwdC5leGUiXSwgInRpbWVvdXRfc2VjIjogMTIwfSwgInNlYXJjaF9maWVsZHMiOiBbIue0jeWFpeWFiOWQjSIsICLnlKjpgJTlkI0iLCAi5YyF6KOF5LuV5qeY5pu44oSWIl0sICJkYXRhX2NhY2hlX21pbnV0ZXMiOiAiMSIsICJzcWxpdGUiOiB7ImJ1c3lfdGltZW91dF9zZWMiOiA1LCAicmV0cmllcyI6IDMsICJyZXRyeV93YWl0X3NlYyI6IDF9LCAiZnJlc2huZXNzX2NoZWNrX3NlYyI6IDYwfQ==",
+null,
+"data_cache_minutes は 0 以上の数で指定してください"
+],
+[
+"coilmaster",
+"eyJkYXRhX3NvdXJjZSI6ICJzcWxpdGUiLCAiZGJfZm9sZGVyIjogIlxcXFxzZXJ2ZXJcXHNoYXJlXFwiLCAiZGJfZmlsZSI6ICLopovmnKwuc3FsaXRlMyIsICJ0YWJsZV9uYW1lIjogIuOCs+OCpOODq+WMheijheS7leanmOODnuOCueOCvyIsICJwcm92aWRlciI6ICJNaWNyb3NvZnQuQUNFLk9MRURCLjEyLjAiLCAidGFyZ2V0X3VybCI6ICJodHRwOi8vZXhhbXBsZS5pbnZhbGlkLyIsICJmaWx0ZXJfbm9zIjogIjlhMDAwNyw5QTAwMTQsIDlhOTk5OSAs77yZYTAwMjEsLDliMDAwOSw5YzAwMDAsOUEwMDM1IiwgImxiMV9pbmRleF9tb2RlIjogInNlbGVjdGVkX3JvdyIsICJkdW1wX2ZpbGUiOiAiZGF0YS9zYW1wbGUvY29pbF9tYXN0ZXJfc2FtcGxlLnRzdiIsICJjc2NyaXB0IjogeyJwYXRocyI6IFsiJVN5c3RlbVJvb3QlXFxTeXN0ZW0zMlxcY3NjcmlwdC5leGUiLCAiJVN5c3RlbVJvb3QlXFxTeXNXT1c2NFxcY3NjcmlwdC5leGUiXSwgInRpbWVvdXRfc2VjIjogMTIwfSwgInNlYXJjaF9maWVsZHMiOiBbIue0jeWFpeWFiOWQjSIsICLnlKjpgJTlkI0iLCAi5YyF6KOF5LuV5qeY5pu44oSWIl0sICJkYXRhX2NhY2hlX21pbnV0ZXMiOiAwLCAic3FsaXRlIjogeyJidXN5X3RpbWVvdXRfc2VjIjogNSwgInJldHJpZXMiOiAzLCAicmV0cnlfd2FpdF9zZWMiOiAxfSwgImZyZXNobmVzc19jaGVja19zZWMiOiA2MH0=",
+{
+"data_source": "sqlite",
+"db_folder": "\\\\server\\share\\",
+"db_file": "見本.sqlite3",
+"table_name": "コイル包装仕様マスタ",
+"provider": "Microsoft.ACE.OLEDB.12.0",
+"target_url": "http://example.invalid/",
+"filter_nos": "9a0007,9A0014, 9a9999 ,９a0021,,9b0009,9c0000,9A0035",
+"cscript_paths": [
+"%SystemRoot%\\System32\\cscript.exe",
+"%SystemRoot%\\SysWOW64\\cscript.exe"
+],
+"cscript_timeout_sec": 120,
+"lb1_index_mode": "selected_row",
+"search_fields": [
+"納入先名",
+"用途名",
+"包装仕様書№"
+],
+"data_cache_minutes": 0.0,
+"sqlite_busy_timeout_sec": 5.0,
+"sqlite_retries": 3,
+"sqlite_retry_wait_sec": 1.0,
+"freshness_check_sec": 60,
+"db_path": "\\\\server\\share\\見本.sqlite3",
+"label": "SQLite",
+"ext": [
+".sqlite3",
+".sqlite",
+".db"
+]
+},
+null
+],
+[
+"coilmaster",
+"eyJkYXRhX3NvdXJjZSI6ICJzcWxpdGUiLCAiZGJfZm9sZGVyIjogIlxcXFxzZXJ2ZXJcXHNoYXJlXFwiLCAiZGJfZmlsZSI6ICLopovmnKwuc3FsaXRlMyIsICJ0YWJsZV9uYW1lIjogIuOCs+OCpOODq+WMheijheS7leanmOODnuOCueOCvyIsICJwcm92aWRlciI6ICIiLCAidGFyZ2V0X3VybCI6ICJodHRwOi8vZXhhbXBsZS5pbnZhbGlkLyIsICJmaWx0ZXJfbm9zIjogIjlhMDAwNyw5QTAwMTQsIDlhOTk5OSAs77yZYTAwMjEsLDliMDAwOSw5YzAwMDAsOUEwMDM1IiwgImxiMV9pbmRleF9tb2RlIjogInNlbGVjdGVkX3JvdyIsICJkdW1wX2ZpbGUiOiAiZGF0YS9zYW1wbGUvY29pbF9tYXN0ZXJfc2FtcGxlLnRzdiIsICJjc2NyaXB0IjogeyJwYXRocyI6IFsiJVN5c3RlbVJvb3QlXFxTeXN0ZW0zMlxcY3NjcmlwdC5leGUiLCAiJVN5c3RlbVJvb3QlXFxTeXNXT1c2NFxcY3NjcmlwdC5leGUiXSwgInRpbWVvdXRfc2VjIjogMTIwfSwgInNlYXJjaF9maWVsZHMiOiBbIue0jeWFpeWFiOWQjSIsICLnlKjpgJTlkI0iLCAi5YyF6KOF5LuV5qeY5pu44oSWIl0sICJkYXRhX2NhY2hlX21pbnV0ZXMiOiAxMCwgInNxbGl0ZSI6IHsiYnVzeV90aW1lb3V0X3NlYyI6IDUsICJyZXRyaWVzIjogMywgInJldHJ5X3dhaXRfc2VjIjogMX0sICJmcmVzaG5lc3NfY2hlY2tfc2VjIjogNjB9",
+null,
+"provider が空です"
+],
+[
+"coilmaster",
+"eyJkYl9mb2xkZXIiOiAiXFxcXHNlcnZlclxcc2hhcmVcXCIsICJkYl9maWxlIjogIuimi+acrC5zcWxpdGUzIiwgInRhYmxlX25hbWUiOiAi44Kz44Kk44Or5YyF6KOF5LuV5qeY44Oe44K544K/IiwgInByb3ZpZGVyIjogIk1pY3Jvc29mdC5BQ0UuT0xFREIuMTIuMCIsICJ0YXJnZXRfdXJsIjogImh0dHA6Ly9leGFtcGxlLmludmFsaWQvIiwgImZpbHRlcl9ub3MiOiAiOWEwMDA3LDlBMDAxNCwgOWE5OTk5ICzvvJlhMDAyMSwsOWIwMDA5LDljMDAwMCw5QTAwMzUiLCAibGIxX2luZGV4X21vZGUiOiAic2VsZWN0ZWRfcm93IiwgImR1bXBfZmlsZSI6ICJkYXRhL3NhbXBsZS9jb2lsX21hc3Rlcl9zYW1wbGUudHN2IiwgImNzY3JpcHQiOiB7InBhdGhzIjogWyIlU3lzdGVtUm9vdCVcXFN5c3RlbTMyXFxjc2NyaXB0LmV4ZSIsICIlU3lzdGVtUm9vdCVcXFN5c1dPVzY0XFxjc2NyaXB0LmV4ZSJdLCAidGltZW91dF9zZWMiOiAxMjB9LCAic2VhcmNoX2ZpZWxkcyI6IFsi57SN5YWl5YWI5ZCNIiwgIueUqOmAlOWQjSIsICLljIXoo4Xku5Xmp5jmm7jihJYiXSwgImRhdGFfY2FjaGVfbWludXRlcyI6IDEwLCAic3FsaXRlIjogeyJidXN5X3RpbWVvdXRfc2VjIjogNSwgInJldHJpZXMiOiAzLCAicmV0cnlfd2FpdF9zZWMiOiAxfSwgImZyZXNobmVzc19jaGVja19zZWMiOiA2MH0=",
+{
+"data_source": "sqlite",
+"db_folder": "\\\\server\\share\\",
+"db_file": "見本.sqlite3",
+"table_name": "コイル包装仕様マスタ",
+"provider": "Microsoft.ACE.OLEDB.12.0",
+"target_url": "http://example.invalid/",
+"filter_nos": "9a0007,9A0014, 9a9999 ,９a0021,,9b0009,9c0000,9A0035",
+"cscript_paths": [
+"%SystemRoot%\\System32\\cscript.exe",
+"%SystemRoot%\\SysWOW64\\cscript.exe"
+],
+"cscript_timeout_sec": 120,
+"lb1_index_mode": "selected_row",
+"search_fields": [
+"納入先名",
+"用途名",
+"包装仕様書№"
+],
+"data_cache_minutes": 10.0,
+"sqlite_busy_timeout_sec": 5.0,
+"sqlite_retries": 3,
+"sqlite_retry_wait_sec": 1.0,
+"freshness_check_sec": 60,
+"db_path": "\\\\server\\share\\見本.sqlite3",
+"label": "SQLite",
+"ext": [
+".sqlite3",
+".sqlite",
+".db"
+]
+},
+null
+],
+[
+"coilmaster",
+"eyJkYXRhX3NvdXJjZSI6ICJzcWxpdGUiLCAiZGJfZmlsZSI6ICLopovmnKwuc3FsaXRlMyIsICJ0YWJsZV9uYW1lIjogIuOCs+OCpOODq+WMheijheS7leanmOODnuOCueOCvyIsICJwcm92aWRlciI6ICJNaWNyb3NvZnQuQUNFLk9MRURCLjEyLjAiLCAidGFyZ2V0X3VybCI6ICJodHRwOi8vZXhhbXBsZS5pbnZhbGlkLyIsICJmaWx0ZXJfbm9zIjogIjlhMDAwNyw5QTAwMTQsIDlhOTk5OSAs77yZYTAwMjEsLDliMDAwOSw5YzAwMDAsOUEwMDM1IiwgImxiMV9pbmRleF9tb2RlIjogInNlbGVjdGVkX3JvdyIsICJkdW1wX2ZpbGUiOiAiZGF0YS9zYW1wbGUvY29pbF9tYXN0ZXJfc2FtcGxlLnRzdiIsICJjc2NyaXB0IjogeyJwYXRocyI6IFsiJVN5c3RlbVJvb3QlXFxTeXN0ZW0zMlxcY3NjcmlwdC5leGUiLCAiJVN5c3RlbVJvb3QlXFxTeXNXT1c2NFxcY3NjcmlwdC5leGUiXSwgInRpbWVvdXRfc2VjIjogMTIwfSwgInNlYXJjaF9maWVsZHMiOiBbIue0jeWFpeWFiOWQjSIsICLnlKjpgJTlkI0iLCAi5YyF6KOF5LuV5qeY5pu44oSWIl0sICJkYXRhX2NhY2hlX21pbnV0ZXMiOiAxMCwgInNxbGl0ZSI6IHsiYnVzeV90aW1lb3V0X3NlYyI6IDUsICJyZXRyaWVzIjogMywgInJldHJ5X3dhaXRfc2VjIjogMX0sICJmcmVzaG5lc3NfY2hlY2tfc2VjIjogNjB9",
+null,
+"db_folder は文字列で指定してください"
+],
+[
+"coilmaster",
+"eyJkYXRhX3NvdXJjZSI6ICJzcWxpdGUiLCAiZGJfZm9sZGVyIjogIlxcXFxzZXJ2ZXJcXHNoYXJlXFwiLCAidGFibGVfbmFtZSI6ICLjgrPjgqTjg6vljIXoo4Xku5Xmp5jjg57jgrnjgr8iLCAicHJvdmlkZXIiOiAiTWljcm9zb2Z0LkFDRS5PTEVEQi4xMi4wIiwgInRhcmdldF91cmwiOiAiaHR0cDovL2V4YW1wbGUuaW52YWxpZC8iLCAiZmlsdGVyX25vcyI6ICI5YTAwMDcsOUEwMDE0LCA5YTk5OTkgLO+8mWEwMDIxLCw5YjAwMDksOWMwMDAwLDlBMDAzNSIsICJsYjFfaW5kZXhfbW9kZSI6ICJzZWxlY3RlZF9yb3ciLCAiZHVtcF9maWxlIjogImRhdGEvc2FtcGxlL2NvaWxfbWFzdGVyX3NhbXBsZS50c3YiLCAiY3NjcmlwdCI6IHsicGF0aHMiOiBbIiVTeXN0ZW1Sb290JVxcU3lzdGVtMzJcXGNzY3JpcHQuZXhlIiwgIiVTeXN0ZW1Sb290JVxcU3lzV09XNjRcXGNzY3JpcHQuZXhlIl0sICJ0aW1lb3V0X3NlYyI6IDEyMH0sICJzZWFyY2hfZmllbGRzIjogWyLntI3lhaXlhYjlkI0iLCAi55So6YCU5ZCNIiwgIuWMheijheS7leanmOabuOKEliJdLCAiZGF0YV9jYWNoZV9taW51dGVzIjogMTAsICJzcWxpdGUiOiB7ImJ1c3lfdGltZW91dF9zZWMiOiA1LCAicmV0cmllcyI6IDMsICJyZXRyeV93YWl0X3NlYyI6IDF9LCAiZnJlc2huZXNzX2NoZWNrX3NlYyI6IDYwfQ==",
+null,
+"db_file は文字列で指定してください"
+],
+[
+"coilmaster",
+"eyJkYXRhX3NvdXJjZSI6ICJzcWxpdGUiLCAiZGJfZm9sZGVyIjogIlxcXFxzZXJ2ZXJcXHNoYXJlXFwiLCAiZGJfZmlsZSI6ICLopovmnKwuc3FsaXRlMyIsICJwcm92aWRlciI6ICJNaWNyb3NvZnQuQUNFLk9MRURCLjEyLjAiLCAidGFyZ2V0X3VybCI6ICJodHRwOi8vZXhhbXBsZS5pbnZhbGlkLyIsICJmaWx0ZXJfbm9zIjogIjlhMDAwNyw5QTAwMTQsIDlhOTk5OSAs77yZYTAwMjEsLDliMDAwOSw5YzAwMDAsOUEwMDM1IiwgImxiMV9pbmRleF9tb2RlIjogInNlbGVjdGVkX3JvdyIsICJkdW1wX2ZpbGUiOiAiZGF0YS9zYW1wbGUvY29pbF9tYXN0ZXJfc2FtcGxlLnRzdiIsICJjc2NyaXB0IjogeyJwYXRocyI6IFsiJVN5c3RlbVJvb3QlXFxTeXN0ZW0zMlxcY3NjcmlwdC5leGUiLCAiJVN5c3RlbVJvb3QlXFxTeXNXT1c2NFxcY3NjcmlwdC5leGUiXSwgInRpbWVvdXRfc2VjIjogMTIwfSwgInNlYXJjaF9maWVsZHMiOiBbIue0jeWFpeWFiOWQjSIsICLnlKjpgJTlkI0iLCAi5YyF6KOF5LuV5qeY5pu44oSWIl0sICJkYXRhX2NhY2hlX21pbnV0ZXMiOiAxMCwgInNxbGl0ZSI6IHsiYnVzeV90aW1lb3V0X3NlYyI6IDUsICJyZXRyaWVzIjogMywgInJldHJ5X3dhaXRfc2VjIjogMX0sICJmcmVzaG5lc3NfY2hlY2tfc2VjIjogNjB9",
+null,
+"table_name は文字列で指定してください"
+],
+[
+"coilmaster",
+"eyJkYXRhX3NvdXJjZSI6ICJzcWxpdGUiLCAiZGJfZm9sZGVyIjogIlxcXFxzZXJ2ZXJcXHNoYXJlXFwiLCAiZGJfZmlsZSI6ICLopovmnKwuc3FsaXRlMyIsICJ0YWJsZV9uYW1lIjogIuOCs+OCpOODq+WMheijheS7leanmOODnuOCueOCvyIsICJ0YXJnZXRfdXJsIjogImh0dHA6Ly9leGFtcGxlLmludmFsaWQvIiwgImZpbHRlcl9ub3MiOiAiOWEwMDA3LDlBMDAxNCwgOWE5OTk5ICzvvJlhMDAyMSwsOWIwMDA5LDljMDAwMCw5QTAwMzUiLCAibGIxX2luZGV4X21vZGUiOiAic2VsZWN0ZWRfcm93IiwgImR1bXBfZmlsZSI6ICJkYXRhL3NhbXBsZS9jb2lsX21hc3Rlcl9zYW1wbGUudHN2IiwgImNzY3JpcHQiOiB7InBhdGhzIjogWyIlU3lzdGVtUm9vdCVcXFN5c3RlbTMyXFxjc2NyaXB0LmV4ZSIsICIlU3lzdGVtUm9vdCVcXFN5c1dPVzY0XFxjc2NyaXB0LmV4ZSJdLCAidGltZW91dF9zZWMiOiAxMjB9LCAic2VhcmNoX2ZpZWxkcyI6IFsi57SN5YWl5YWI5ZCNIiwgIueUqOmAlOWQjSIsICLljIXoo4Xku5Xmp5jmm7jihJYiXSwgImRhdGFfY2FjaGVfbWludXRlcyI6IDEwLCAic3FsaXRlIjogeyJidXN5X3RpbWVvdXRfc2VjIjogNSwgInJldHJpZXMiOiAzLCAicmV0cnlfd2FpdF9zZWMiOiAxfSwgImZyZXNobmVzc19jaGVja19zZWMiOiA2MH0=",
+{
+"data_source": "sqlite",
+"db_folder": "\\\\server\\share\\",
+"db_file": "見本.sqlite3",
+"table_name": "コイル包装仕様マスタ",
+"provider": "Microsoft.ACE.OLEDB.12.0",
+"target_url": "http://example.invalid/",
+"filter_nos": "9a0007,9A0014, 9a9999 ,９a0021,,9b0009,9c0000,9A0035",
+"cscript_paths": [
+"%SystemRoot%\\System32\\cscript.exe",
+"%SystemRoot%\\SysWOW64\\cscript.exe"
+],
+"cscript_timeout_sec": 120,
+"lb1_index_mode": "selected_row",
+"search_fields": [
+"納入先名",
+"用途名",
+"包装仕様書№"
+],
+"data_cache_minutes": 10.0,
+"sqlite_busy_timeout_sec": 5.0,
+"sqlite_retries": 3,
+"sqlite_retry_wait_sec": 1.0,
+"freshness_check_sec": 60,
+"db_path": "\\\\server\\share\\見本.sqlite3",
+"label": "SQLite",
+"ext": [
+".sqlite3",
+".sqlite",
+".db"
+]
+},
+null
+],
+[
+"coilmaster",
+"eyJkYXRhX3NvdXJjZSI6ICJzcWxpdGUiLCAiZGJfZm9sZGVyIjogIlxcXFxzZXJ2ZXJcXHNoYXJlXFwiLCAiZGJfZmlsZSI6ICLopovmnKwuc3FsaXRlMyIsICJ0YWJsZV9uYW1lIjogIuOCs+OCpOODq+WMheijheS7leanmOODnuOCueOCvyIsICJwcm92aWRlciI6ICJNaWNyb3NvZnQuQUNFLk9MRURCLjEyLjAiLCAiZmlsdGVyX25vcyI6ICI5YTAwMDcsOUEwMDE0LCA5YTk5OTkgLO+8mWEwMDIxLCw5YjAwMDksOWMwMDAwLDlBMDAzNSIsICJsYjFfaW5kZXhfbW9kZSI6ICJzZWxlY3RlZF9yb3ciLCAiZHVtcF9maWxlIjogImRhdGEvc2FtcGxlL2NvaWxfbWFzdGVyX3NhbXBsZS50c3YiLCAiY3NjcmlwdCI6IHsicGF0aHMiOiBbIiVTeXN0ZW1Sb290JVxcU3lzdGVtMzJcXGNzY3JpcHQuZXhlIiwgIiVTeXN0ZW1Sb290JVxcU3lzV09XNjRcXGNzY3JpcHQuZXhlIl0sICJ0aW1lb3V0X3NlYyI6IDEyMH0sICJzZWFyY2hfZmllbGRzIjogWyLntI3lhaXlhYjlkI0iLCAi55So6YCU5ZCNIiwgIuWMheijheS7leanmOabuOKEliJdLCAiZGF0YV9jYWNoZV9taW51dGVzIjogMTAsICJzcWxpdGUiOiB7ImJ1c3lfdGltZW91dF9zZWMiOiA1LCAicmV0cmllcyI6IDMsICJyZXRyeV93YWl0X3NlYyI6IDF9LCAiZnJlc2huZXNzX2NoZWNrX3NlYyI6IDYwfQ==",
+null,
+"target_url は文字列で指定してください"
+],
+[
+"coilmaster",
+"eyJkYXRhX3NvdXJjZSI6ICJzcWxpdGUiLCAiZGJfZm9sZGVyIjogIlxcXFxzZXJ2ZXJcXHNoYXJlXFwiLCAiZGJfZmlsZSI6ICLopovmnKwuc3FsaXRlMyIsICJ0YWJsZV9uYW1lIjogIuOCs+OCpOODq+WMheijheS7leanmOODnuOCueOCvyIsICJwcm92aWRlciI6ICJNaWNyb3NvZnQuQUNFLk9MRURCLjEyLjAiLCAidGFyZ2V0X3VybCI6ICJodHRwOi8vZXhhbXBsZS5pbnZhbGlkLyIsICJsYjFfaW5kZXhfbW9kZSI6ICJzZWxlY3RlZF9yb3ciLCAiZHVtcF9maWxlIjogImRhdGEvc2FtcGxlL2NvaWxfbWFzdGVyX3NhbXBsZS50c3YiLCAiY3NjcmlwdCI6IHsicGF0aHMiOiBbIiVTeXN0ZW1Sb290JVxcU3lzdGVtMzJcXGNzY3JpcHQuZXhlIiwgIiVTeXN0ZW1Sb290JVxcU3lzV09XNjRcXGNzY3JpcHQuZXhlIl0sICJ0aW1lb3V0X3NlYyI6IDEyMH0sICJzZWFyY2hfZmllbGRzIjogWyLntI3lhaXlhYjlkI0iLCAi55So6YCU5ZCNIiwgIuWMheijheS7leanmOabuOKEliJdLCAiZGF0YV9jYWNoZV9taW51dGVzIjogMTAsICJzcWxpdGUiOiB7ImJ1c3lfdGltZW91dF9zZWMiOiA1LCAicmV0cmllcyI6IDMsICJyZXRyeV93YWl0X3NlYyI6IDF9LCAiZnJlc2huZXNzX2NoZWNrX3NlYyI6IDYwfQ==",
+{
+"data_source": "sqlite",
+"db_folder": "\\\\server\\share\\",
+"db_file": "見本.sqlite3",
+"table_name": "コイル包装仕様マスタ",
+"provider": "Microsoft.ACE.OLEDB.12.0",
+"target_url": "http://example.invalid/",
+"filter_nos": "",
+"cscript_paths": [
+"%SystemRoot%\\System32\\cscript.exe",
+"%SystemRoot%\\SysWOW64\\cscript.exe"
+],
+"cscript_timeout_sec": 120,
+"lb1_index_mode": "selected_row",
+"search_fields": [
+"納入先名",
+"用途名",
+"包装仕様書№"
+],
+"data_cache_minutes": 10.0,
+"sqlite_busy_timeout_sec": 5.0,
+"sqlite_retries": 3,
+"sqlite_retry_wait_sec": 1.0,
+"freshness_check_sec": 60,
+"db_path": "\\\\server\\share\\見本.sqlite3",
+"label": "SQLite",
+"ext": [
+".sqlite3",
+".sqlite",
+".db"
+]
+},
+null
+],
+[
+"coilmaster",
+"eyJkYXRhX3NvdXJjZSI6ICJzcWxpdGUiLCAiZGJfZm9sZGVyIjogIlxcXFxzZXJ2ZXJcXHNoYXJlXFwiLCAiZGJfZmlsZSI6ICLopovmnKwuc3FsaXRlMyIsICJ0YWJsZV9uYW1lIjogIuOCs+OCpOODq+WMheijheS7leanmOODnuOCueOCvyIsICJwcm92aWRlciI6ICJNaWNyb3NvZnQuQUNFLk9MRURCLjEyLjAiLCAidGFyZ2V0X3VybCI6ICJodHRwOi8vZXhhbXBsZS5pbnZhbGlkLyIsICJmaWx0ZXJfbm9zIjogIjlhMDAwNyw5QTAwMTQsIDlhOTk5OSAs77yZYTAwMjEsLDliMDAwOSw5YzAwMDAsOUEwMDM1IiwgImR1bXBfZmlsZSI6ICJkYXRhL3NhbXBsZS9jb2lsX21hc3Rlcl9zYW1wbGUudHN2IiwgImNzY3JpcHQiOiB7InBhdGhzIjogWyIlU3lzdGVtUm9vdCVcXFN5c3RlbTMyXFxjc2NyaXB0LmV4ZSIsICIlU3lzdGVtUm9vdCVcXFN5c1dPVzY0XFxjc2NyaXB0LmV4ZSJdLCAidGltZW91dF9zZWMiOiAxMjB9LCAic2VhcmNoX2ZpZWxkcyI6IFsi57SN5YWl5YWI5ZCNIiwgIueUqOmAlOWQjSIsICLljIXoo4Xku5Xmp5jmm7jihJYiXSwgImRhdGFfY2FjaGVfbWludXRlcyI6IDEwLCAic3FsaXRlIjogeyJidXN5X3RpbWVvdXRfc2VjIjogNSwgInJldHJpZXMiOiAzLCAicmV0cnlfd2FpdF9zZWMiOiAxfSwgImZyZXNobmVzc19jaGVja19zZWMiOiA2MH0=",
+{
+"data_source": "sqlite",
+"db_folder": "\\\\server\\share\\",
+"db_file": "見本.sqlite3",
+"table_name": "コイル包装仕様マスタ",
+"provider": "Microsoft.ACE.OLEDB.12.0",
+"target_url": "http://example.invalid/",
+"filter_nos": "9a0007,9A0014, 9a9999 ,９a0021,,9b0009,9c0000,9A0035",
+"cscript_paths": [
+"%SystemRoot%\\System32\\cscript.exe",
+"%SystemRoot%\\SysWOW64\\cscript.exe"
+],
+"cscript_timeout_sec": 120,
+"lb1_index_mode": "selected_row",
+"search_fields": [
+"納入先名",
+"用途名",
+"包装仕様書№"
+],
+"data_cache_minutes": 10.0,
+"sqlite_busy_timeout_sec": 5.0,
+"sqlite_retries": 3,
+"sqlite_retry_wait_sec": 1.0,
+"freshness_check_sec": 60,
+"db_path": "\\\\server\\share\\見本.sqlite3",
+"label": "SQLite",
+"ext": [
+".sqlite3",
+".sqlite",
+".db"
+]
+},
+null
+],
+[
+"coilmaster",
+"eyJkYXRhX3NvdXJjZSI6ICJzcWxpdGUiLCAiZGJfZm9sZGVyIjogIlxcXFxzZXJ2ZXJcXHNoYXJlXFwiLCAiZGJfZmlsZSI6ICLopovmnKwuc3FsaXRlMyIsICJ0YWJsZV9uYW1lIjogIuOCs+OCpOODq+WMheijheS7leanmOODnuOCueOCvyIsICJwcm92aWRlciI6ICJNaWNyb3NvZnQuQUNFLk9MRURCLjEyLjAiLCAidGFyZ2V0X3VybCI6ICJodHRwOi8vZXhhbXBsZS5pbnZhbGlkLyIsICJmaWx0ZXJfbm9zIjogIjlhMDAwNyw5QTAwMTQsIDlhOTk5OSAs77yZYTAwMjEsLDliMDAwOSw5YzAwMDAsOUEwMDM1IiwgImxiMV9pbmRleF9tb2RlIjogInNlbGVjdGVkX3JvdyIsICJjc2NyaXB0IjogeyJwYXRocyI6IFsiJVN5c3RlbVJvb3QlXFxTeXN0ZW0zMlxcY3NjcmlwdC5leGUiLCAiJVN5c3RlbVJvb3QlXFxTeXNXT1c2NFxcY3NjcmlwdC5leGUiXSwgInRpbWVvdXRfc2VjIjogMTIwfSwgInNlYXJjaF9maWVsZHMiOiBbIue0jeWFpeWFiOWQjSIsICLnlKjpgJTlkI0iLCAi5YyF6KOF5LuV5qeY5pu44oSWIl0sICJkYXRhX2NhY2hlX21pbnV0ZXMiOiAxMCwgInNxbGl0ZSI6IHsiYnVzeV90aW1lb3V0X3NlYyI6IDUsICJyZXRyaWVzIjogMywgInJldHJ5X3dhaXRfc2VjIjogMX0sICJmcmVzaG5lc3NfY2hlY2tfc2VjIjogNjB9",
+{
+"data_source": "sqlite",
+"db_folder": "\\\\server\\share\\",
+"db_file": "見本.sqlite3",
+"table_name": "コイル包装仕様マスタ",
+"provider": "Microsoft.ACE.OLEDB.12.0",
+"target_url": "http://example.invalid/",
+"filter_nos": "9a0007,9A0014, 9a9999 ,９a0021,,9b0009,9c0000,9A0035",
+"cscript_paths": [
+"%SystemRoot%\\System32\\cscript.exe",
+"%SystemRoot%\\SysWOW64\\cscript.exe"
+],
+"cscript_timeout_sec": 120,
+"lb1_index_mode": "selected_row",
+"search_fields": [
+"納入先名",
+"用途名",
+"包装仕様書№"
+],
+"data_cache_minutes": 10.0,
+"sqlite_busy_timeout_sec": 5.0,
+"sqlite_retries": 3,
+"sqlite_retry_wait_sec": 1.0,
+"freshness_check_sec": 60,
+"db_path": "\\\\server\\share\\見本.sqlite3",
+"label": "SQLite",
+"ext": [
+".sqlite3",
+".sqlite",
+".db"
+]
+},
+null
+],
+[
+"coilmaster",
+"eyJkYXRhX3NvdXJjZSI6ICJzcWxpdGUiLCAiZGJfZm9sZGVyIjogIlxcXFxzZXJ2ZXJcXHNoYXJlXFwiLCAiZGJfZmlsZSI6ICLopovmnKwuc3FsaXRlMyIsICJ0YWJsZV9uYW1lIjogIuOCs+OCpOODq+WMheijheS7leanmOODnuOCueOCvyIsICJwcm92aWRlciI6ICJNaWNyb3NvZnQuQUNFLk9MRURCLjEyLjAiLCAidGFyZ2V0X3VybCI6ICJodHRwOi8vZXhhbXBsZS5pbnZhbGlkLyIsICJmaWx0ZXJfbm9zIjogIjlhMDAwNyw5QTAwMTQsIDlhOTk5OSAs77yZYTAwMjEsLDliMDAwOSw5YzAwMDAsOUEwMDM1IiwgImxiMV9pbmRleF9tb2RlIjogInNlbGVjdGVkX3JvdyIsICJkdW1wX2ZpbGUiOiAiZGF0YS9zYW1wbGUvY29pbF9tYXN0ZXJfc2FtcGxlLnRzdiIsICJzZWFyY2hfZmllbGRzIjogWyLntI3lhaXlhYjlkI0iLCAi55So6YCU5ZCNIiwgIuWMheijheS7leanmOabuOKEliJdLCAiZGF0YV9jYWNoZV9taW51dGVzIjogMTAsICJzcWxpdGUiOiB7ImJ1c3lfdGltZW91dF9zZWMiOiA1LCAicmV0cmllcyI6IDMsICJyZXRyeV93YWl0X3NlYyI6IDF9LCAiZnJlc2huZXNzX2NoZWNrX3NlYyI6IDYwfQ==",
+{
+"data_source": "sqlite",
+"db_folder": "\\\\server\\share\\",
+"db_file": "見本.sqlite3",
+"table_name": "コイル包装仕様マスタ",
+"provider": "Microsoft.ACE.OLEDB.12.0",
+"target_url": "http://example.invalid/",
+"filter_nos": "9a0007,9A0014, 9a9999 ,９a0021,,9b0009,9c0000,9A0035",
+"cscript_paths": [
+"%SystemRoot%\\System32\\cscript.exe",
+"%SystemRoot%\\SysWOW64\\cscript.exe"
+],
+"cscript_timeout_sec": 120,
+"lb1_index_mode": "selected_row",
+"search_fields": [
+"納入先名",
+"用途名",
+"包装仕様書№"
+],
+"data_cache_minutes": 10.0,
+"sqlite_busy_timeout_sec": 5.0,
+"sqlite_retries": 3,
+"sqlite_retry_wait_sec": 1.0,
+"freshness_check_sec": 60,
+"db_path": "\\\\server\\share\\見本.sqlite3",
+"label": "SQLite",
+"ext": [
+".sqlite3",
+".sqlite",
+".db"
+]
+},
+null
+],
+[
+"coilmaster",
+"eyJkYXRhX3NvdXJjZSI6ICJzcWxpdGUiLCAiZGJfZm9sZGVyIjogIlxcXFxzZXJ2ZXJcXHNoYXJlXFwiLCAiZGJfZmlsZSI6ICLopovmnKwuc3FsaXRlMyIsICJ0YWJsZV9uYW1lIjogIuOCs+OCpOODq+WMheijheS7leanmOODnuOCueOCvyIsICJwcm92aWRlciI6ICJNaWNyb3NvZnQuQUNFLk9MRURCLjEyLjAiLCAidGFyZ2V0X3VybCI6ICJodHRwOi8vZXhhbXBsZS5pbnZhbGlkLyIsICJmaWx0ZXJfbm9zIjogIjlhMDAwNyw5QTAwMTQsIDlhOTk5OSAs77yZYTAwMjEsLDliMDAwOSw5YzAwMDAsOUEwMDM1IiwgImxiMV9pbmRleF9tb2RlIjogInNlbGVjdGVkX3JvdyIsICJkdW1wX2ZpbGUiOiAiZGF0YS9zYW1wbGUvY29pbF9tYXN0ZXJfc2FtcGxlLnRzdiIsICJjc2NyaXB0IjogeyJwYXRocyI6IFsiJVN5c3RlbVJvb3QlXFxTeXN0ZW0zMlxcY3NjcmlwdC5leGUiLCAiJVN5c3RlbVJvb3QlXFxTeXNXT1c2NFxcY3NjcmlwdC5leGUiXSwgInRpbWVvdXRfc2VjIjogMTIwfSwgImRhdGFfY2FjaGVfbWludXRlcyI6IDEwLCAic3FsaXRlIjogeyJidXN5X3RpbWVvdXRfc2VjIjogNSwgInJldHJpZXMiOiAzLCAicmV0cnlfd2FpdF9zZWMiOiAxfSwgImZyZXNobmVzc19jaGVja19zZWMiOiA2MH0=",
+{
+"data_source": "sqlite",
+"db_folder": "\\\\server\\share\\",
+"db_file": "見本.sqlite3",
+"table_name": "コイル包装仕様マスタ",
+"provider": "Microsoft.ACE.OLEDB.12.0",
+"target_url": "http://example.invalid/",
+"filter_nos": "9a0007,9A0014, 9a9999 ,９a0021,,9b0009,9c0000,9A0035",
+"cscript_paths": [
+"%SystemRoot%\\System32\\cscript.exe",
+"%SystemRoot%\\SysWOW64\\cscript.exe"
+],
+"cscript_timeout_sec": 120,
+"lb1_index_mode": "selected_row",
+"search_fields": [
+"納入先名",
+"用途名",
+"包装仕様書№"
+],
+"data_cache_minutes": 10.0,
+"sqlite_busy_timeout_sec": 5.0,
+"sqlite_retries": 3,
+"sqlite_retry_wait_sec": 1.0,
+"freshness_check_sec": 60,
+"db_path": "\\\\server\\share\\見本.sqlite3",
+"label": "SQLite",
+"ext": [
+".sqlite3",
+".sqlite",
+".db"
+]
+},
+null
+],
+[
+"coilmaster",
+"eyJkYXRhX3NvdXJjZSI6ICJzcWxpdGUiLCAiZGJfZm9sZGVyIjogIlxcXFxzZXJ2ZXJcXHNoYXJlXFwiLCAiZGJfZmlsZSI6ICLopovmnKwuc3FsaXRlMyIsICJ0YWJsZV9uYW1lIjogIuOCs+OCpOODq+WMheijheS7leanmOODnuOCueOCvyIsICJwcm92aWRlciI6ICJNaWNyb3NvZnQuQUNFLk9MRURCLjEyLjAiLCAidGFyZ2V0X3VybCI6ICJodHRwOi8vZXhhbXBsZS5pbnZhbGlkLyIsICJmaWx0ZXJfbm9zIjogIjlhMDAwNyw5QTAwMTQsIDlhOTk5OSAs77yZYTAwMjEsLDliMDAwOSw5YzAwMDAsOUEwMDM1IiwgImxiMV9pbmRleF9tb2RlIjogInNlbGVjdGVkX3JvdyIsICJkdW1wX2ZpbGUiOiAiZGF0YS9zYW1wbGUvY29pbF9tYXN0ZXJfc2FtcGxlLnRzdiIsICJjc2NyaXB0IjogeyJwYXRocyI6IFsiJVN5c3RlbVJvb3QlXFxTeXN0ZW0zMlxcY3NjcmlwdC5leGUiLCAiJVN5c3RlbVJvb3QlXFxTeXNXT1c2NFxcY3NjcmlwdC5leGUiXSwgInRpbWVvdXRfc2VjIjogMTIwfSwgInNlYXJjaF9maWVsZHMiOiBbIue0jeWFpeWFiOWQjSIsICLnlKjpgJTlkI0iLCAi5YyF6KOF5LuV5qeY5pu44oSWIl0sICJzcWxpdGUiOiB7ImJ1c3lfdGltZW91dF9zZWMiOiA1LCAicmV0cmllcyI6IDMsICJyZXRyeV93YWl0X3NlYyI6IDF9LCAiZnJlc2huZXNzX2NoZWNrX3NlYyI6IDYwfQ==",
+{
+"data_source": "sqlite",
+"db_folder": "\\\\server\\share\\",
+"db_file": "見本.sqlite3",
+"table_name": "コイル包装仕様マスタ",
+"provider": "Microsoft.ACE.OLEDB.12.0",
+"target_url": "http://example.invalid/",
+"filter_nos": "9a0007,9A0014, 9a9999 ,９a0021,,9b0009,9c0000,9A0035",
+"cscript_paths": [
+"%SystemRoot%\\System32\\cscript.exe",
+"%SystemRoot%\\SysWOW64\\cscript.exe"
+],
+"cscript_timeout_sec": 120,
+"lb1_index_mode": "selected_row",
+"search_fields": [
+"納入先名",
+"用途名",
+"包装仕様書№"
+],
+"data_cache_minutes": 10.0,
+"sqlite_busy_timeout_sec": 5.0,
+"sqlite_retries": 3,
+"sqlite_retry_wait_sec": 1.0,
+"freshness_check_sec": 60,
+"db_path": "\\\\server\\share\\見本.sqlite3",
+"label": "SQLite",
+"ext": [
+".sqlite3",
+".sqlite",
+".db"
+]
+},
+null
+],
+[
+"coilmaster",
+"eyJkYXRhX3NvdXJjZSI6ICJzcWxpdGUiLCAiZGJfZm9sZGVyIjogIlxcXFxzZXJ2ZXJcXHNoYXJlXFwiLCAiZGJfZmlsZSI6ICLopovmnKwuc3FsaXRlMyIsICJ0YWJsZV9uYW1lIjogIuOCs+OCpOODq+WMheijheS7leanmOODnuOCueOCvyIsICJwcm92aWRlciI6ICJNaWNyb3NvZnQuQUNFLk9MRURCLjEyLjAiLCAidGFyZ2V0X3VybCI6ICJodHRwOi8vZXhhbXBsZS5pbnZhbGlkLyIsICJmaWx0ZXJfbm9zIjogIjlhMDAwNyw5QTAwMTQsIDlhOTk5OSAs77yZYTAwMjEsLDliMDAwOSw5YzAwMDAsOUEwMDM1IiwgImxiMV9pbmRleF9tb2RlIjogInNlbGVjdGVkX3JvdyIsICJkdW1wX2ZpbGUiOiAiZGF0YS9zYW1wbGUvY29pbF9tYXN0ZXJfc2FtcGxlLnRzdiIsICJjc2NyaXB0IjogeyJwYXRocyI6IFsiJVN5c3RlbVJvb3QlXFxTeXN0ZW0zMlxcY3NjcmlwdC5leGUiLCAiJVN5c3RlbVJvb3QlXFxTeXNXT1c2NFxcY3NjcmlwdC5leGUiXSwgInRpbWVvdXRfc2VjIjogMTIwfSwgInNlYXJjaF9maWVsZHMiOiBbIue0jeWFpeWFiOWQjSIsICLnlKjpgJTlkI0iLCAi5YyF6KOF5LuV5qeY5pu44oSWIl0sICJkYXRhX2NhY2hlX21pbnV0ZXMiOiAxMCwgImZyZXNobmVzc19jaGVja19zZWMiOiA2MH0=",
+{
+"data_source": "sqlite",
+"db_folder": "\\\\server\\share\\",
+"db_file": "見本.sqlite3",
+"table_name": "コイル包装仕様マスタ",
+"provider": "Microsoft.ACE.OLEDB.12.0",
+"target_url": "http://example.invalid/",
+"filter_nos": "9a0007,9A0014, 9a9999 ,９a0021,,9b0009,9c0000,9A0035",
+"cscript_paths": [
+"%SystemRoot%\\System32\\cscript.exe",
+"%SystemRoot%\\SysWOW64\\cscript.exe"
+],
+"cscript_timeout_sec": 120,
+"lb1_index_mode": "selected_row",
+"search_fields": [
+"納入先名",
+"用途名",
+"包装仕様書№"
+],
+"data_cache_minutes": 10.0,
+"sqlite_busy_timeout_sec": 5.0,
+"sqlite_retries": 3,
+"sqlite_retry_wait_sec": 1.0,
+"freshness_check_sec": 60,
+"db_path": "\\\\server\\share\\見本.sqlite3",
+"label": "SQLite",
+"ext": [
+".sqlite3",
+".sqlite",
+".db"
+]
+},
+null
+],
+[
+"coilmaster",
+"eyJkYXRhX3NvdXJjZSI6ICJzcWxpdGUiLCAiZGJfZm9sZGVyIjogIlxcXFxzZXJ2ZXJcXHNoYXJlXFwiLCAiZGJfZmlsZSI6ICLopovmnKwuc3FsaXRlMyIsICJ0YWJsZV9uYW1lIjogIuOCs+OCpOODq+WMheijheS7leanmOODnuOCueOCvyIsICJwcm92aWRlciI6ICJNaWNyb3NvZnQuQUNFLk9MRURCLjEyLjAiLCAidGFyZ2V0X3VybCI6ICJodHRwOi8vZXhhbXBsZS5pbnZhbGlkLyIsICJmaWx0ZXJfbm9zIjogIjlhMDAwNyw5QTAwMTQsIDlhOTk5OSAs77yZYTAwMjEsLDliMDAwOSw5YzAwMDAsOUEwMDM1IiwgImxiMV9pbmRleF9tb2RlIjogInNlbGVjdGVkX3JvdyIsICJkdW1wX2ZpbGUiOiAiZGF0YS9zYW1wbGUvY29pbF9tYXN0ZXJfc2FtcGxlLnRzdiIsICJjc2NyaXB0IjogeyJwYXRocyI6IFsiJVN5c3RlbVJvb3QlXFxTeXN0ZW0zMlxcY3NjcmlwdC5leGUiLCAiJVN5c3RlbVJvb3QlXFxTeXNXT1c2NFxcY3NjcmlwdC5leGUiXSwgInRpbWVvdXRfc2VjIjogMTIwfSwgInNlYXJjaF9maWVsZHMiOiBbIue0jeWFpeWFiOWQjSIsICLnlKjpgJTlkI0iLCAi5YyF6KOF5LuV5qeY5pu44oSWIl0sICJkYXRhX2NhY2hlX21pbnV0ZXMiOiAxMCwgInNxbGl0ZSI6IHsiYnVzeV90aW1lb3V0X3NlYyI6IDUsICJyZXRyaWVzIjogMywgInJldHJ5X3dhaXRfc2VjIjogMX19",
+{
+"data_source": "sqlite",
+"db_folder": "\\\\server\\share\\",
+"db_file": "見本.sqlite3",
+"table_name": "コイル包装仕様マスタ",
+"provider": "Microsoft.ACE.OLEDB.12.0",
+"target_url": "http://example.invalid/",
+"filter_nos": "9a0007,9A0014, 9a9999 ,９a0021,,9b0009,9c0000,9A0035",
+"cscript_paths": [
+"%SystemRoot%\\System32\\cscript.exe",
+"%SystemRoot%\\SysWOW64\\cscript.exe"
+],
+"cscript_timeout_sec": 120,
+"lb1_index_mode": "selected_row",
+"search_fields": [
+"納入先名",
+"用途名",
+"包装仕様書№"
+],
+"data_cache_minutes": 10.0,
+"sqlite_busy_timeout_sec": 5.0,
+"sqlite_retries": 3,
+"sqlite_retry_wait_sec": 1.0,
+"freshness_check_sec": 60,
+"db_path": "\\\\server\\share\\見本.sqlite3",
+"label": "SQLite",
+"ext": [
+".sqlite3",
+".sqlite",
+".db"
+]
+},
+null
+],
+[
+"vba_compat",
+"eyJ0ZXh0X2VuZ2luZSI6ICJhdXRvIiwgImxvY2FsZSI6ICIiLCAiaW5zdHJfbW9kZSI6ICJubHNfZmluZCIsICJzdHJjb252X21vZGUiOiAiYW5zaV9yb3VuZHRyaXAiLCAidHJpbV9jaGFycyI6ICIg44CAIiwgImRpY3RfbW9kZSI6ICJ0ZXh0X2NvbXBhcmUifQ==",
+{
+"text_engine": "auto",
+"locale": "",
+"instr_mode": "nls_find",
+"strconv_mode": "ansi_roundtrip",
+"trim_chars": " 　",
+"dict_mode": "text_compare"
+},
+null
+],
+[
+"vba_compat",
+null,
+null,
+"設定ファイルが見つかりません"
+],
+[
+"vba_compat",
+"eyA=",
+null,
+"JSONの形式が正しくありません（1行 3列: Expecting property name enclosed in double quotes）"
+],
+[
+"vba_compat",
+"WzFd",
+null,
+"最上位はオブジェクト（{ }）である必要があります"
+],
+[
+"vba_compat",
+"77u/e30=",
+{
+"text_engine": "auto",
+"locale": "",
+"instr_mode": "window",
+"strconv_mode": "ansi_roundtrip",
+"trim_chars": " 　",
+"dict_mode": "text_compare"
+},
+null
+],
+[
+"vba_compat",
+"eyJhIjoxLH0=",
+null,
+"JSONの形式が正しくありません（1行 7列: Illegal trailing comma before end of object）"
+],
+[
+"vba_compat",
+"eyJ0ZXh0X2VuZ2luZSI6ICJhdXRvIiwgImxvY2FsZSI6ICIiLCAiaW5zdHJfbW9kZSI6ICJubHNfZmluZCIsICJzdHJjb252X21vZGUiOiAiYW5zaV9yb3VuZHRyaXAiLCAidHJpbV9jaGFycyI6ICIg44CAIiwgImRpY3RfbW9kZSI6ICJ4In0=",
+null,
+"dict_mode は text_compare / ignore_case を指定してください"
+],
+[
+"vba_compat",
+"eyJ0ZXh0X2VuZ2luZSI6ICJ4IiwgImxvY2FsZSI6ICIiLCAiaW5zdHJfbW9kZSI6ICJubHNfZmluZCIsICJzdHJjb252X21vZGUiOiAiYW5zaV9yb3VuZHRyaXAiLCAidHJpbV9jaGFycyI6ICIg44CAIiwgImRpY3RfbW9kZSI6ICJ0ZXh0X2NvbXBhcmUifQ==",
+null,
+"text_engine は auto / windows / fallback を指定してください"
+],
+[
+"vba_compat",
+"eyJ0ZXh0X2VuZ2luZSI6ICJhdXRvIiwgImxvY2FsZSI6ICIiLCAiaW5zdHJfbW9kZSI6ICJ4IiwgInN0cmNvbnZfbW9kZSI6ICJhbnNpX3JvdW5kdHJpcCIsICJ0cmltX2NoYXJzIjogIiDjgIAiLCAiZGljdF9tb2RlIjogInRleHRfY29tcGFyZSJ9",
+null,
+"instr_mode は window / nls_find を指定してください"
+],
+[
+"vba_compat",
+"eyJ0ZXh0X2VuZ2luZSI6ICJhdXRvIiwgImxvY2FsZSI6ICIiLCAiaW5zdHJfbW9kZSI6ICJubHNfZmluZCIsICJzdHJjb252X21vZGUiOiAieCIsICJ0cmltX2NoYXJzIjogIiDjgIAiLCAiZGljdF9tb2RlIjogInRleHRfY29tcGFyZSJ9",
+null,
+"strconv_mode は ansi_roundtrip / unicode を指定してください"
+],
+[
+"vba_compat",
+"eyJ0ZXh0X2VuZ2luZSI6ICJhdXRvIiwgImxvY2FsZSI6ICIiLCAiaW5zdHJfbW9kZSI6ICJubHNfZmluZCIsICJzdHJjb252X21vZGUiOiAiYW5zaV9yb3VuZHRyaXAiLCAidHJpbV9jaGFycyI6ICIiLCAiZGljdF9tb2RlIjogInRleHRfY29tcGFyZSJ9",
+null,
+"trim_chars が空です"
+],
+[
+"vba_compat",
+"eyJ0ZXh0X2VuZ2luZSI6ICJhdXRvIiwgImxvY2FsZSI6ICIiLCAiaW5zdHJfbW9kZSI6ICJubHNfZmluZCIsICJzdHJjb252X21vZGUiOiAiYW5zaV9yb3VuZHRyaXAiLCAidHJpbV9jaGFycyI6ICIgIiwgImRpY3RfbW9kZSI6ICJ0ZXh0X2NvbXBhcmUifQ==",
+{
+"text_engine": "auto",
+"locale": "",
+"instr_mode": "nls_find",
+"strconv_mode": "ansi_roundtrip",
+"trim_chars": " ",
+"dict_mode": "text_compare"
+},
+null
+],
+[
+"vba_compat",
+"eyJ0ZXh0X2VuZ2luZSI6ICJhdXRvIiwgImxvY2FsZSI6ICJqYS1KUCIsICJpbnN0cl9tb2RlIjogIm5sc19maW5kIiwgInN0cmNvbnZfbW9kZSI6ICJhbnNpX3JvdW5kdHJpcCIsICJ0cmltX2NoYXJzIjogIiDjgIAiLCAiZGljdF9tb2RlIjogInRleHRfY29tcGFyZSJ9",
+{
+"text_engine": "auto",
+"locale": "ja-JP",
+"instr_mode": "nls_find",
+"strconv_mode": "ansi_roundtrip",
+"trim_chars": " 　",
+"dict_mode": "text_compare"
+},
+null
+],
+[
+"vba_compat",
+"eyJ0ZXh0X2VuZ2luZSI6ICJhdXRvIiwgImxvY2FsZSI6IDEsICJpbnN0cl9tb2RlIjogIm5sc19maW5kIiwgInN0cmNvbnZfbW9kZSI6ICJhbnNpX3JvdW5kdHJpcCIsICJ0cmltX2NoYXJzIjogIiDjgIAiLCAiZGljdF9tb2RlIjogInRleHRfY29tcGFyZSJ9",
+null,
+"locale は文字列で指定してください"
+],
+[
+"vba_compat",
+"eyJsb2NhbGUiOiAiIiwgImluc3RyX21vZGUiOiAibmxzX2ZpbmQiLCAic3RyY29udl9tb2RlIjogImFuc2lfcm91bmR0cmlwIiwgInRyaW1fY2hhcnMiOiAiIOOAgCIsICJkaWN0X21vZGUiOiAidGV4dF9jb21wYXJlIn0=",
+{
+"text_engine": "auto",
+"locale": "",
+"instr_mode": "nls_find",
+"strconv_mode": "ansi_roundtrip",
+"trim_chars": " 　",
+"dict_mode": "text_compare"
+},
+null
+],
+[
+"vba_compat",
+"eyJ0ZXh0X2VuZ2luZSI6ICJhdXRvIiwgImluc3RyX21vZGUiOiAibmxzX2ZpbmQiLCAic3RyY29udl9tb2RlIjogImFuc2lfcm91bmR0cmlwIiwgInRyaW1fY2hhcnMiOiAiIOOAgCIsICJkaWN0X21vZGUiOiAidGV4dF9jb21wYXJlIn0=",
+{
+"text_engine": "auto",
+"locale": "",
+"instr_mode": "nls_find",
+"strconv_mode": "ansi_roundtrip",
+"trim_chars": " 　",
+"dict_mode": "text_compare"
+},
+null
+],
+[
+"vba_compat",
+"eyJ0ZXh0X2VuZ2luZSI6ICJhdXRvIiwgImxvY2FsZSI6ICIiLCAic3RyY29udl9tb2RlIjogImFuc2lfcm91bmR0cmlwIiwgInRyaW1fY2hhcnMiOiAiIOOAgCIsICJkaWN0X21vZGUiOiAidGV4dF9jb21wYXJlIn0=",
+{
+"text_engine": "auto",
+"locale": "",
+"instr_mode": "window",
+"strconv_mode": "ansi_roundtrip",
+"trim_chars": " 　",
+"dict_mode": "text_compare"
+},
+null
+],
+[
+"vba_compat",
+"eyJ0ZXh0X2VuZ2luZSI6ICJhdXRvIiwgImxvY2FsZSI6ICIiLCAiaW5zdHJfbW9kZSI6ICJubHNfZmluZCIsICJ0cmltX2NoYXJzIjogIiDjgIAiLCAiZGljdF9tb2RlIjogInRleHRfY29tcGFyZSJ9",
+{
+"text_engine": "auto",
+"locale": "",
+"instr_mode": "nls_find",
+"strconv_mode": "ansi_roundtrip",
+"trim_chars": " 　",
+"dict_mode": "text_compare"
+},
+null
+],
+[
+"vba_compat",
+"eyJ0ZXh0X2VuZ2luZSI6ICJhdXRvIiwgImxvY2FsZSI6ICIiLCAiaW5zdHJfbW9kZSI6ICJubHNfZmluZCIsICJzdHJjb252X21vZGUiOiAiYW5zaV9yb3VuZHRyaXAiLCAiZGljdF9tb2RlIjogInRleHRfY29tcGFyZSJ9",
+{
+"text_engine": "auto",
+"locale": "",
+"instr_mode": "nls_find",
+"strconv_mode": "ansi_roundtrip",
+"trim_chars": " 　",
+"dict_mode": "text_compare"
+},
+null
+],
+[
+"vba_compat",
+"eyJ0ZXh0X2VuZ2luZSI6ICJhdXRvIiwgImxvY2FsZSI6ICIiLCAiaW5zdHJfbW9kZSI6ICJubHNfZmluZCIsICJzdHJjb252X21vZGUiOiAiYW5zaV9yb3VuZHRyaXAiLCAidHJpbV9jaGFycyI6ICIg44CAIn0=",
+{
+"text_engine": "auto",
+"locale": "",
+"instr_mode": "nls_find",
+"strconv_mode": "ansi_roundtrip",
+"trim_chars": " 　",
+"dict_mode": "text_compare"
+},
+null
+],
+[
+"maintenance",
+"eyJvdXRwdXRfZGlyIjogIiIsICJwcmV2aWV3X3Jvd3MiOiAyMDAsICJtYXhfdXBsb2FkX21iIjogNTAsICJkdXBsaWNhdGVfY29tcGFyZSI6ICJpZ25vcmVfY2FzZSIsICJzZXNzaW9uc19tYXgiOiA1LCAiZHVwbGljYXRlX3Njb3BlIjogInJvdyIsICJuYXJyb3dfbW9kZSI6ICJpbnRlbnQifQ==",
+{
+"output_dir": "",
+"preview_rows": 200,
+"max_upload_mb": 50,
+"duplicate_compare": "ignore_case",
+"duplicate_scope": "row",
+"narrow_mode": "intent",
+"sessions_max": 5,
+"extra": {}
+},
+null
+],
+[
+"maintenance",
+null,
+null,
+"設定ファイルが見つかりません"
+],
+[
+"maintenance",
+"eyA=",
+null,
+"JSONの形式が正しくありません（1行 3列: Expecting property name enclosed in double quotes）"
+],
+[
+"maintenance",
+"WzFd",
+null,
+"最上位はオブジェクト（{ }）である必要があります"
+],
+[
+"maintenance",
+"77u/e30=",
+{
+"output_dir": "",
+"preview_rows": 200,
+"max_upload_mb": 50,
+"duplicate_compare": "ignore_case",
+"duplicate_scope": "row",
+"narrow_mode": "intent",
+"sessions_max": 5,
+"extra": {}
+},
+null
+],
+[
+"maintenance",
+"eyJhIjoxLH0=",
+null,
+"JSONの形式が正しくありません（1行 7列: Illegal trailing comma before end of object）"
+],
+[
+"maintenance",
+"eyJvdXRwdXRfZGlyIjogIiIsICJwcmV2aWV3X3Jvd3MiOiAyMDAsICJtYXhfdXBsb2FkX21iIjogNTAsICJkdXBsaWNhdGVfY29tcGFyZSI6ICJpZ25vcmVfY2FzZSIsICJzZXNzaW9uc19tYXgiOiA1LCAiZHVwbGljYXRlX3Njb3BlIjogIngiLCAibmFycm93X21vZGUiOiAiaW50ZW50In0=",
+null,
+"duplicate_scope は row または excel_range を指定してください"
+],
+[
+"maintenance",
+"eyJvdXRwdXRfZGlyIjogIiIsICJwcmV2aWV3X3Jvd3MiOiAyMDAsICJtYXhfdXBsb2FkX21iIjogNTAsICJkdXBsaWNhdGVfY29tcGFyZSI6ICJpZ25vcmVfY2FzZSIsICJzZXNzaW9uc19tYXgiOiA1LCAiZHVwbGljYXRlX3Njb3BlIjogInJvdyIsICJuYXJyb3dfbW9kZSI6ICJ4In0=",
+null,
+"narrow_mode は intent または vba を指定してください"
+],
+[
+"maintenance",
+"eyJvdXRwdXRfZGlyIjogIiIsICJwcmV2aWV3X3Jvd3MiOiAyMDAsICJtYXhfdXBsb2FkX21iIjogNTAsICJkdXBsaWNhdGVfY29tcGFyZSI6ICJ4IiwgInNlc3Npb25zX21heCI6IDUsICJkdXBsaWNhdGVfc2NvcGUiOiAicm93IiwgIm5hcnJvd19tb2RlIjogImludGVudCJ9",
+null,
+"duplicate_compare は ignore_case または exact を指定してください"
+],
+[
+"maintenance",
+"eyJvdXRwdXRfZGlyIjogIiIsICJwcmV2aWV3X3Jvd3MiOiAwLCAibWF4X3VwbG9hZF9tYiI6IDUwLCAiZHVwbGljYXRlX2NvbXBhcmUiOiAiaWdub3JlX2Nhc2UiLCAic2Vzc2lvbnNfbWF4IjogNSwgImR1cGxpY2F0ZV9zY29wZSI6ICJyb3ciLCAibmFycm93X21vZGUiOiAiaW50ZW50In0=",
+null,
+"preview_rows / max_upload_mb / sessions_max は正の整数で指定してください"
+],
+[
+"maintenance",
+"eyJvdXRwdXRfZGlyIjogIiIsICJwcmV2aWV3X3Jvd3MiOiAyMDAsICJtYXhfdXBsb2FkX21iIjogLTEsICJkdXBsaWNhdGVfY29tcGFyZSI6ICJpZ25vcmVfY2FzZSIsICJzZXNzaW9uc19tYXgiOiA1LCAiZHVwbGljYXRlX3Njb3BlIjogInJvdyIsICJuYXJyb3dfbW9kZSI6ICJpbnRlbnQifQ==",
+null,
+"preview_rows / max_upload_mb / sessions_max は正の整数で指定してください"
+],
+[
+"maintenance",
+"eyJvdXRwdXRfZGlyIjogIiIsICJwcmV2aWV3X3Jvd3MiOiAzLjcsICJtYXhfdXBsb2FkX21iIjogNTAsICJkdXBsaWNhdGVfY29tcGFyZSI6ICJpZ25vcmVfY2FzZSIsICJzZXNzaW9uc19tYXgiOiA1LCAiZHVwbGljYXRlX3Njb3BlIjogInJvdyIsICJuYXJyb3dfbW9kZSI6ICJpbnRlbnQifQ==",
+{
+"output_dir": "",
+"preview_rows": 3,
+"max_upload_mb": 50,
+"duplicate_compare": "ignore_case",
+"duplicate_scope": "row",
+"narrow_mode": "intent",
+"sessions_max": 5,
+"extra": {}
+},
+null
+],
+[
+"maintenance",
+"eyJvdXRwdXRfZGlyIjogIi90bXAv6KaL5pysIiwgInByZXZpZXdfcm93cyI6IDIwMCwgIm1heF91cGxvYWRfbWIiOiA1MCwgImR1cGxpY2F0ZV9jb21wYXJlIjogImlnbm9yZV9jYXNlIiwgInNlc3Npb25zX21heCI6IDUsICJkdXBsaWNhdGVfc2NvcGUiOiAicm93IiwgIm5hcnJvd19tb2RlIjogImludGVudCJ9",
+{
+"output_dir": "/tmp/見本",
+"preview_rows": 200,
+"max_upload_mb": 50,
+"duplicate_compare": "ignore_case",
+"duplicate_scope": "row",
+"narrow_mode": "intent",
+"sessions_max": 5,
+"extra": {}
+},
+null
+],
+[
+"maintenance",
+"eyJvdXRwdXRfZGlyIjogIiIsICJwcmV2aWV3X3Jvd3MiOiAyMDAsICJtYXhfdXBsb2FkX21iIjogNTAsICJkdXBsaWNhdGVfY29tcGFyZSI6ICJpZ25vcmVfY2FzZSIsICJzZXNzaW9uc19tYXgiOiAxLCAiZHVwbGljYXRlX3Njb3BlIjogInJvdyIsICJuYXJyb3dfbW9kZSI6ICJpbnRlbnQifQ==",
+{
+"output_dir": "",
+"preview_rows": 200,
+"max_upload_mb": 50,
+"duplicate_compare": "ignore_case",
+"duplicate_scope": "row",
+"narrow_mode": "intent",
+"sessions_max": 1,
+"extra": {}
+},
+null
+],
+[
+"maintenance",
+"eyJwcmV2aWV3X3Jvd3MiOiAyMDAsICJtYXhfdXBsb2FkX21iIjogNTAsICJkdXBsaWNhdGVfY29tcGFyZSI6ICJpZ25vcmVfY2FzZSIsICJzZXNzaW9uc19tYXgiOiA1LCAiZHVwbGljYXRlX3Njb3BlIjogInJvdyIsICJuYXJyb3dfbW9kZSI6ICJpbnRlbnQifQ==",
+{
+"output_dir": "",
+"preview_rows": 200,
+"max_upload_mb": 50,
+"duplicate_compare": "ignore_case",
+"duplicate_scope": "row",
+"narrow_mode": "intent",
+"sessions_max": 5,
+"extra": {}
+},
+null
+],
+[
+"maintenance",
+"eyJvdXRwdXRfZGlyIjogIiIsICJtYXhfdXBsb2FkX21iIjogNTAsICJkdXBsaWNhdGVfY29tcGFyZSI6ICJpZ25vcmVfY2FzZSIsICJzZXNzaW9uc19tYXgiOiA1LCAiZHVwbGljYXRlX3Njb3BlIjogInJvdyIsICJuYXJyb3dfbW9kZSI6ICJpbnRlbnQifQ==",
+{
+"output_dir": "",
+"preview_rows": 200,
+"max_upload_mb": 50,
+"duplicate_compare": "ignore_case",
+"duplicate_scope": "row",
+"narrow_mode": "intent",
+"sessions_max": 5,
+"extra": {}
+},
+null
+],
+[
+"maintenance",
+"eyJvdXRwdXRfZGlyIjogIiIsICJwcmV2aWV3X3Jvd3MiOiAyMDAsICJkdXBsaWNhdGVfY29tcGFyZSI6ICJpZ25vcmVfY2FzZSIsICJzZXNzaW9uc19tYXgiOiA1LCAiZHVwbGljYXRlX3Njb3BlIjogInJvdyIsICJuYXJyb3dfbW9kZSI6ICJpbnRlbnQifQ==",
+{
+"output_dir": "",
+"preview_rows": 200,
+"max_upload_mb": 50,
+"duplicate_compare": "ignore_case",
+"duplicate_scope": "row",
+"narrow_mode": "intent",
+"sessions_max": 5,
+"extra": {}
+},
+null
+],
+[
+"maintenance",
+"eyJvdXRwdXRfZGlyIjogIiIsICJwcmV2aWV3X3Jvd3MiOiAyMDAsICJtYXhfdXBsb2FkX21iIjogNTAsICJzZXNzaW9uc19tYXgiOiA1LCAiZHVwbGljYXRlX3Njb3BlIjogInJvdyIsICJuYXJyb3dfbW9kZSI6ICJpbnRlbnQifQ==",
+{
+"output_dir": "",
+"preview_rows": 200,
+"max_upload_mb": 50,
+"duplicate_compare": "ignore_case",
+"duplicate_scope": "row",
+"narrow_mode": "intent",
+"sessions_max": 5,
+"extra": {}
+},
+null
+],
+[
+"maintenance",
+"eyJvdXRwdXRfZGlyIjogIiIsICJwcmV2aWV3X3Jvd3MiOiAyMDAsICJtYXhfdXBsb2FkX21iIjogNTAsICJkdXBsaWNhdGVfY29tcGFyZSI6ICJpZ25vcmVfY2FzZSIsICJkdXBsaWNhdGVfc2NvcGUiOiAicm93IiwgIm5hcnJvd19tb2RlIjogImludGVudCJ9",
+{
+"output_dir": "",
+"preview_rows": 200,
+"max_upload_mb": 50,
+"duplicate_compare": "ignore_case",
+"duplicate_scope": "row",
+"narrow_mode": "intent",
+"sessions_max": 5,
+"extra": {}
+},
+null
+],
+[
+"maintenance",
+"eyJvdXRwdXRfZGlyIjogIiIsICJwcmV2aWV3X3Jvd3MiOiAyMDAsICJtYXhfdXBsb2FkX21iIjogNTAsICJkdXBsaWNhdGVfY29tcGFyZSI6ICJpZ25vcmVfY2FzZSIsICJzZXNzaW9uc19tYXgiOiA1LCAibmFycm93X21vZGUiOiAiaW50ZW50In0=",
+{
+"output_dir": "",
+"preview_rows": 200,
+"max_upload_mb": 50,
+"duplicate_compare": "ignore_case",
+"duplicate_scope": "row",
+"narrow_mode": "intent",
+"sessions_max": 5,
+"extra": {}
+},
+null
+],
+[
+"maintenance",
+"eyJvdXRwdXRfZGlyIjogIiIsICJwcmV2aWV3X3Jvd3MiOiAyMDAsICJtYXhfdXBsb2FkX21iIjogNTAsICJkdXBsaWNhdGVfY29tcGFyZSI6ICJpZ25vcmVfY2FzZSIsICJzZXNzaW9uc19tYXgiOiA1LCAiZHVwbGljYXRlX3Njb3BlIjogInJvdyJ9",
+{
+"output_dir": "",
+"preview_rows": 200,
+"max_upload_mb": 50,
+"duplicate_compare": "ignore_case",
+"duplicate_scope": "row",
+"narrow_mode": "intent",
+"sessions_max": 5,
+"extra": {}
+},
+null
+]
+],
+"update": [
+[
+"eyJhIjogMSwgImIiOiBbXSwgImMiOiB7fSwgImQiOiBbMSwgeyJ4IjogMS41MH1dLCAiZSI6IDEwLjAsICJmIjogIlx1ODk4YuacrCIsICJnIjogbnVsbH0=",
+{
+"a": "\\\\s\\見"
+},
+{
+"a": 1
+},
+"{\n  \"a\": \"\\\\\\\\s\\\\見\",\n  \"b\": [],\n  \"c\": {},\n  \"d\": [\n    1,\n    {\n      \"x\": 1.5\n    }\n  ],\n  \"e\": 10.0,\n  \"f\": \"見本\",\n  \"g\": null\n}\n"
+],
+[
+"77u/e30=",
+{
+"z": "\u0001\"/"
+},
+null,
+"{\n  \"z\": \"\\u0001\\\"/\"\n}\n"
+],
+[
+"eyJhIjogMX0=",
+{
+"a": 2
+},
+{
+"a": 1.0
+},
+"{\n  \"a\": 2\n}\n"
+],
+[
+"eyJhIjogMX0=",
+{
+"a": 2
+},
+{
+"a": 3,
+"b": 1
+},
+{
+"conflict": [
+"a",
+"b"
+]
+}
+]
+]
+}

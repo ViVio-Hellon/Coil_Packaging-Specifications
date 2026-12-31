@@ -1,0 +1,33 @@
+# コイル包装仕様表示の中身(業務の処理と画面の振り分け)。窓(Tauri)には依存しない。
+# デスクトップ版(src-tauri)とブラウザ版(--browser、Axum)の両方がこれを使う。
+[package]
+name = "coil-core"
+version = "2.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "coil_core"
+path = "src/lib.rs"
+
+[dependencies]
+serde = "1"
+serde_json = { version = "1", features = ["preserve_order"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+rusqlite = { version = "0.32", features = ["bundled"] }
+encoding_rs = "0.8"
+unicode-normalization = "0.1"
+sha1 = "0.10"
+base64 = "0.22"
+getrandom = "0.2"
+regex = "1"
+gethostname = "0.5"
+rust-embed = "8"
+axum = { version = "0.7", default-features = false, features = ["http1", "tokio"] }
+tokio = { version = "1", features = ["rt-multi-thread", "net", "macros", "signal", "sync"] }
+webbrowser = "1"
+percent-encoding = "2"
+
+[dev-dependencies]
+tempfile = "3"
+sha2 = "0.10"

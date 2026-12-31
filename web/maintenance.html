@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>マスタ整備 - {{app_name}}</title>
+<link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body data-boot="{{boot_json}}" data-page="maintenance">
+<header class="appbar">
+  <div class="appbar-title">{{app_name}}</div>
+  <nav class="appnav" aria-label="メニュー">
+    <a href="/">包装仕様表示</a>
+    <a href="/maintenance" aria-current="page">マスタ整備</a>
+    <a href="/system">状態</a>
+  </nav>
+  <div id="conn" class="conn" role="status" data-state="wait"><span class="dot" aria-hidden="true"></span><span class="conn-text">接続確認中</span></div>
+  <button type="button" class="appbar-exit" id="btn-exit" title="アプリ（サーバー）を終了します">終了</button>
+</header>
+<div id="conn-banner" class="banner" role="alert" hidden>
+  <span class="banner-text"></span>
+  <span class="banner-actions"><button type="button" data-action="retry">再接続</button><button type="button" data-action="reload">再読込</button></span>
+</div>
+
+<main class="page">
+  <section class="panel">
+    <h1>マスタ整備</h1>
+    <p class="muted">包装仕様表示の設定（データの場所・よく使う包装仕様書№）と、取込前データの整形を行います。</p>
+
+    <h2>包装仕様表示で使うデータの場所</h2>
+    <p class="muted">包装仕様表示画面が読み込むファイルです（VBA の PATH_AIM_参照 ＋ DB_FILE）。種類: <span id="db-kind"></span>。
+      保存すると、包装仕様表示画面に戻ったときから使われます（起動中の他の PC にも次の確認で反映）。変更前の設定はバックアップされます。</p>
+    <div class="pathform">
+      <label for="db-folder">フォルダー</label>
+      <input type="text" id="db-folder" spellcheck="false" autocomplete="off">
+      <label for="db-file">ファイル名</label>
+      <input type="text" id="db-file" spellcheck="false" autocomplete="off">
+      <span class="muted">テーブル</span>
+      <span id="db-table" class="muted"></span>
+    </div>
+    <div class="btnrow">
+      <button type="button" class="btn" id="btn-path-test">接続を確認</button>
+      <button type="button" class="btn primary" id="btn-path-save">保存</button>
+      <button type="button" class="btn" id="btn-path-reset">現在の設定に戻す</button>
+    </div>
+    <div id="path-result" class="muted" aria-live="polite"></div>
+
+    <h2>よく使う包装仕様書№（包装仕様表示の右の一覧）</h2>
+    <p class="muted">1 行に 1 つ（カンマ区切りでも可）。この順で右の一覧に並びます。［確認］で今のデータにある№か、どの納入先かを確かめられます。
+      保存すると次に包装仕様表示画面を開いたときから使われます。</p>
+    <div class="nos-wrap">
+      <textarea id="nos" class="nos-input" spellcheck="false" aria-label="よく使う包装仕様書№"></textarea>
+      <div class="nos-check" id="nos-check" aria-live="polite"><p class="muted" style="padding:8px">［確認］を押すと、ここに結果が出ます。</p></div>
+    </div>
+    <div class="btnrow">
+      <button type="button" class="btn" id="btn-nos-check">確認</button>
+      <button type="button" class="btn primary" id="btn-nos-save">保存</button>
+      <button type="button" class="btn" id="btn-nos-reset">現在の設定に戻す</button>
+      <span id="nos-result" class="muted"></span>
+    </div>
+
+    <h2>取込前データの整形（VBA の整備マクロ）</h2>
+    <p class="muted">VBA「modCoilMaster」の <b>DeleteRowsWithMultipleConditions</b>（条件削除・重複削除）と
+      <b>SuperCleanColumn93</b>（93列目の日付表記の整形）です。
+      Excel で開いていたシートを CSV で保存して取り込んでください。結果はこの PC のフォルダーへ保存します（ブラウザーのダウンロードは使いません）。</p>
+
+    <h2>1. 取込</h2>
+    <div class="btnrow">
+      <input type="file" id="file" accept=".csv,text/csv">
+      <button type="button" class="btn primary" id="btn-load">取込</button>
+    </div>
+    <dl class="kv" id="info" hidden></dl>
+
+    <h2>2. 整備処理</h2>
+    <div class="btnrow">
+      <button type="button" class="btn primary" id="btn-delete" disabled>条件削除・重複削除を実行</button>
+      <button type="button" class="btn primary" id="btn-clean" disabled>93列目の整形を実行</button>
+      <button type="button" class="btn" id="btn-reset" disabled>取込直後の状態に戻す</button>
+    </div>
+    <ul class="muted">
+      <li>条件削除：88列目が空白・「****」、6列目が空白、12列目が「コイル」以外の行を削除（88列目の最終行まで）。続けて 88 列目が重複する行を、最初の 1 行を残して<b>行ごと</b>削除（VBA では 89 列目以降がずれていた点を改善）。</li>
+      <li>93列目の整形：全角の英数字・記号・空白を半角にしてから、先頭の日付表記（20211118／2021.11.18／2021、11、18／2021 8/13 など）を「yyyy/m/d」形式へ。カタカナは全角のまま（VBA では半角カナになっていた点を改善）。</li>
+    </ul>
+    <div id="result"></div>
+
+    <h2>3. 保存</h2>
+    <div class="btnrow">
+      <button type="button" class="btn primary" id="btn-save" disabled>CSV として保存</button>
+      <button type="button" class="btn" id="btn-folder">保存フォルダーを開く</button>
+    </div>
+    <div id="saved" class="muted"></div>
+    <p class="muted" id="outdir"></p>
+
+    <h2>プレビュー</h2>
+    <div class="btnrow">
+      <button type="button" class="btn" id="btn-prev" disabled>前へ</button>
+      <button type="button" class="btn" id="btn-next" disabled>次へ</button>
+      <span class="muted" id="page-info"></span>
+    </div>
+    <div class="tablewrap"><table class="grid" id="grid"></table></div>
+  </section>
+</main>
+
+<div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+  <div class="modal-box">
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-body"><span class="modal-icon" aria-hidden="true"></span><div class="modal-text"></div></div>
+    <div class="modal-actions"><button type="button" class="modal-ok">OK</button></div>
+  </div>
+</div>
+<div id="toast" class="toast" role="status" hidden></div>
+<script src="/static/js/connection_monitor.js"></script>
+<script src="/static/js/ui.js"></script>
+<script src="/static/js/maintenance.js"></script>
+</body>
+</html>

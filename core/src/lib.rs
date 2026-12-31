@@ -25,5 +25,6 @@ pub mod sheet;
 pub mod sqlite;
 pub mod table;
 pub mod vba;
+pub mod verify;
 pub mod web;
 pub use serde_json::Value;

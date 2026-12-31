@@ -6,6 +6,7 @@
 //!                      --browser --diagnose  設定と DB の読込を確かめて表示してから、ブラウザ版を動かす(start.bat)
 //! CoilPackagingSpec.exe --status [--text]  状態   0 = 使える / 2 = 準備中 / 1 = 動いていない
 //! CoilPackagingSpec.exe --stop [--force]   停止   0 = 止めた / 3 = 処理中・未保存 / 1 = 失敗
+//! CoilPackagingSpec.exe --verify <フォルダー>  VBA の実行結果(tools\vba)と照合  0 = すべて一致 / 1 = 不一致 / 2 = 実行できない
 //! … --launcher-protocol 1                  ランチャー管理下(標準出力に通知を書く。連携契約 v1)
 //! ```
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
@@ -17,7 +18,7 @@ use std::time::Duration;
 
 use coil_core::instance::{self, Outcome, BROWSER, DESKTOP};
 use coil_core::router::{self, Transport};
-use coil_core::{app, control, launch, os, web};
+use coil_core::{app, control, launch, os, verify, web};
 use tauri::http::Response;
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 
@@ -274,7 +275,7 @@ fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let has = |f: &str| args.iter().any(|a| a == f);
     control::set_launcher(args.windows(2).any(|w| w[0] == "--launcher-protocol" && w[1] == "1"));
-    if ["--status", "--stop", "--version", "--diagnose", "--check"].iter().any(|f| has(f)) {
+    if ["--status", "--stop", "--version", "--diagnose", "--check", "--verify"].iter().any(|f| has(f)) {
         attach_console();
     }
     let say = |(line, code): (String, i32)| {
@@ -289,6 +290,8 @@ fn main() {
         say(control::stop(has("--force")))
     } else if has("--check") {
         i32::from(!launch::diagnose())
+    } else if let Some(k) = args.iter().position(|a| a == "--verify") {
+        verify::main(&args[k + 1..])
     } else if has("--browser") {
         if has("--diagnose") && !launch::diagnose() {
             control::out_line("[診断] 問題があります。上の NG を確認してください（起動は続けます）");

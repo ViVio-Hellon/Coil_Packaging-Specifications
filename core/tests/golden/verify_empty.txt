@@ -1,0 +1,15 @@
+========================================================================
+移植検証レポート（VBA の実行結果 ⇔ Python）
+========================================================================
+基準データ: <DIR>
+照合日時  : <t>
+  Python 側の文字列処理: {'engine': 'fallback', 'instr_mode': 'window', 'strconv_mode': 'ansi_roundtrip', 'dict_mode': 'text_compare', 'trim_chars': ['U+0020', 'U+3000']}
+  ※ Windows NLS API を使っていません。照合はラインPC（Windows）で実行してください
+
+[--] StrComp/InStr/Dictionary           対象外: compare.tsv がありません
+[--] SuperCleanColumn93（1セル変換）          対象外: clean93.tsv がありません
+[--] DeleteRowsWithMultipleConditions   対象外: deleterows_in/out.tsv がありません
+[--] coilmaster 画面                      対象外: lb1_initial.tsv がありません（ExportFormGolden が失敗した可能性。errors.tsv を確認）
+
+総合判定: すべて一致
+合否=True

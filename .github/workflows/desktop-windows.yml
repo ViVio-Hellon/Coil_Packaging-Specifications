@@ -1,0 +1,100 @@
+# コイル包装仕様表示.exe を Windows で作って確かめる。区切りごとに手で流す(workflow_dispatch)。
+#   1. 業務の処理(core)の試験: 前の版の答え(tests/golden)との突き合わせ、ログ、SQLite、文字の比較(Windows NLS)、cscript での Access 読込
+#   2. exe の作成、標準出力の確認、連携契約 v1 の確認(-Strict)
+#   3. 画面の操作(ブラウザ版・デスクトップ版の窓)、前の版(枝 before-rust)からの引き継ぎ、Python の無い状態での起動
+# Python は「前の版を動かして引き継ぎを確かめる」段だけで使う。成果物には入らない。
+name: desktop-windows
+
+on:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      COIL_QUIET: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            core
+            src-tauri
+      # run: の中は英数字だけ(一時スクリプトに BOM が無く、日本語が化ける)
+      - name: 前の版の文字の比較の答えを取る(1回だけ。取れたら nls.json をコミットして、この段は消す)
+        run: python tools/golden/capture_nls.py
+        env:
+          PYTHONUTF8: "1"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nls
+          path: core/tests/golden/nls.json
+      - name: 業務の処理の試験(core)
+        id: core
+        continue-on-error: true
+        working-directory: core
+        run: cargo test --no-fail-fast -- --test-threads=1
+      - name: exe を作る
+        working-directory: src-tauri
+        run: cargo build --release
+      - name: 配る形に並べる
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item src-tauri/target/release/CoilPackagingSpec.exe dist/
+          Copy-Item *.bat, Start.vbs dist/
+          Copy-Item config dist/ -Recurse
+      - name: 標準出力がパイプと bat で取れる(契約 2・8)
+        if: ${{ !cancelled() }}
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File contract/stdout_probe.ps1 -Dir dist
+      - name: 連携契約 v1 の確認(両方のモード、-Strict)
+        if: ${{ !cancelled() }}
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File contract/contract_check.ps1 -Exe dist/CoilPackagingSpec.exe -AppId CoilPackagingSpec -Strict
+      - name: 操作の道具
+        if: ${{ !cancelled() }}
+        shell: powershell
+        run: npm install --no-save --no-package-lock playwright-core
+      - name: 画面の操作(ブラウザ版)
+        if: ${{ !cancelled() }}
+        timeout-minutes: 5
+        shell: powershell
+        run: node e2e/screen.js dist/CoilPackagingSpec.exe browser
+        env:
+          SHOT: shot-browser.png
+      - name: 画面の操作(デスクトップ版の窓)
+        if: ${{ !cancelled() }}
+        timeout-minutes: 5
+        shell: powershell
+        run: node e2e/screen.js dist/CoilPackagingSpec.exe desktop
+        env:
+          SHOT: shot-desktop.png
+      - uses: actions/checkout@v4
+        if: ${{ !cancelled() }}
+        with:
+          ref: before-rust
+          path: previous
+      - name: 前の版からの引き継ぎ
+        if: ${{ !cancelled() }}
+        timeout-minutes: 5
+        shell: powershell
+        run: node e2e/takeover.js dist/CoilPackagingSpec.exe previous python
+      - name: Python の無い状態での起動
+        if: ${{ !cancelled() }}
+        timeout-minutes: 5
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File e2e/no_python.ps1 -Dir dist
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: CoilPackagingSpec-windows
+          path: |
+            dist
+            shot-*.png
+      - name: 業務の処理の試験が通っていること
+        if: ${{ !cancelled() && steps.core.outcome != 'success' }}
+        shell: powershell
+        run: exit 1

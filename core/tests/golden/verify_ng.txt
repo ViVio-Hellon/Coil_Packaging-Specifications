@@ -1,0 +1,104 @@
+========================================================================
+移植検証レポート（VBA の実行結果 ⇔ Python）
+========================================================================
+基準データ: <DIR>
+照合日時  : <t>
+  基準データ作成: 2026/10/23 10:00:00 / Excel 16.0 / test
+  VBA 側のエラー: Export Err=13 型が違う
+  VBA 側のエラー: X Err=5 
+  Python 側の文字列処理: {'engine': 'fallback', 'instr_mode': 'window', 'strconv_mode': 'ansi_roundtrip', 'dict_mode': 'text_compare', 'trim_chars': ['U+0020', 'U+3000']}
+  ※ Windows NLS API を使っていません。照合はラインPC（Windows）で実行してください
+  実データの 93 列目は Excel が日付に自動変換して書き戻すため、「2021/1/5」と「2021/01/05」のような表記差は Excel 側の型変換です（改善点と確認事項 D）
+  件数が違います（VBA=34, Python=35）。基準データ作成後に Access が更新された可能性があります
+  検索は Web 版で改善（用途名・№も対象、表記ゆれに強い一致）しているため、VBA との差は[情報]として表示します
+
+[NG] StrComp(vbTextCompare)             7719 / 7744 一致
+       - '' vs '': VBA=9 Python=0
+       - '' vs 'パ': VBA=9 Python=-1
+       - '' vs '¥': VBA=9 Python=-1
+       - ' ' vs 'co-op': VBA=9 Python=-1
+       - ' ' vs ' 7C0103 ': VBA=9 Python=-1
+[OK] StrComp(vbBinaryCompare)           7744 / 7744 一致
+[NG] Dictionary(TextCompare).Exists [text_compare] 7721 / 7744 一致
+       - '' / 'パ': VBA=True Python=False
+       - '' / '¥': VBA=True Python=False
+       - ' ' / 'co-op': VBA=True Python=False
+       - ' ' / ' 7C0103 ': VBA=True Python=False
+       - '\u3000' / 'ABC': VBA=True Python=False
+[情報] Dictionary(TextCompare).Exists [ignore_case] 7667 / 7744 一致
+       - '' / 'パ': VBA=True Python=False
+       - '' / '¥': VBA=True Python=False
+       - ' ' / '\u3000': VBA=True Python=False
+       - ' ' / 'co-op': VBA=True Python=False
+       - ' ' / ' 7C0103 ': VBA=True Python=False
+[NG] InStr(vbTextCompare) [window]      7719 / 7744 一致
+       - InStr('', ''): VBA=9 Python=0
+       - InStr('', 'パ'): VBA=9 Python=0
+       - InStr('', '¥'): VBA=9 Python=0
+       - InStr(' ', 'co-op'): VBA=9 Python=0
+       - InStr(' ', ' 7C0103 '): VBA=9 Python=0
+[情報] InStr(vbTextCompare) [nls_find]    7685 / 7744 一致
+       - InStr('', ''): VBA=9 Python=0
+       - InStr('', 'パ'): VBA=9 Python=0
+       - InStr('', '¥'): VBA=9 Python=0
+       - InStr(' ', 'co-op'): VBA=9 Python=0
+       - InStr(' ', ' 7C0103 '): VBA=9 Python=0
+[NG] StrConv(vbNarrow) [ansi_roundtrip] 53 / 88 一致
+       - '\u3000': VBA='\u3000' Python=' '
+       - 'ａ': VBA='ａ' Python='a'
+       - 'Ａ': VBA='Ａ' Python='A'
+       - '１': VBA='１' Python='1'
+       - '（': VBA='（' Python='('
+[情報] StrConv(vbNarrow) [unicode]        61 / 88 一致
+       - '\u3000': VBA='\u3000' Python=' '
+       - 'ａ': VBA='ａ' Python='a'
+       - 'Ａ': VBA='Ａ' Python='A'
+       - '１': VBA='１' Python='1'
+       - '（': VBA='（' Python='('
+[OK] Trim [半角空白のみ]                      88 / 88 一致
+[NG] Trim [半角＋全角空白]                     86 / 88 一致
+       - '\u3000': VBA='\u3000' Python=''
+       - '\u30007C0103\u3000': VBA='\u30007C0103\u3000' Python='7C0103'
+[NG] SuperCleanColumn93（1セル変換）          26 / 28 一致
+       - '20211118 新規': VBA='x' Python='2021/11/18 新規'
+       - '2021,8,3abc': VBA='' Python='2021/8/3abc'
+[NG] DeleteRowsWithMultipleConditions   9 / 11 一致
+       - 4 行目: 5列 VBA='ｱ\n\t' Python=''
+       - 11 行目: 1列 VBA='' Python='below'; 12列 VBA='' Python='板'; 89列 VBA='' Python='below89'
+[NG] 実データ: 条件削除・重複削除                    9 / 11 一致
+       - 4 行目: 5列 VBA='ｱ\n\t' Python=''
+       - 11 行目: 1列 VBA='' Python='below'; 12列 VBA='' Python='板'; 89列 VBA='' Python='below89'
+[NG] 実データ: 93列目の整形                      9 / 11 一致
+       - 4 行目: 5列 VBA='ｱ\n\t' Python=''
+       - 11 行目: 1列 VBA='' Python='below'; 12列 VBA='' Python='板'; 89列 VBA='' Python='below89'
+[NG] LB1 並び順（納入先名ソート）                   33 / 35 一致
+       - 1 行目: VBA=('違う', '見本用途', '簡易輸出') Python=('', '見本用途', '簡易輸出')
+       - 34 行目: VBA=None Python=('見本商会', '', '')
+[NG] LB2（指定 包装仕様書№）                     4 / 6 一致
+       - 1 行目: VBA=('違う', '9A0014') Python=('さんぷる こうぎょう', '9A0014')
+       - 5 行目: VBA=None Python=('ＡＬＰＨＡ\u3000ＴＥＳＴ', '9A0035')
+[NG] 詳細表示（14 項目 × 全行）                   41 / 42 一致
+       - LB1 4 行目: 外装形態2 VBA='違う' Python='ﾊﾟﾚｯﾄ'
+[情報] 検索 FilterLB1（window）               38 / 39 一致
+       - kw='ｋ': VBA=1件 Python=1件
+[情報] 検索 FilterLB1（nls_find）             21 / 39 一致
+       - kw='ｋ': VBA=1件 nls_find=1件
+       - kw='ｶ': VBA=6件 nls_find=5件
+       - kw='カ': VBA=6件 nls_find=5件
+       - kw='か': VBA=6件 nls_find=5件
+       - kw='ｶﾞ': VBA=1件 nls_find=2件
+[NG] 検索後に先頭行を選択した時の詳細（VBA 再現モード）        24 / 25 一致
+       - kw='k': 外装形態1 VBA='zz' Python='木枠'
+[情報] 参考: 検索後の選択で正しい行が出た数                3 / 25 一致
+       - kw='K': 選択した「Beta (KK)」ではなく先頭行「」の内容を表示
+       - kw='k': 選択した「Beta (KK)」ではなく先頭行「」の内容を表示
+       - kw='Ｋ': 選択した「Beta (KK)」ではなく先頭行「」の内容を表示
+       - kw='ｋ': 選択した「Beta (KK)」ではなく先頭行「」の内容を表示
+       - kw='ｶ': 選択した「123ｼｮｳｶｲ」ではなく先頭行「」の内容を表示
+
+推奨設定（config/vba_compat.json などをこの値にすると VBA との一致が増えます）
+  vba_compat.json: "strconv_mode": "unicode"
+  vba_compat.json: "trim_chars": " "
+
+総合判定: 不一致あり（上の NG を確認してください）
+合否=False

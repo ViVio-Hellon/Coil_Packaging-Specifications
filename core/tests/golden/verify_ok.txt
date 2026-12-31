@@ -1,0 +1,59 @@
+========================================================================
+移植検証レポート（VBA の実行結果 ⇔ Python）
+========================================================================
+基準データ: <DIR>
+照合日時  : <t>
+  基準データ作成: 2026/10/23 10:00:00 / Excel 16.0 / test
+  Python 側の文字列処理: {'engine': 'fallback', 'instr_mode': 'window', 'strconv_mode': 'ansi_roundtrip', 'dict_mode': 'text_compare', 'trim_chars': ['U+0020', 'U+3000']}
+  ※ Windows NLS API を使っていません。照合はラインPC（Windows）で実行してください
+  検索は Web 版で改善（用途名・№も対象、表記ゆれに強い一致）しているため、VBA との差は[情報]として表示します
+
+[OK] StrComp(vbTextCompare)             7744 / 7744 一致
+[OK] StrComp(vbBinaryCompare)           7744 / 7744 一致
+[OK] Dictionary(TextCompare).Exists [text_compare] 7744 / 7744 一致
+[情報] Dictionary(TextCompare).Exists [ignore_case] 7690 / 7744 一致
+       - ' ' / '\u3000': VBA=True Python=False
+       - '\u3000' / ' ': VBA=True Python=False
+       - 'a' / 'ａ': VBA=True Python=False
+       - 'a' / 'Ａ': VBA=True Python=False
+       - 'A' / 'ａ': VBA=True Python=False
+[OK] InStr(vbTextCompare) [window]      7744 / 7744 一致
+[情報] InStr(vbTextCompare) [nls_find]    7710 / 7744 一致
+       - InStr('ｶﾞ', 'ｶ'): VBA=1 Python=0
+       - InStr('ｶﾞ', 'ガ'): VBA=0 Python=1
+       - InStr('ｶﾞ', 'が'): VBA=0 Python=1
+       - InStr('ｶﾞ', 'カ'): VBA=1 Python=0
+       - InStr('ｶﾞ', 'ﾞ'): VBA=2 Python=0
+[OK] StrConv(vbNarrow) [ansi_roundtrip] 88 / 88 一致
+[情報] StrConv(vbNarrow) [unicode]        80 / 88 一致
+       - '〜': VBA='~' Python='〜'
+       - '−': VBA='-' Python='−'
+       - 'é': VBA='?' Python='é'
+       - 'ü': VBA='?' Python='ü'
+       - '¥': VBA='\\' Python='¥'
+[情報] Trim [半角空白のみ]                      86 / 88 一致
+       - '\u3000': VBA='' Python='\u3000'
+       - '\u30007C0103\u3000': VBA='7C0103' Python='\u30007C0103\u3000'
+[OK] Trim [半角＋全角空白]                     88 / 88 一致
+[OK] SuperCleanColumn93（1セル変換）          28 / 28 一致
+[OK] DeleteRowsWithMultipleConditions   11 / 11 一致
+[OK] LB1 並び順（納入先名ソート）                   35 / 35 一致
+[OK] LB2（指定 包装仕様書№）                     6 / 6 一致
+[OK] 詳細表示（14 項目 × 全行）                   42 / 42 一致
+[OK] 検索 FilterLB1（window）               39 / 39 一致
+[情報] 検索 FilterLB1（nls_find）             22 / 39 一致
+       - kw='ｶ': VBA=6件 nls_find=5件
+       - kw='カ': VBA=6件 nls_find=5件
+       - kw='か': VBA=6件 nls_find=5件
+       - kw='ｶﾞ': VBA=1件 nls_find=2件
+       - kw='ガ': VBA=1件 nls_find=2件
+[OK] 検索後に先頭行を選択した時の詳細（VBA 再現モード）        25 / 25 一致
+[情報] 参考: 検索後の選択で正しい行が出た数                3 / 25 一致
+       - kw='K': 選択した「Beta (KK)」ではなく先頭行「」の内容を表示
+       - kw='k': 選択した「Beta (KK)」ではなく先頭行「」の内容を表示
+       - kw='Ｋ': 選択した「Beta (KK)」ではなく先頭行「」の内容を表示
+       - kw='ｋ': 選択した「Beta (KK)」ではなく先頭行「」の内容を表示
+       - kw='ｶ': 選択した「123ｼｮｳｶｲ」ではなく先頭行「」の内容を表示
+
+総合判定: すべて一致
+合否=True

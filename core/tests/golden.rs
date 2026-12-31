@@ -466,3 +466,30 @@ fn saved_names_do_not_overwrite() {
     let names: std::collections::HashSet<PathBuf> = (0..5).map(|_| csvio::save(&rows, d.path(), "x.csv", "cp932").unwrap().0).collect();
     assert_eq!(names.len(), 5);
 }
+
+#[test]
+fn verify_tool_reports() {
+    use coil_core::{logout::Log, table::{Reader, Source}, verify};
+    let _env = ENV.lock().unwrap_or_else(|e| e.into_inner());
+    let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden");
+    let cfg = env_dir();
+    let p = base.join("sample.tsv").display().to_string();
+    std::fs::write(cfg.path().join("coilmaster.json"), json!({"data_source": "dump_file", "dump_file": p, "db_folder": "x\\", "db_file": "y.db", "table_name": "コイル包装仕様マスタ",
+        "target_url": "http://example.invalid/", "filter_nos": "9a0007,9A0014, 9a9999 ,９a0021,,9b0009,9c0000,9A0035"}).to_string()).unwrap();
+    std::fs::write(cfg.path().join("maintenance.json"), "{}").unwrap();
+    std::fs::write(cfg.path().join("vba_compat.json"), json!({"text_engine": "fallback", "instr_mode": "window"}).to_string()).unwrap();
+    let (coil, compat, maint) = (config::load_coil().unwrap(), config::load_compat().unwrap(), config::load_maint().unwrap());
+    let ng = tempfile::tempdir().unwrap();
+    for d in ["verify", "verify_ng"] {
+        for f in std::fs::read_dir(base.join(d)).unwrap().flatten() { std::fs::copy(f.path(), ng.path().join(f.file_name())).unwrap(); }
+    }
+    let empty = tempfile::tempdir().unwrap();
+    for (dir, want) in [(base.join("verify"), "verify_ok.txt"), (ng.path().into(), "verify_ng.txt"), (empty.path().into(), "verify_empty.txt")] {
+        let reader = Reader::new(Source::from_settings(&coil, &Paths::at(cfg.path().into()), &Log::none()), 0.0, Log::none());
+        let r = verify::run(&dir, 5, &coil, &compat, &maint, &reader).unwrap();
+        let got = regex::Regex::new("照合日時  : .*").unwrap().replace(&r.render("<DIR>"), "照合日時  : <t>").into_owned() + &format!("\n合否={}\n", if r.passed() { "True" } else { "False" });
+        let want = std::fs::read_to_string(base.join(want)).unwrap().replace("Python", "EXE");
+        for (g, w) in got.lines().zip(want.lines()) { assert_eq!(g, w); }
+        assert_eq!(got.lines().count(), want.lines().count());
+    }
+}

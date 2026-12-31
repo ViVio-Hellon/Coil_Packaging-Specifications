@@ -1,6 +1,6 @@
 Attribute VB_Name = "modMigrationVerify"
 '================================================================
-' modMigrationVerify … Python（Web 版）移植の検証用
+' modMigrationVerify … 移植（VBA → いまの版）の検証用
 '   VBA を実際に動かした結果（基準データ）をテキストに書き出します。
 '
 ' 使い方
@@ -12,12 +12,12 @@ Attribute VB_Name = "modMigrationVerify"
 '      ・元のブックと Access には書き込みません
 '        （整備マクロは新しい一時ブックで実行し、保存せずに閉じます）
 '   3) ブックと同じフォルダーに golden_yyyymmdd_hhmmss フォルダーができます
-'   4) Python 側で照合:  python tools\verify_against_vba.py "<そのフォルダー>"
+'   4) コイル包装仕様表示.exe --verify "<そのフォルダー>" で照合（結果は画面とファイルに出ます）
 '
 '   取込前の実データでも確認したい場合は、そのシートを選んだ状態で
 '   ExportGoldenFromActiveSheet を実行してください（シートは一時ブックへコピーして処理）。
 '
-' このファイルは tools\vba\build_verify_module.py で生成しています。
+' 照合用の言葉はすべて架空のものです。
 '================================================================
 Option Explicit
 
@@ -409,11 +409,11 @@ Private Function TestStrings() As Collection
     c.Add U("FF11")
     c.Add "10"
     c.Add "2"
-    c.Add "KAGA ELECTRIC"
-    c.Add "kaga"
-    c.Add "KDL DALIAN"
-    c.Add "EVERWIN"
-    c.Add "RUSSIA"
+    c.Add "SAMPLE ELECTRIC"
+    c.Add "sample"
+    c.Add "TEST FACTORY"
+    c.Add "EXAMPLE"
+    c.Add "NORTH"
     c.Add "-"
     c.Add "co-op"
     c.Add "coop"
@@ -438,17 +438,17 @@ Private Function TestStrings() As Collection
     c.Add U("309B")
     c.Add U("30FB")
     c.Add U("FF65")
-    c.Add U("FF71 FF72 FF7C FF9E FF70 FF7A FF73 FF77 FF9E FF6E FF73 28 FF76")
-    c.Add U("FF71 FF7B FF80 FF9E")
-    c.Add U("FF71 FF8D FF9E")
-    c.Add U("FF71 FF92")
-    c.Add U("FF71 FF97")
+    c.Add U("FF7B FF9D FF8C FF9F FF99 FF7A FF73 FF77 FF9E FF6E FF73 28 FF76")
+    c.Add U("FF71 FF72 FF73 FF9E")
+    c.Add U("FF71 FF76 FF9E")
+    c.Add U("FF71 FF77")
+    c.Add U("FF71 FF78")
     c.Add U("FF7A FF73 FF77 FF9E FF6E FF73")
     c.Add U("30B3 30A6 30AE 30E7 30A6")
     c.Add U("3053 3046 304E 3087 3046")
-    c.Add U("FF81 FF95 FF73 FF7A FF9E FF78")
+    c.Add U("FF81 FF95 FF73 FF75 FF73 FF9E")
     c.Add U("30C1 30E6 30A6")
-    c.Add U("FF76 29 FF7B FF9D FF77 FF6E FF73")
+    c.Add U("FF76 29 FF7B FF9D FF8C FF9F FF99")
     c.Add "7C0103"
     c.Add "7c0103"
     c.Add U("FF17 FF23 FF10 FF11 FF10 FF13")
@@ -521,8 +521,8 @@ Private Function FixedKeywords() As Collection
     c.Add "k"
     c.Add U("FF2B")
     c.Add U("FF4B")
-    c.Add "KAGA"
-    c.Add "kaga"
+    c.Add "SAMPLE"
+    c.Add "sample"
     c.Add U("FF76")
     c.Add U("30AB")
     c.Add U("304B")
@@ -537,22 +537,22 @@ Private Function FixedKeywords() As Collection
     c.Add U("28 FF76")
     c.Add U("FF76 29")
     c.Add U("FF08")
-    c.Add U("FF81 FF95 FF73 FF7A FF9E FF78")
-    c.Add U("30C1 30E6 30A6 30B4 30AF")
-    c.Add U("3061 3086 3046 3054 304F")
+    c.Add U("FF81 FF95 FF73 FF75 FF73 FF9E")
+    c.Add U("30C1 30E6 30A6 30AA 30A6")
+    c.Add U("3061 3086 3046 304A 3046")
     c.Add U("FF70")
     c.Add U("30FC")
     c.Add " "
     c.Add U("3000")
     c.Add "zzzz"
-    c.Add U("FF71 FF72 FF7C FF9E FF70")
-    c.Add U("30A2 30A4 30B8 30FC")
+    c.Add U("FF7B FF9D FF8C FF9F FF99")
+    c.Add U("30B5 30F3 30D7 30EB")
     c.Add U("FF9E")
     c.Add U("FF8A FF9F")
     c.Add U("30D1")
-    c.Add "RUSSIA"
-    c.Add "russia"
-    c.Add U("FF32 FF35 FF33 FF33 FF29 FF21")
+    c.Add "NORTH"
+    c.Add "north"
+    c.Add U("FF2E FF2F FF32 FF34 FF28")
     c.Add "ELEC"
     c.Add "C "
     Set FixedKeywords = c

@@ -1,5 +1,3 @@
-# Windows 用ファイルは Shift_JIS / CRLF のまま保存する（変換しない）
-*.vbs -text
-*.bat -text
-*.bas -text
-*.ini.sample -text
+# どの PC で取り出しても、保存したときのバイトのまま(改行・文字コードを変えない)。
+# *.vbs *.bat *.bas は Shift_JIS / CRLF、tests/golden は前の版の答えそのもの。
+* -text

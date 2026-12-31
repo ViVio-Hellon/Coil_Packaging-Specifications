@@ -19,7 +19,7 @@ const URL_LABEL: &str = "lbl_v_url";
 const MEMO: [&str; 2] = ["指導書ﾒｯｾｰｼﾞ1", "指導書ﾒｯｾｰｼﾞ2"];
 
 /// 詳細 14 項目(項目名, 画面の欄)。"" は指導書メッセージ 1・2 をつないだもの
-const DETAILS: [(&str, &str); 14] = [
+pub(crate) const DETAILS: [(&str, &str); 14] = [
     ("", "lbl_v_0"), ("外装形態1", "lbl_v_1"), ("外装形態2", "lbl_v_2"), ("外装形態3", "lbl_v_3"), ("外装形態4", "lbl_v_4"),
     ("内装形態1", "lbl_v_5"), ("内装形態2", "lbl_v_6"), ("内装形態3", "lbl_v_7"), ("内装形態4", "lbl_v_8"), ("内装単位1", "lbl_v_9"),
     (NO, URL_LABEL), ("修正履歴", "lbl_v_11"), ("作成日付", "lbl_v_12"), ("更新日付", "lbl_v_13"),
@@ -43,9 +43,9 @@ pub struct Message {
     pub text: String,
 }
 
-struct Row {
-    data: usize,
-    columns: Vec<String>,
+pub(crate) struct Row {
+    pub data: usize,
+    pub columns: Vec<String>,
 }
 
 /// 画面の中身に効く設定(変わったら開き直しが必要)
@@ -65,10 +65,10 @@ pub struct Form {
     loaded_key: Option<[String; 4]>,
     pub load_ok: bool,
     search: String,
-    lists: [Vec<Row>; 2],
+    pub(crate) lists: [Vec<Row>; 2],
     index: [i64; 2],
     missing: Vec<String>,
-    captions: Map<String, Value>,
+    pub(crate) captions: Map<String, Value>,
     summary: Value,
     pub messages: Vec<Message>,
     pub warnings: Vec<String>,
@@ -193,6 +193,17 @@ impl Form {
         let changed = self.choose(lb, i)?;
         Ok(json!({"ok": true, "changed": changed, "captions": self.captions, "summary": self.summary, "lb1_index": self.index[0], "lb2_index": self.index[1]}))
     }
+    /// 詳細 14 項目の値
+    pub(crate) fn details(&self, row: usize) -> Vec<String> {
+        let one = |field: &str| {
+            if !field.is_empty() {
+                return self.val(row, field).to_string();
+            }
+            let (a, b) = (self.val(row, MEMO[0]), self.val(row, MEMO[1]));
+            if a.is_empty() || b.is_empty() { format!("{a}{b}") } else { format!("{a} {b}") }
+        };
+        DETAILS.iter().map(|(f, _)| one(f)).collect()
+    }
     fn choose(&mut self, lb: usize, i: i64) -> Result<bool, &'static str> {
         if i == self.index[lb] {
             return Ok(false);
@@ -210,13 +221,7 @@ impl Form {
         if row >= self.data.len() {
             return Ok(false);
         }
-        for (field, label) in DETAILS {
-            let v = if field.is_empty() {
-                let (a, b) = (self.val(row, MEMO[0]), self.val(row, MEMO[1]));
-                if a.is_empty() || b.is_empty() { format!("{a}{b}") } else { format!("{a} {b}") }
-            } else {
-                self.val(row, field).to_string()
-            };
+        for ((field, label), v) in DETAILS.into_iter().zip(self.details(row)) {
             // 値には納入先・作業者の名前が入りうるので、ログには№だけを残す
             let shown = if field == NO { v.clone() } else { format!("（{} 文字）", v.chars().count()) };
             self.log.info(format!("  [{}]={shown}", if field.is_empty() { "__指導書" } else { field }));

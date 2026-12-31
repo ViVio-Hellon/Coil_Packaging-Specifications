@@ -201,6 +201,12 @@ fn refuse(svc: &Services) -> Option<String> {
     svc.unsaved().then(|| "マスタ整備に、保存していない変更があります。画面で保存するか、元に戻してから止めてください。".into())
 }
 
+/// 窓の × を押したときに確かめる理由
+pub fn busy_reason() -> Option<String> {
+    let svc = live().map(|l| l.svc.clone())?;
+    refuse(&svc)
+}
+
 fn write_state() {
     let Some((svc, ready)) = live().map(|l| (l.svc.clone(), l.ready)) else { return };
     let state = if !ready { "starting" } else if refuse(&svc).is_some() { "busy" } else { "ready" };

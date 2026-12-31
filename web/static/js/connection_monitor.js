@@ -56,16 +56,27 @@
     });
   }
 
+  /* 保存していない変更の知らせ（外からの停止を断る判断に使う）。
+     sheet は、このタブがマスタ整備で取り込んだデータの番号（未保存かどうかはサーバーが持つ） */
+  var dirty = false;
+  function body(more) {
+    var sheet = '';
+    try { sheet = sessionStorage.getItem('maintenance.sheet') || ''; } catch (e) { /* noop */ }
+    var b = { client_id: clientId, visibility: visibility(), page: cfg.page, dirty: dirty, sheet: sheet };
+    Object.keys(more || {}).forEach(function (k) { b[k] = more[k]; });
+    return b;
+  }
+
   function visibility() { return document.visibilityState === 'hidden' ? 'hidden' : 'visible'; }
 
-  function postJson(url, body, opts) {
+  function postJson(url, data, opts) {
     opts = opts || {};
     var ctrl = window.AbortController ? new AbortController() : null;
     var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, opts.timeoutMs || cfg.requestTimeoutMs) : null;
     return fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
+      body: JSON.stringify(data),
       cache: 'no-store',
       keepalive: !!opts.keepalive,
       signal: ctrl ? ctrl.signal : undefined
@@ -80,8 +91,7 @@
 
   /* ページが隠れる・閉じる瞬間でも届きやすい送信（sendBeacon → fetch keepalive） */
   function beacon(event, detail) {
-    var payload = JSON.stringify({ client_id: clientId, event: event, detail: detail || {},
-      visibility: visibility(), page: cfg.page });
+    var payload = JSON.stringify(body({ event: event, detail: detail || {} }));
     var ok = false;
     if (navigator.sendBeacon) {
       try { ok = navigator.sendBeacon('/api/client/signal', new Blob([payload], { type: 'text/plain' })); } catch (e) { ok = false; }
@@ -99,14 +109,13 @@
     try {
       fetch('/api/client/heartbeat', { method: 'POST', keepalive: true, cache: 'no-store',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ client_id: clientId, visibility: visibility(), reason: reason, page: cfg.page })
+        body: JSON.stringify(body({ reason: reason }))
       }).catch(function () {});
     } catch (e) { /* 送れなくても継続 */ }
   }
 
   function signal(event, detail) {
-    return postJson('/api/client/signal', { client_id: clientId, event: event, detail: detail || {},
-      visibility: visibility(), page: cfg.page }).then(handleReply, function () { setConnected(false); });
+    return postJson('/api/client/signal', body({ event: event, detail: detail || {} })).then(handleReply, function () { setConnected(false); });
   }
 
   function handleReply(data) {
@@ -134,8 +143,7 @@
   function heartbeat(reason) {
     clearTimeout(hbTimer);
     if (stopped) { return Promise.resolve(null); }
-    return postJson('/api/client/heartbeat', { client_id: clientId, visibility: visibility(),
-      reason: reason || 'timer', page: cfg.page })
+    return postJson('/api/client/heartbeat', body({ reason: reason || 'timer' }))
       .then(function (data) { handleReply(data); schedule(); return data; },
         function () {
           backoffMs = backoffMs ? Math.min(backoffMs * 2, 30000) : 2000;
@@ -253,7 +261,7 @@
     ensureUi();
     bindEvents();
     renderStatus();
-    postJson('/api/client/register', { client_id: clientId, visibility: visibility(), page: cfg.page })
+    postJson('/api/client/register', body())
       .then(function (data) {
         if (data.monitor) {
           cfg.heartbeatMs = data.monitor.heartbeat_ms || cfg.heartbeatMs;
@@ -269,6 +277,7 @@
     start: start,
     on: function (name, fn) { (listeners[name] = listeners[name] || []).push(fn); },
     heartbeat: heartbeat,
+    setDirty: function (on) { if (dirty !== !!on) { dirty = !!on; heartbeat('dirty'); } },
     clientId: function () { return clientId; },
     instanceId: function () { return instanceId; },
     isConnected: function () { return connected; },

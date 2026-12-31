@@ -187,6 +187,24 @@
     setTimeout(function () { try { window.close(); } catch (e) { /* 閉じられないブラウザーもある */ } }, 800);
   }
 
+  /* ---------- デスクトップ版（窓）の × ---------- */
+  var tauri = window.__TAURI__ && window.__TAURI__.core;
+  if (tauri) {
+    window.AppDesktop = {
+      closeRequested: function () {
+        tauri.invoke('close_ack');
+        var quit = function () { return tauri.invoke('quit'); };
+        if (exiting) { return; }
+        var hb = window.ConnectionMonitor ? window.ConnectionMonitor.heartbeat('close') : Promise.resolve();
+        hb.then(function () { return tauri.invoke('stop_reason'); }).then(function (why) {
+          if (!why) { return quit(); }
+          return confirmDialog({ title: '終了', kind: 'exclamation', okText: '終了する',
+            text: why + '\n\nこのまま終了しますか？（保存していない内容は失われます）' }).then(function (yes) { if (yes) { return quit(); } });
+        }).catch(quit);
+      }
+    };
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     var b = document.getElementById('btn-exit');
     if (b) { b.addEventListener('click', function () { exitApp(); }); }
@@ -221,6 +239,7 @@
     showMessage: showMessage,
     confirm: confirmDialog,
     exitApp: exitApp,
+    desktop: !!tauri,
     toast: toast,
     el: el
   };

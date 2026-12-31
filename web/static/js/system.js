@@ -30,8 +30,8 @@
   function refresh() {
     UI.get('/api/status').then(function (s) {
       kv($('health'), [
-        ['アプリ', s.app_name + ' ' + s.version], ['PID', String(s.pid)], ['URL', location.origin + '/'],
-        ['起動日時', s.started_at], ['Python', s.python + '（' + s.python_version + '）'],
+        ['アプリ', s.app_name + ' ' + s.version], ['PID', String(s.pid)], ['動かし方', s.mode === 'desktop' ? 'デスクトップ版（窓・ポートなし）' : 'ブラウザ版（' + location.origin + '/）'],
+        ['起動日時', s.started_at],
         ['アプリ配置', s.app_root], ['作業フォルダー', s.paths.work]
       ]);
       var m = s.monitor_status;

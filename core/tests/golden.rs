@@ -343,6 +343,11 @@ fn edit(p: &Path, changes: &Value) {
     std::fs::write(p, serde_json::to_string_pretty(&v).unwrap() + "\n").unwrap();
 }
 
+/// 同じ秒の 2 つ目からの保存に付く番号(_2, _3)は、秒の変わり目に当たるかで変わる(番号の付き方は別の試験で見る)
+fn no_serial(text: &str) -> String {
+    regex::Regex::new(r"_<ts>_\d+\.").unwrap().replace_all(text, "_<ts>.").into_owned()
+}
+
 /// 前の版と、わざと変えたところ(docs/Rust移行台帳.md の「変えたところ」)
 fn ledger(step: &Value, want: &str) -> String {
     let path = step["path"].as_str().unwrap_or("");
@@ -404,7 +409,7 @@ fn replay(source: &str) {
                         for (x, y) in a.lines().zip(b.lines()) { assert_eq!(x, y, "{at}"); }
                         assert_eq!(a.lines().count(), b.lines().count(), "{at}");
                     } else {
-                        assert_eq!(r.norm(&text), want, "{at}");
+                        assert_eq!(no_serial(&r.norm(&text)), no_serial(&want), "{at}");
                     }
                 }
                 let got: Map<String, Value> = a.headers.iter().map(|(k, v)| (k.to_string(), json!(v))).collect();
@@ -416,9 +421,9 @@ fn replay(source: &str) {
             "file" => assert_eq!(r.norm(&std::fs::read_to_string(r.path(s("rel"))).unwrap()), s("text"), "{i}"),
             "saved" => {
                 let mut files: Vec<Value> = std::fs::read_dir(r.path("local/work/output")).unwrap().flatten()
-                    .map(|e| json!([regex::Regex::new(r"_\d{8}_\d{6}").unwrap().replace_all(&e.file_name().to_string_lossy(), "_<ts>"), base64::engine::general_purpose::STANDARD.encode(std::fs::read(e.path()).unwrap())])).collect();
+                    .map(|e| json!([regex::Regex::new(r"_\d{8}_\d{6}(_\d+)?").unwrap().replace_all(&e.file_name().to_string_lossy(), "_<ts>"), base64::engine::general_purpose::STANDARD.encode(std::fs::read(e.path()).unwrap())])).collect();
                 files.sort_by_key(|f| f.to_string());
-                let mut want = st["files"].as_array().unwrap().clone();
+                let mut want: Vec<Value> = st["files"].as_array().unwrap().iter().map(|f| json!([no_serial(f[0].as_str().unwrap()), f[1]])).collect();
                 want.sort_by_key(|f| f.to_string());
                 assert_eq!(files, want, "{i}");
             }
@@ -440,7 +445,7 @@ fn replay(source: &str) {
                 // 詳細の値に改行があると、前の版のログは複数行に分かれていた
                 let known = regex::Regex::new(r"^(INFO|WARNING|ERROR|\{)").unwrap();
                 let want: Vec<String> = strings(&st["lines"]).iter().map(|x| hide(&n.replace_all(x, "<n>"))).filter(|x| known.is_match(x)).collect();
-                for (g, w) in got.iter().zip(&want) { assert_eq!(g, w, "{source} {i} ログ"); }
+                for (g, w) in got.iter().zip(&want) { assert_eq!(no_serial(g), no_serial(w), "{source} {i} ログ"); }
                 assert_eq!(got.len(), want.len(), "{source} {i} ログの行数");
             }
             other => panic!("{other}"),
@@ -453,3 +458,11 @@ fn replay(source: &str) {
 fn whole_flow_sqlite() { replay("sqlite"); }
 #[test]
 fn whole_flow_dump_file() { replay("dump_file"); }
+
+#[test]
+fn saved_names_do_not_overwrite() {
+    let d = tempfile::tempdir().unwrap();
+    let rows = vec![vec!["a".to_string()]];
+    let names: std::collections::HashSet<PathBuf> = (0..5).map(|_| csvio::save(&rows, d.path(), "x.csv", "cp932").unwrap().0).collect();
+    assert_eq!(names.len(), 5);
+}

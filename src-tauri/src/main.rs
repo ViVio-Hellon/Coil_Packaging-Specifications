@@ -169,6 +169,11 @@ fn run_browser(open: bool, console: bool) -> i32 {
 fn close_ack() {
     CLOSE_ACKED.store(true, Ordering::SeqCst);
 }
+/// 止めると困る理由(処理中・未保存)。無ければ null
+#[tauri::command]
+fn stop_reason() -> Option<String> {
+    control::busy_reason()
+}
 #[tauri::command]
 fn quit(app: AppHandle) {
     set_why("窓を閉じた");
@@ -193,7 +198,7 @@ fn run_desktop() -> i32 {
     let pages = svc.clone();
     let hook = svc.clone();
     let built = tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![close_ack, quit])
+        .invoke_handler(tauri::generate_handler![close_ack, stop_reason, quit])
         // 画面の要求を業務の処理へ(ポートを使わない)
         .register_asynchronous_uri_scheme_protocol("app", move |_ctx, req, responder| {
             let svc = pages.clone();

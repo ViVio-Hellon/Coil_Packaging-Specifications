@@ -194,7 +194,9 @@ impl Monitor {
     pub fn open_pages(&self) -> Vec<(bool, String)> {
         let i = self.lock();
         let now = self.clock.mono();
-        i.clients.iter().filter(|c| c.state != State::Lost || self.held(c, now)).map(|c| (c.dirty, c.sheet.clone())).collect()
+        // 閉じた合図の無いまま途切れた画面: 最後が裏なら開いているとみなし、表なら 3 分まで(連携契約 v1 §10)
+        let open = |c: &&Client| c.state != State::Lost || (self.held(c, now) && (c.background_since.is_some() || now - c.seen_mono < 180.0));
+        i.clients.iter().filter(open).map(|c| (c.dirty, c.sheet.clone())).collect()
     }
 
     pub fn register(&self, id: &str, page: &str, hidden: bool) -> Value {

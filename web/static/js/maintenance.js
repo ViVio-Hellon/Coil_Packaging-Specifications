@@ -7,6 +7,7 @@
   function rememberSheet(id) {
     sheetId = id;
     try { if (id) { sessionStorage.setItem(SHEET_KEY, id); } else { sessionStorage.removeItem(SHEET_KEY); } } catch (e) { /* noop */ }
+    ConnectionMonitor.heartbeat('sheet');
   }
   var offset = 0;
   var limit = 200;
@@ -188,6 +189,12 @@
     if (!savedPath) { return; }
     $('db-folder').classList.toggle('changed', $('db-folder').value !== savedPath.db_folder);
     $('db-file').classList.toggle('changed', $('db-file').value !== savedPath.db_file);
+    noteDirty();
+  }
+
+  /* 場所・№を書き換えて、まだ保存していないか */
+  function noteDirty() {
+    ConnectionMonitor.setDirty(['db-folder', 'db-file', 'nos'].some(function (id) { return $(id).classList.contains('changed'); }));
   }
 
   function pathBody() { return { db_folder: $('db-folder').value, db_file: $('db-file').value }; }
@@ -237,6 +244,7 @@
     savedNos = nos.join('\n');
     $('nos').value = savedNos;
     $('nos').classList.remove('changed');
+    noteDirty();
   }
 
   function checkNos() {
@@ -286,10 +294,10 @@
   document.addEventListener('DOMContentLoaded', function () {
     ConnectionMonitor.start();
     UI.get('/api/maintenance/filter-nos').then(function (r) { showNos(r.nos, r.raw); }, function () {});
-    $('nos').addEventListener('input', function () { $('nos').classList.toggle('changed', $('nos').value !== savedNos); });
+    $('nos').addEventListener('input', function () { $('nos').classList.toggle('changed', $('nos').value !== savedNos); noteDirty(); });
     $('btn-nos-check').addEventListener('click', checkNos);
     $('btn-nos-save').addEventListener('click', saveNos);
-    $('btn-nos-reset').addEventListener('click', function () { $('nos').value = savedNos; $('nos').classList.remove('changed'); });
+    $('btn-nos-reset').addEventListener('click', function () { $('nos').value = savedNos; $('nos').classList.remove('changed'); noteDirty(); });
     UI.get('/api/maintenance/db-path').then(showPath, function () {});
     $('db-folder').addEventListener('input', markChanged);
     $('db-file').addEventListener('input', markChanged);

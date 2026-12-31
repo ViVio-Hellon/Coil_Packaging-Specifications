@@ -456,7 +456,7 @@
     if (!text) { return; }
     var copied = copyByExecCommand(text);
     var win = null;
-    if (open) {
+    if (open && !UI.desktop) {   // デスクトップ版は、いつものブラウザーで開く（下の open-target-url）
       try {
         win = window.open(st.target_url, '_blank');
         if (win) { try { win.opener = null; } catch (e) { /* noop */ } }

@@ -1,30 +1,22 @@
 @echo off
-rem ============================================================
-rem  start.bat  … 診断起動（起動しないときの原因調査用）
-rem  通常の起動は Start.vbs を使います。
-rem  このウィンドウにログが表示され、閉じるとサーバーも停止します。
-rem ============================================================
-setlocal EnableExtensions
-cd /d "%~dp0"
-title コイル包装仕様表示 - 診断起動
-echo ============================================================
-echo  診断起動（原因調査用）  ※通常の起動は Start.vbs
-echo ============================================================
-call "%~dp0app_core\find_python.bat"
-if errorlevel 1 goto nopython
-echo Python: %PY% %PYARG%
+rem  --- keep this file in CP932 (Shift-JIS) with CRLF line endings ---
+chcp 932 >nul 2>&1
+rem  コイル包装仕様表示  診断起動(起動しないときの原因調査用)。通常の起動は Start.vbs
+rem      start.bat            設定と DB の読込を確かめてから、ブラウザ版を起動
+rem      start.bat --check    確かめるだけで終わる
+setlocal
+pushd "%~dp0" || (echo [エラー] フォルダに移動できません: %~dp0 & pause & exit /b 1)
+title コイル包装仕様表示 - 診断起動 (この窓は閉じないでください)
+set "EXE="
+if exist "コイル包装仕様表示.exe" set "EXE=コイル包装仕様表示.exe"
+if not defined EXE if exist "CoilPackagingSpec.exe" set "EXE=CoilPackagingSpec.exe"
+if not defined EXE (
+    echo [エラー] コイル包装仕様表示.exe が見つかりません。start.bat と同じフォルダに置いてください。
+    pause
+    exit /b 1
+)
+"%EXE%" --browser --diagnose %*
 echo.
-"%PY%" %PYARG% "%~dp0start_app.py" --diagnose
-set "RC=%ERRORLEVEL%"
-echo.
-echo 終了コード: %RC%
+echo 終了コード %errorlevel%
 pause
-exit /b %RC%
-
-:nopython
-echo.
-echo [NG] Python が見つかりません。
-echo      config\launcher.ini に python=C:\...\python.exe を指定してください。
-echo      （config\launcher.ini.sample を参照）
-pause
-exit /b 1
+popd

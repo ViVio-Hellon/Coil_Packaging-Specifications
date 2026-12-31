@@ -440,14 +440,14 @@ fn replay(source: &str) {
             "sql" => { rusqlite::Connection::open(r.path("見本.sqlite3")).unwrap().execute_batch(s("sql")).unwrap(); }
             "write" => { std::fs::create_dir_all(r.path(s("rel")).parent().unwrap()).unwrap(); std::fs::write(r.path(s("rel")), s("text")).unwrap(); }
             "config" => edit(&r.path("config/coilmaster.json"), &st["changes"]),
-            "file" => assert_eq!(r.norm(&std::fs::read_to_string(r.path(s("rel"))).unwrap()), s("text"), "{i}"),
+            "file" => same(&r.norm(&std::fs::read_to_string(r.path(s("rel"))).unwrap()), s("text"), &format!("{source} {i} {}", s("rel"))),
             "saved" => {
                 let mut files: Vec<Value> = std::fs::read_dir(r.path("local/work/output")).unwrap().flatten()
                     .map(|e| json!([regex::Regex::new(r"_\d{8}_\d{6}(_\d+)?").unwrap().replace_all(&e.file_name().to_string_lossy(), "_<ts>"), base64::engine::general_purpose::STANDARD.encode(std::fs::read(e.path()).unwrap())])).collect();
                 files.sort_by_key(|f| f.to_string());
                 let mut want: Vec<Value> = st["files"].as_array().unwrap().iter().map(|f| json!([no_serial(f[0].as_str().unwrap()), f[1]])).collect();
                 want.sort_by_key(|f| f.to_string());
-                assert_eq!(files, want, "{i}");
+                same(&json!(files).to_string(), &json!(want).to_string(), &format!("{source} {i} 保存したファイル"));
             }
             "logs" => {
                 r.svc.out.flush(std::time::Duration::from_secs(5));

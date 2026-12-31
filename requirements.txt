@@ -1,2 +1,0 @@
-# 標準ライブラリのみで動作します（追加パッケージは不要です）。
-# 必要環境: Windows / Python 3.8 以上 / Microsoft ACE OLE DB（Access 読込）

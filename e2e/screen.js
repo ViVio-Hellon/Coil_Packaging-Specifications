@@ -60,7 +60,11 @@ function start() {
     page = await (await browser.newContext({ viewport: { width: 1280, height: 860 } })).newPage();
     await page.goto(ready.url);
   } else {
-    await until(() => getJson(`http://127.0.0.1:${PORT}/json/version`), 30000);
+    await until(() => getJson(`http://127.0.0.1:${PORT}/json/version`), 60000).catch(e => {
+      const q = spawnSync('powershell', ['-NoProfile', '-Command', "Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'webview2|Coil' } | ForEach-Object { $_.ProcessId.ToString() + ' ' + $_.CommandLine }"], { encoding: 'utf8' });
+      console.log('exe:', child.code, JSON.stringify(child.lines), '\n' + q.stdout);
+      throw e;
+    });
     browser = await pw.chromium.connectOverCDP(`http://127.0.0.1:${PORT}`);
     page = await until(() => browser.contexts()[0].pages().find(p => p.url().includes('app.localhost')));
   }

@@ -11,6 +11,15 @@ foreach ($n in 'python', 'python3', 'pythonw') {
 $env:COIL_QUIET = '1'
 $env:LOCALAPPDATA = Join-Path $env:TEMP ('coil no python ' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Force $env:LOCALAPPDATA | Out-Null
+# work on a copy whose data source is the made-up sample (the real shared folder is never touched)
+$copy = Join-Path $env:LOCALAPPDATA 'app'
+Copy-Item $Dir $copy -Recurse
+$Dir = $copy
+$conf = Join-Path $Dir 'config\coilmaster.json'
+$c = [IO.File]::ReadAllText($conf) | ConvertFrom-Json
+$c.data_source = 'dump_file'
+$c.dump_file = (Resolve-Path (Join-Path $PSScriptRoot '..\core\tests\golden\sample.tsv')).Path
+[IO.File]::WriteAllText($conf, ($c | ConvertTo-Json -Depth 5))
 $exe = Join-Path $Dir 'CoilPackagingSpec.exe'
 $fail = 0
 function Status { $t = & $exe --status | Out-String; return ($t.Trim() | ConvertFrom-Json) }
@@ -25,8 +34,9 @@ function Try-Start([string]$Label, [string]$File, [string]$Arguments, [string]$M
         Write-Host ("  children: " + ($kids -join ', '))
         if ($kids -match '^py') { $script:fail++ }
     }
-    $q = Start-Process -FilePath $exe -ArgumentList '--stop' -Wait -PassThru
-    if ($q.ExitCode -ne 0) { Write-Host "  stop: exit $($q.ExitCode)"; $script:fail++ }
+    $t = & $exe --stop | Out-String
+    Write-Host ("  stop: exit $LASTEXITCODE " + $t.Trim())
+    if ($LASTEXITCODE -ne 0) { $script:fail++ }
 }
 Try-Start 'Start.vbs' "$env:SystemRoot\System32\wscript.exe" ('"' + (Join-Path $Dir 'Start.vbs') + '"') 'browser'
 Try-Start 'exe' $exe '--launcher-protocol 1' 'desktop'

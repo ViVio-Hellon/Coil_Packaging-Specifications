@@ -207,13 +207,14 @@ fn windows_text_engine_matches_previous_version() {
 }
 
 /// Access の読み方を通しで(cscript → VBScript → ADODB)。ACE は Actions に無いので、
-/// Windows に付いている 32 ビットの Jet と .mdb で同じ道を確かめる(ACE と .accdb は実機待ち)
+/// Windows に付いている 32 ビットの Jet と .mdb で同じ道を確かめる(ACE と .accdb は実機待ち)。
+/// Actions は英語の Windows で、Jet が日本語のファイル名を扱えないため、名前は英数字にする
 #[cfg(windows)]
 #[test]
 fn access_through_cscript() {
     let cscript = r"%SystemRoot%\SysWOW64\cscript.exe";
     let d = tempfile::tempdir().unwrap();
-    let mdb = d.path().join("見本 (1).mdb");
+    let mdb = d.path().join("sample (1).mdb");
     let provider = "Microsoft.Jet.OLEDB.4.0";
     let make = d.path().join("make.vbs");
     let vbs = format!("Set c = CreateObject(\"ADOX.Catalog\")\r\nc.Create \"Provider={provider};Data Source=\" & WScript.Arguments(0)\r\nSet n = c.ActiveConnection\r\n\
@@ -222,7 +223,7 @@ fn access_through_cscript() {
         n.Execute \"INSERT INTO [T] VALUES (2, NULL, '', #2021/04/02#, NULL)\"\r\n");
     std::fs::write(&make, vbs).unwrap();
     let ok = std::process::Command::new(coil_core::os::expand_env(cscript)).args(["//nologo"]).arg(&make).arg(&mdb).output().unwrap();
-    assert!(ok.status.success(), "{}", String::from_utf8_lossy(&ok.stderr));
+    assert!(mdb.is_file() && ok.stderr.is_empty(), "{}", String::from_utf8_lossy(&ok.stderr));
     let s = settings(json!({"data_source": "access", "db_folder": "x\\", "db_file": "x.accdb", "table_name": "T", "target_url": "http://example.invalid/", "filter_nos": "a", "provider": provider,
         "cscript": {"paths": ["%SystemRoot%\\System32\\cscript.exe", cscript], "timeout_sec": 60}}));
     let r = Source::from_settings(&s, &app::Paths::at(d.path().join("local")), &Log::none());

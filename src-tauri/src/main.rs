@@ -106,35 +106,41 @@ fn json(text: &str) -> coil_core::Value {
 
 /// 動いている方の窓を前に出す
 #[cfg(windows)]
+#[repr(C)]
+struct Found {
+    pid: u32,
+    window: isize,
+}
+#[cfg(windows)]
 fn focus_window(pid: u32) {
     #[link(name = "user32")]
     extern "system" {
-        fn EnumWindows(f: extern "system" fn(isize, *mut (u32, isize)) -> i32, p: *mut (u32, isize)) -> i32;
+        fn EnumWindows(f: extern "system" fn(isize, *mut Found) -> i32, p: *mut Found) -> i32;
         fn GetWindowThreadProcessId(h: isize, pid: *mut u32) -> u32;
         fn IsWindowVisible(h: isize) -> i32;
         fn IsIconic(h: isize) -> i32;
         fn ShowWindow(h: isize, cmd: i32) -> i32;
         fn SetForegroundWindow(h: isize) -> i32;
     }
-    extern "system" fn find(h: isize, p: *mut (u32, isize)) -> i32 {
+    extern "system" fn find(h: isize, p: *mut Found) -> i32 {
         unsafe {
             let mut pid = 0;
             GetWindowThreadProcessId(h, &mut pid);
-            if pid == (*p).0 && IsWindowVisible(h) != 0 {
-                (*p).1 = h;
+            if pid == (*p).pid && IsWindowVisible(h) != 0 {
+                (*p).window = h;
                 return 0;
             }
             1
         }
     }
     unsafe {
-        let mut p = (pid, 0isize);
+        let mut p = Found { pid, window: 0 };
         EnumWindows(find, &mut p);
-        if p.1 != 0 {
-            if IsIconic(p.1) != 0 {
-                ShowWindow(p.1, 9); // SW_RESTORE
+        if p.window != 0 {
+            if IsIconic(p.window) != 0 {
+                ShowWindow(p.window, 9); // SW_RESTORE
             }
-            SetForegroundWindow(p.1);
+            SetForegroundWindow(p.window);
         }
     }
 }
@@ -223,11 +229,16 @@ fn run_desktop() -> i32 {
                     h.exit(0);
                 });
             });
-            WebviewWindowBuilder::new(a, "main", WebviewUrl::CustomProtocol(START_URL.parse()?))
+            let mut w = WebviewWindowBuilder::new(a, "main", WebviewUrl::CustomProtocol(START_URL.parse()?))
                 .title(app::DISPLAY_NAME)
                 .inner_size(1280.0, 860.0)
                 .min_inner_size(720.0, 520.0)
-                .build()?;
+                .data_directory(app::Paths::current().base.join("webview2")); // ほかのファイルと同じ、端末ごとの場所に
+            // WebView2 の標準の環境変数(確認のときだけ使う)。Tauri が自分の指定で上書きするため、足して渡す
+            if let Ok(extra) = std::env::var("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS") {
+                w = w.additional_browser_args(&format!("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection {extra}"));
+            }
+            w.build()?;
             launch::started(&hook, "");
             Ok(())
         })

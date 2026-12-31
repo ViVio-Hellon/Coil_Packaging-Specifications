@@ -402,8 +402,8 @@ fn replay(source: &str) {
                 let at = format!("{source} {i} {} {target} {}", s("method"), &body.chars().take(200).collect::<String>());
                 assert_eq!(a.status as i64, st["status"].as_i64().unwrap(), "{at}\n{text}");
                 let mut want = ledger(st, s("reply"));
-                if cfg!(windows) && target == "/api/system/clipboard" {
-                    want = want.replace("false", "true"); // 見本は Linux で取った。Windows ではクリップボードに書ける
+                if cfg!(windows) && target == "/api/system/clipboard" && want == r#"{"ok": false}"# {
+                    want = r#"{"ok": true}"#.into(); // 見本は Linux で取った。Windows ではクリップボードに書ける
                 }
                 if s("method") != "HEAD" && !want.is_empty() {
                     if target.starts_with("/api/system/logs") {

@@ -23,14 +23,6 @@ jobs:
             core
             src-tauri
       # run: の中は英数字だけ(一時スクリプトに BOM が無く、日本語が化ける)
-      - name: 前の版の文字の比較の答えを取る(1回だけ。取れたら nls.json をコミットして、この段は消す)
-        shell: bash
-        run: |
-          python tools/golden/capture_nls.py
-          echo "NLS-SHA $(sha256sum < core/tests/golden/nls.json)"
-          echo "NLS-BEGIN"; gzip -9 -c core/tests/golden/nls.json | base64 -w 200; echo "NLS-END"
-        env:
-          PYTHONUTF8: "1"
       - name: 業務の処理の試験(core)
         id: core
         continue-on-error: true

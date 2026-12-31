@@ -164,6 +164,7 @@ function start() {
   const logs = fs.readdirSync(path.join(local, 'logs', 'coilspec')).map(f => fs.readFileSync(path.join(local, 'logs', 'coilspec', f), 'utf8')).join('\n');
   check('ログに納入先の名前が無い', !/サンプル|ｻﾝﾌﾟﾙ|さんぷる/.test(logs));
   console.log(`${n} 項目中 ${bad} 件が不合格`);
-  fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5 });
+  // WebView2 の後始末は exe が終わったあとも少し続く
+  try { fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 20, retryDelay: 500 }); } catch (e) { console.log('作業フォルダが残りました: ' + e.code); }
   process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); run('--stop', '--force'); process.exit(1); });

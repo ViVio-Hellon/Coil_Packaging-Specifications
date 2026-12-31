@@ -322,11 +322,12 @@ impl Run {
         Run { dir, root, svc, masks }
     }
     fn norm(&self, text: &str) -> String {
-        let mut t = text.replace(&self.root.replace('\\', "\\\\"), "<TMP>").replace(&self.root, "<TMP>").replace(&format!("127.0.0.1:{PORT}"), "<HOST>");
-        if cfg!(windows) {
-            let re = regex::Regex::new(r#"<TMP>[^"]*"#).unwrap();
-            t = re.replace_all(&t, |c: &regex::Captures| c[0].replace("\\\\", "/").replace('\\', "/")).into_owned();
+        // JSON の中(\\)、JSON の中に写したログの行(\\\\)、そのまま、の順に置き換える
+        let mut t = text.to_string();
+        for n in [4, 2, 1] {
+            t = t.replace(&self.root.replace('\\', &"\\".repeat(n)), "<TMP>");
         }
+        t = t.replace(&format!("127.0.0.1:{PORT}"), "<HOST>");
         for (re, to) in &self.masks {
             t = re.replace_all(&t, *to).into_owned();
         }
@@ -346,6 +347,15 @@ fn edit(p: &Path, changes: &Value) {
 /// 同じ秒の 2 つ目からの保存に付く番号(_2, _3)は、秒の変わり目に当たるかで変わる(番号の付き方は別の試験で見る)
 fn no_serial(text: &str) -> String {
     regex::Regex::new(r"_<ts>_\d+\.").unwrap().replace_all(text, "_<ts>.").into_owned()
+}
+
+/// Windows ではパスの区切りが違うので、一時フォルダより後の / と \ を、見本の側も同じようにそろえる
+fn slash(text: &str) -> String {
+    if !cfg!(windows) {
+        return text.into();
+    }
+    let sep = regex::Regex::new(r"[\\/]+").unwrap();
+    regex::Regex::new(r#"<TMP>[^"]*"#).unwrap().replace_all(text, |c: &regex::Captures| sep.replace_all(&c[0], "/").into_owned()).into_owned()
 }
 
 /// 前の版と、わざと変えたところ(docs/Rust移行台帳.md の「変えたところ」)
@@ -378,6 +388,15 @@ fn replay(source: &str) {
     let _env = ENV.lock().unwrap_or_else(|e| e.into_inner());
     let r = Run::new(source);
     let mut vars: Vec<(String, String)> = Vec::new();
+    let mut bad: Vec<String> = Vec::new();
+    let mut same = |got: &str, want: &str, at: &str| {
+        let (g, w) = (slash(&no_serial(got)), slash(&no_serial(want)));
+        if g != w {
+            let k = g.chars().zip(w.chars()).take_while(|(a, b)| a == b).count().saturating_sub(40);
+            let cut = |t: &str| t.chars().skip(k).take(240).collect::<String>();
+            bad.push(format!("{at}\n  いま: {}\n  見本: {}", cut(&g), cut(&w)));
+        }
+    };
     for (i, st) in golden(&format!("http_{source}.json")).as_array().unwrap().iter().enumerate() {
         let s = |k: &str| st[k].as_str().unwrap_or("");
         match s("do") {
@@ -400,7 +419,7 @@ fn replay(source: &str) {
                     vars.push((k.clone(), id));
                 }
                 let at = format!("{source} {i} {} {target} {}", s("method"), &body.chars().take(200).collect::<String>());
-                assert_eq!(a.status as i64, st["status"].as_i64().unwrap(), "{at}\n{text}");
+                same(&a.status.to_string(), &st["status"].to_string(), &at);
                 let mut want = ledger(st, s("reply"));
                 if cfg!(windows) && target == "/api/system/clipboard" && want == r#"{"ok": false}"# {
                     want = r#"{"ok": true}"#.into(); // 見本は Linux で取った。Windows ではクリップボードに書ける
@@ -409,14 +428,14 @@ fn replay(source: &str) {
                     if target.starts_with("/api/system/logs") {
                         // 行の時刻と pid、同じ瞬間に書いたファイルの並びは、取るたびに変わる
                         let (a, b) = (serde_json::to_string_pretty(&log_reply(&r.norm(&text))).unwrap(), serde_json::to_string_pretty(&log_reply(&want)).unwrap());
-                        for (x, y) in a.lines().zip(b.lines()) { assert_eq!(x, y, "{at}"); }
-                        assert_eq!(a.lines().count(), b.lines().count(), "{at}");
+                        for (x, y) in a.lines().zip(b.lines()) { same(x, y, &at); }
+                        same(&a.lines().count().to_string(), &b.lines().count().to_string(), &format!("{at} 行数"));
                     } else {
-                        assert_eq!(no_serial(&r.norm(&text)), no_serial(&want), "{at}");
+                        same(&r.norm(&text), &want, &at);
                     }
                 }
                 let got: Map<String, Value> = a.headers.iter().map(|(k, v)| (k.to_string(), json!(v))).collect();
-                assert_eq!(Value::Object(got), st["reply_headers"], "{at}");
+                same(&Value::Object(got).to_string(), &st["reply_headers"].to_string(), &format!("{at} ヘッダー"));
             }
             "sql" => { rusqlite::Connection::open(r.path("見本.sqlite3")).unwrap().execute_batch(s("sql")).unwrap(); }
             "write" => { std::fs::create_dir_all(r.path(s("rel")).parent().unwrap()).unwrap(); std::fs::write(r.path(s("rel")), s("text")).unwrap(); }
@@ -447,14 +466,16 @@ fn replay(source: &str) {
                 let got: Vec<String> = text.lines().map(|x| tidy(&line.replace(x, "$1|$2|"))).filter(|x| !x.is_empty()).collect();
                 // 詳細の値に改行があると、前の版のログは複数行に分かれていた
                 let known = regex::Regex::new(r"^(INFO|WARNING|ERROR|\{)").unwrap();
-                let want: Vec<String> = strings(&st["lines"]).iter().map(|x| hide(&n.replace_all(x, "<n>"))).filter(|x| known.is_match(x)).collect();
-                for (g, w) in got.iter().zip(&want) { assert_eq!(no_serial(g), no_serial(w), "{source} {i} ログ"); }
-                assert_eq!(got.len(), want.len(), "{source} {i} ログの行数");
+                let want: Vec<String> = strings(&st["lines"]).iter().map(|x| hide(&n.replace_all(x, "<n>"))).filter(|x| known.is_match(x))
+                    .map(|x| if cfg!(windows) { x.replace("[CopyToClipboard] サーバー側コピー 失敗", "[CopyToClipboard] サーバー側コピー 成功") } else { x }).collect();
+                for (g, w) in got.iter().zip(&want) { same(g, w, &format!("{source} {i} ログ")); }
+                same(&got.len().to_string(), &want.len().to_string(), &format!("{source} {i} ログの行数"));
             }
             other => panic!("{other}"),
         }
     }
     r.svc.out.close();
+    assert!(bad.is_empty(), "{} か所\n{}", bad.len(), bad.join("\n"));
 }
 
 #[test]

@@ -165,6 +165,9 @@ function start() {
   check('ログに納入先の名前が無い', !/サンプル|ｻﾝﾌﾟﾙ|さんぷる/.test(logs));
   console.log(`${n} 項目中 ${bad} 件が不合格`);
   // WebView2 の後始末は exe が終わったあとも少し続く
-  try { fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 20, retryDelay: 500 }); } catch (e) { console.log('作業フォルダが残りました: ' + e.code); }
+  try { fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 20, retryDelay: 500 }); } catch (e) {
+    const q = win ? spawnSync('powershell', ['-NoProfile', '-Command', "@(Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'coil e2e' -and $_.Name -match 'webview2|Coil' }).Count"], { encoding: 'utf8' }).stdout.trim() : '';
+    console.log(`作業フォルダが残りました: ${e.code} / 残っているプロセス ${q}`);
+  }
   process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); run('--stop', '--force'); process.exit(1); });

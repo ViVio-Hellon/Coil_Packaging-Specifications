@@ -33,11 +33,15 @@ fn entries_only_call_the_exe() {
     assert!(text("tools/vba/modMigrationVerify.bas").starts_with("Attribute VB_Name = \"modMigrationVerify\""));
 }
 
+/// 版を書いてよいのは src-tauri/Cargo.toml だけ
 #[test]
-fn versions_agree() {
-    let conf: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(root().join("src-tauri/tauri.conf.json")).unwrap()).unwrap();
-    assert_eq!(conf["version"], app::VERSION);
-    assert!(std::fs::read_to_string(root().join("src-tauri/Cargo.toml")).unwrap().contains(&format!("version = \"{}\"", app::VERSION)));
+fn the_version_is_written_once() {
+    let read = |p: &str| std::fs::read_to_string(root().join(p)).unwrap();
+    assert!(read("src-tauri/Cargo.toml").contains(&format!("\nversion = \"{}\"", app::VERSION)));
+    for p in ["src-tauri/tauri.conf.json", "config/app_config.json"] {
+        let v: serde_json::Value = serde_json::from_str(&read(p)).unwrap();
+        assert!(v.get("version").is_none(), "{p}");
+    }
 }
 
 #[test]

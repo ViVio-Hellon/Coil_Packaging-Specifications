@@ -4,8 +4,9 @@
 //! - 「閉じた」合図の無いまま途絶えた画面は、silent_client_hold_sec の間は開いているとみなす
 //! - スリープからの復帰(画面・サーバーのどちらで気付いても)のあとは猶予を置く
 //! - 画面が 1 つも無い・処理中でない・猶予の外、が idle 分続いたら終わる
+use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use chrono::{Local, TimeZone};
 use serde_json::{json, Map, Value};
@@ -14,6 +15,9 @@ use crate::app;
 use crate::config::MonitorConfig;
 use crate::logout::Log;
 use crate::pyjson::round1;
+
+/// 見るだけの読込。途中で止めても何も失わない
+pub const READING: &str = "包装仕様マスタ読込";
 
 /// 実行中の処理(止めてよいかの判断に使う)
 #[derive(Default)]
@@ -35,6 +39,65 @@ impl Jobs {
             .map(|(id, name, at)| json!({"id": id, "name": name, "elapsed_sec": round1(at.elapsed().as_secs_f64())})).collect()
     }
 }
+/// 画面の出入り。「閉じた」と前後して届く合図で、閉じた画面を数え直さないために覚えておく。
+///
+/// 画面の合図には通し番号(seq)と、ページを離れる途中か(leaving)が付く。「閉じた」より新しく、離れる途中でもない
+/// 合図だけが「本当に戻ってきた」印になる。番号の無い合図は、表に出ているものだけを戻ってきたとみなす。
+#[derive(Default)]
+pub struct Visits {
+    closed: Vec<(String, i64)>,
+    live: HashMap<String, i64>,
+    /// 閉じた画面が持っていた、取り込んだ CSV の番号(ほかの画面が引き継いだら外す)
+    left: Vec<String>,
+    /// 画面を渡したが、まだ最初の知らせが来ていない
+    served: Option<Instant>,
+}
+impl Visits {
+    /// この合図を受けてよいか。false なら、閉じた画面の遅れて届いた合図なので捨てる
+    pub fn accept(&mut self, id: &str, seq: Option<i64>, away: bool) -> bool {
+        if let Some(k) = self.closed.iter().position(|(c, _)| c == id) {
+            if away || seq.is_some_and(|n| n <= self.closed[k].1) {
+                return false;
+            }
+            self.closed.remove(k);
+        }
+        if let (Some(n), false) = (seq, away) {
+            let v = self.live.entry(id.into()).or_insert(n);
+            *v = n.max(*v);
+        }
+        true
+    }
+    /// 「閉じた」を受けた。戻ってきた合図が先に届いていたら false
+    pub fn close(&mut self, id: &str, seq: Option<i64>, sheet: &str) -> bool {
+        if seq.is_some_and(|n| self.live.get(id).is_some_and(|l| *l > n)) {
+            return false;
+        }
+        self.live.remove(id);
+        self.closed.retain(|(c, _)| c != id);
+        self.closed.push((id.into(), seq.unwrap_or(0)));
+        let over = self.closed.len().saturating_sub(500);
+        self.closed.drain(..over);
+        if !sheet.is_empty() && !self.left.iter().any(|s| s == sheet) {
+            self.left.push(sheet.into());
+        }
+        true
+    }
+    pub fn serve(&mut self) {
+        self.served = Some(Instant::now());
+    }
+    /// 開いた画面から知らせが来た
+    pub fn arrive(&mut self, sheet: &str) {
+        self.served = None;
+        self.left.retain(|s| s != sheet);
+    }
+    pub fn waiting(&self) -> bool {
+        self.served.is_some_and(|t| t.elapsed() < Duration::from_secs(10))
+    }
+    pub fn left(&self) -> Vec<String> {
+        self.left.clone()
+    }
+}
+
 impl Drop for Job<'_> {
     fn drop(&mut self) {
         self.0 .0.lock().unwrap_or_else(|e| e.into_inner()).1.retain(|(id, _, _)| *id != self.1);
@@ -108,10 +171,11 @@ pub struct Monitor {
     pub jobs: Arc<Jobs>,
     log: Log,
     clock: Box<dyn Clock>,
+    visits: Mutex<Visits>,
     inner: Mutex<Inner>,
 }
 
-const BACKGROUND: [&str; 4] = ["background", "hidden", "freeze", "pagehide-persisted"];
+pub const BACKGROUND: [&str; 4] = ["background", "hidden", "freeze", "pagehide-persisted"];
 const FOREGROUND: [&str; 7] = ["foreground", "visible", "resume", "page-resume", "pageshow", "online", "sleep-resume"];
 const RESUME: [&str; 5] = ["resume", "page-resume", "pageshow", "online", "sleep-resume"];
 
@@ -126,12 +190,17 @@ impl Monitor {
     pub fn new(cfg: MonitorConfig, jobs: Arc<Jobs>, log: Log, clock: Box<dyn Clock>) -> Monitor {
         let start = clock.mono();
         Monitor {
-            cfg, jobs, log, clock,
+            cfg, jobs, log, clock, visits: Mutex::default(),
             inner: Mutex::new(Inner { clients: Vec::new(), idle_since: Some(start), grace_until: 0.0, last_tick: None, exit_requested: false, events: Vec::new() }),
         }
     }
     fn lock(&self) -> std::sync::MutexGuard<'_, Inner> {
         self.inner.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    /// 画面の出入りの記録。合図を 1 つずつ順に扱うため、扱い終えるまで握っておく
+    pub fn visits(&self) -> std::sync::MutexGuard<'_, Visits> {
+        self.visits.lock().unwrap_or_else(|e| e.into_inner())
     }
 
     fn note(&self, i: &mut Inner, kind: &str, detail: Value) {
@@ -197,6 +266,11 @@ impl Monitor {
         // 閉じた合図の無いまま途切れた画面: 最後が裏なら開いているとみなし、表なら 3 分まで(連携契約 v1 §10)
         let open = |c: &&Client| c.state != State::Lost || (self.held(c, now) && (c.background_since.is_some() || now - c.seen_mono < 180.0));
         i.clients.iter().filter(open).map(|c| (c.dirty, c.sheet.clone())).collect()
+    }
+
+    /// 途切れたものも含めて、閉じたと分かっていない画面の (保存していない変更があるか, 取り込んだ CSV の番号)
+    pub fn known_pages(&self) -> Vec<(bool, String)> {
+        self.lock().clients.iter().map(|c| (c.dirty, c.sheet.clone())).collect()
     }
 
     pub fn register(&self, id: &str, page: &str, hidden: bool) -> Value {
@@ -303,8 +377,11 @@ impl Monitor {
         (present, back, held, why)
     }
 
-    /// 見回り 1 回分。終わるべきなら理由も返す
     pub fn tick(&self) -> (Value, Option<String>) {
+        self.tick_with(false)
+    }
+    /// 見回り 1 回分。終わるべきなら理由も返す。unsaved は、保存していないものがあるか(あれば終わらない)
+    pub fn tick_with(&self, unsaved: bool) -> (Value, Option<String>) {
         let mut guard = self.lock();
         let i = &mut *guard;
         let (m, w) = (self.clock.mono(), self.clock.wall());
@@ -347,9 +424,12 @@ impl Monitor {
                 self.note(i, k, d);
             }
         }
-        let (present, back, held, why) = self.counts(i, m);
+        let (present, back, held, mut why) = self.counts(i, m);
+        if unsaved {
+            why.push("unsaved");
+        }
         let running = self.jobs.count();
-        if present > 0 || running > 0 || held > 0 {
+        if present > 0 || running > 0 || held > 0 || unsaved {
             i.idle_since = None;
         } else if i.idle_since.is_none() {
             i.idle_since = Some(m);

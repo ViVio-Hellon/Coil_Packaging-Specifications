@@ -261,6 +261,7 @@ fn content_type(path: &str) -> &'static str {
 fn page(svc: &Services, name: &str) -> Answer {
     let boot = json!({"app_name": svc.cfg.app_name, "version": app::VERSION, "monitor": svc.cfg.monitor.to_client()});
     let esc = |s: &str| s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;").replace('\'', "&#x27;");
+    svc.monitor.visits().serve();
     let raw = Web::get(name).map(|f| String::from_utf8_lossy(&f.data).into_owned()).unwrap_or_default();
     let html = raw.replace("{{app_name}}", &esc(&svc.cfg.app_name)).replace("{{version}}", app::VERSION).replace("{{boot_json}}", &esc(&pyjson::dumps_ascii(&boot)));
     Ok(reply(200, "text/html; charset=utf-8", "no-cache", html.into_bytes()))
@@ -283,16 +284,41 @@ fn client(svc: &Services, req: &Request, what: &str) -> Answer {
     }
     let page = cut(text_of(d.get("page")), 200);
     let hidden = text_of(d.get("visibility")).to_lowercase() == "hidden";
+    let sheet = d.get("sheet").and_then(Value::as_str).unwrap_or("");
+    let dirty = d.get("dirty") == Some(&json!(true));
+    let seq = d.get("seq").and_then(Value::as_i64);
+    let event = if what == "signal" { text_of(d.get("event")).trim().to_lowercase() } else { String::new() };
+    let mut visits = svc.monitor.visits(); // この合図を扱い終えるまで握る
+    // 戻れる形で離れた画面に書きかけがあるときだけは、閉じたとせず裏の画面として残す
+    let kept = event == "closed" && dirty && d.get("detail").is_some_and(|x| x["persisted"] == json!(true));
+    let taken = if event == "closed" && !kept {
+        visits.close(&id, seq, sheet)
+    } else {
+        // 番号の無い合図は、表に出ているかどうかで見分ける
+        let away = !kept && match d.get("leaving") {
+            Some(v) => *v == json!(true),
+            None => hidden || crate::monitor::BACKGROUND.contains(&event.as_str()),
+        };
+        let ok = visits.accept(&id, seq, away);
+        if ok {
+            visits.arrive(sheet);
+        }
+        ok
+    };
+    if !taken {
+        return send(json!({"ok": true, "client_state": "ignored", "instance_id": svc.instance_id}));
+    }
     let mut r = match what {
         "register" => svc.monitor.register(&id, &page, hidden),
         "heartbeat" => svc.monitor.heartbeat(&id, &page, hidden, &cut(text_of(d.get("reason")), 40)),
         _ => {
             let vis = if !d.contains_key("visibility") { "" } else if hidden { "hidden" } else { "visible" };
             let none = Map::new();
-            svc.monitor.signal(&id, &text_of(d.get("event")), vis, &page, d.get("detail").and_then(Value::as_object).unwrap_or(&none))
+            svc.monitor.signal(&id, if kept { "pagehide-persisted" } else { &event }, vis, &page, d.get("detail").and_then(Value::as_object).unwrap_or(&none))
         }
     };
-    svc.monitor.report_dirty(&id, d.get("dirty") == Some(&json!(true)), d.get("sheet").and_then(Value::as_str).unwrap_or(""));
+    svc.monitor.report_dirty(&id, dirty, sheet);
+    drop(visits);
     r["instance_id"] = json!(svc.instance_id);
     if what == "register" {
         r["monitor"] = svc.cfg.monitor.to_client();
@@ -396,7 +422,7 @@ fn form_open(svc: &Services, req: &Request) -> Answer {
     svc.refresh_settings();
     let (settings, reader) = (svc.settings(), svc.reader());
     let form = {
-        let _job = svc.jobs.track("包装仕様マスタ読込");
+        let _job = svc.jobs.track(crate::monitor::READING);
         Form::open(&settings, &reader, svc.engine.clone(), svc.applog.clone(), refresh)
     };
     // DB を実際に読んだとき・読めなかったときだけ記録する

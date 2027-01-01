@@ -1,7 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "CoilPackagingSpec",
-  "version": "2.0.0",
   "identifier": "jp.coil-packaging-spec.desktop",
   "build": { "frontendDist": "boot" },
   "app": {

@@ -18,10 +18,13 @@ use serde_json::{json, Map, Value};
 
 use crate::app::{self, Paths};
 use crate::instance;
+use crate::monitor;
 use crate::services::Services;
 
 /// デスクトップ版: 画面から知らせが来なくても、これだけ経てば準備完了とする
 const READY_FALLBACK: Duration = Duration::from_secs(20);
+/// 停止を頼まれてから、画面の答え・マスタの読込の終わりを待つ長さ
+const STOP_WAIT: Duration = Duration::from_secs(8);
 
 pub fn out_line(text: &str) {
     let mut o = std::io::stdout().lock();
@@ -156,16 +159,19 @@ pub fn begin(svc: Arc<Services>) {
     };
     if LIVE.set(Mutex::new(l)).is_ok() {
         write_state();
-        std::thread::spawn(|| loop {
-            std::thread::sleep(Duration::from_millis(300));
-            if live().is_some_and(|l| l.stopping) {
-                continue;
+        std::thread::spawn(|| {
+            let mut asked = None;
+            loop {
+                std::thread::sleep(Duration::from_millis(300));
+                if live().is_some_and(|l| l.stopping) {
+                    continue;
+                }
+                if live().is_some_and(|l| !l.ready && l.svc.mode == instance::DESKTOP && l.began.elapsed() > READY_FALLBACK) {
+                    ready("");
+                }
+                handle_request(&mut asked);
+                write_state();
             }
-            if live().is_some_and(|l| !l.ready && l.svc.mode == instance::DESKTOP && l.began.elapsed() > READY_FALLBACK) {
-                ready("");
-            }
-            handle_request();
-            write_state();
         });
     }
 }
@@ -190,12 +196,32 @@ pub fn page_opened() {
     }
 }
 
+/// --stop の判断。Err(None) = 画面の答え・読込の終わりを少し待つ
+fn decide(svc: &Services, ready: bool, waited: bool) -> Result<(), Option<String>> {
+    let reading = |j: &Value| j["name"] == monitor::READING;
+    // 見るだけの読込のほかに、止めてはいけない理由があるか
+    if let Some(why) = refuse_but(svc, reading) {
+        return Err(Some(why));
+    }
+    let waiting = svc.monitor.visits().waiting();
+    if !waited && (!ready || waiting || svc.jobs.count() > 0) {
+        return Err(None);
+    }
+    if waiting && svc.left_unsaved() {
+        return Err(Some("画面がまだ答えないため、保存していない変更があるか分かりません。少し待ってからもう一度止めてください。".into()));
+    }
+    Ok(())
+}
+
 /// 止めてはいけない理由。無ければ None
 fn refuse(svc: &Services) -> Option<String> {
+    refuse_but(svc, |_| false)
+}
+fn refuse_but(svc: &Services, skip: impl Fn(&Value) -> bool) -> Option<String> {
     if test_busy() {
         return Some("処理中です（契約確認の試験）。終わってから止めてください。".into());
     }
-    if let Some(j) = svc.jobs.snapshot().first() {
+    if let Some(j) = svc.jobs.snapshot().iter().find(|j| !skip(j)) {
         return Some(format!("処理中です（{}）。終わってから止めてください。", j["name"].as_str().unwrap_or("")));
     }
     svc.unsaved().then(|| "マスタ整備に、保存していない変更があります。画面で保存するか、元に戻してから止めてください。".into())
@@ -234,18 +260,28 @@ pub fn finish() {
     }
 }
 
-fn handle_request() {
-    let Some(req) = read_json(REQUEST) else { return };
-    remove(REQUEST);
-    let Some((svc, nonce)) = live().map(|l| (l.svc.clone(), l.nonce.clone())) else { return };
+/// asked は、答えを待っている頼みと、受けた時刻。新しい頼みが来たらそちらを優先する
+fn handle_request(asked: &mut Option<(Value, Instant)>) {
+    if let Some(req) = read_json(REQUEST) {
+        remove(REQUEST);
+        *asked = Some((req, Instant::now()));
+    }
+    let Some((req, at)) = asked.take() else { return };
+    let Some((svc, nonce, ready)) = live().map(|l| (l.svc.clone(), l.nonce.clone(), l.ready)) else { return };
     let answer = |code: i32, m: &str| write_json(REPLY, &json!({"id": req["id"], "code": code, "message": m}));
     if req["nonce"] != json!(nonce) {
         return answer(1, "停止の頼みが、いま動いているもの宛てではありません。");
     }
     let force = req["force"] == json!(true);
-    if let (false, Some(why)) = (force, refuse(&svc)) {
-        svc.serverlog.info(format!("停止の頼みを断りました: {why}"));
-        return answer(3, &why);
+    if !force {
+        match decide(&svc, ready, at.elapsed() >= STOP_WAIT) {
+            Ok(()) => {}
+            Err(None) => return *asked = Some((req, at)),
+            Err(Some(why)) => {
+                svc.serverlog.info(format!("停止の頼みを断りました: {why}"));
+                return answer(3, &why);
+            }
+        }
     }
     finish();
     answer(0, "終了します。");
@@ -350,7 +386,13 @@ fn wait_gone(pid: u32, started: Option<u64>, limit: Duration) -> bool {
 
 /// (標準出力の 1 行, 0 = 止めた・動いていない / 3 = 処理中・未保存 / 1 = 失敗)
 pub fn stop(force: bool) -> (String, i32) {
-    let s = wait_ready(Duration::from_secs(if force { 3 } else { 10 }));
+    // 起動の途中でも、相手が分かれば頼む(待つかどうかは動いている側が決める)
+    let end = Instant::now() + Duration::from_secs(if force { 3 } else { 10 });
+    let mut s = seen();
+    while s.state == "starting" && s.pid.is_none() && Instant::now() < end {
+        std::thread::sleep(Duration::from_millis(200));
+        s = seen();
+    }
     if s.state == "stopped" {
         return ("動いていません(止める必要はありません)。".into(), 0);
     }
@@ -364,7 +406,7 @@ pub fn stop(force: bool) -> (String, i32) {
     let id = app::hex_id();
     remove(REPLY);
     write_json(REQUEST, &json!({"id": id, "force": force, "nonce": s.nonce}));
-    let end = Instant::now() + Duration::from_secs(if force { 5 } else { 10 });
+    let end = Instant::now() + Duration::from_secs(if force { 5 } else { 12 });
     let mut reply = None;
     while reply.is_none() && Instant::now() < end && process::started(pid) == s.started {
         std::thread::sleep(Duration::from_millis(100));

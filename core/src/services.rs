@@ -50,7 +50,8 @@ pub struct Services {
     pub port: AtomicU16,
     current: RwLock<(Arc<CoilSettings>, Arc<Reader>)>,
     rev: Mutex<String>,
-    stop: Mutex<Option<StopHook>>,
+    /// (止め方, 止め方が決まる前に届いた停止の理由)
+    stop: Mutex<(Option<StopHook>, Option<String>)>,
 }
 
 fn reader(s: &CoilSettings, paths: &Paths, log: &Log) -> Arc<Reader> {
@@ -73,7 +74,7 @@ impl Services {
             maintenance: Maintenance::new(c.maint, output, engine.clone(), applog.clone()),
             current: RwLock::new((Arc::new(c.coil.clone()), reader(&c.coil, &paths, &applog))),
             rev: Mutex::new(c.coil_rev), cfg: c.app, mode, serverlog: out.logger("server"), applog, engine, jobs, forms: Store::default(),
-            instance_id: app::hex_id(), started_at: app::stamp(app::DATETIME), port: AtomicU16::new(0), stop: Mutex::new(None), paths, out,
+            instance_id: app::hex_id(), started_at: app::stamp(app::DATETIME), port: AtomicU16::new(0), stop: Mutex::default(), paths, out,
         }))
     }
 
@@ -112,13 +113,28 @@ impl Services {
         self.monitor.open_pages().iter().any(|(dirty, sheet)| *dirty || (!sheet.is_empty() && self.maintenance.unsaved(sheet)))
     }
 
+    /// 閉じた画面が残した、保存していない整備があるか(閉じたタブを開き直せば続きができる)
+    pub fn left_unsaved(&self) -> bool {
+        self.monitor.visits().left().iter().any(|s| self.maintenance.unsaved(s))
+    }
+    /// 自分からは終わらない理由になる、保存していないものがあるか
+    fn keep_for_unsaved(&self) -> bool {
+        self.monitor.known_pages().iter().any(|(dirty, sheet)| *dirty || (!sheet.is_empty() && self.maintenance.unsaved(sheet))) || self.left_unsaved()
+    }
+
     pub fn set_stop_hook(&self, f: impl Fn(&str) + Send + Sync + 'static) {
-        *self.stop.lock().unwrap_or_else(|e| e.into_inner()) = Some(Box::new(f));
+        let mut s = self.stop.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(why) = s.1.take() {
+            f(&why);
+        }
+        s.0 = Some(Box::new(f));
     }
     pub fn request_stop(&self, why: &str) {
         self.serverlog.info(format!("停止要求: {why}"));
-        if let Some(f) = self.stop.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
-            f(why);
+        let mut s = self.stop.lock().unwrap_or_else(|e| e.into_inner());
+        match &s.0 {
+            Some(f) => f(why),
+            None => s.1 = Some(why.into()),
         }
     }
 
@@ -130,7 +146,7 @@ impl Services {
         self.out.logger("monitor").info(format!("監視開始 auto_exit={} idle={:.1}分 背景失効={limit}秒", self.monitor.cfg.auto_exit_enabled, c.auto_exit_idle_minutes));
         std::thread::spawn(move || loop {
             std::thread::sleep(Duration::from_secs_f64(me.monitor.cfg.watchdog_interval_sec));
-            if let (_, Some(why)) = me.monitor.tick() {
+            if let (_, Some(why)) = me.monitor.tick_with(me.keep_for_unsaved()) {
                 me.request_stop(&why);
             }
         });

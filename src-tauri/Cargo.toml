@@ -3,7 +3,8 @@
 #   CoilPackagingSpec.exe --browser   ブラウザ版(127.0.0.1 のポート0。Start.vbs から)
 [package]
 name = "coil-packaging-spec"
-version = "2.0.0"
+# 版はここだけで決める(画面・ログ・通知・EXE のプロパティ・配る zip の名前は、ここから作る)
+version = "2.0.1"
 edition = "2021"
 publish = false
 

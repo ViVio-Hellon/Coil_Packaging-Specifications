@@ -2,7 +2,8 @@
 # デスクトップ版(src-tauri)とブラウザ版(--browser、Axum)の両方がこれを使う。
 [package]
 name = "coil-core"
-version = "2.0.0"
+# 版はここに書かない。src-tauri/Cargo.toml の version だけで決め、build.rs が読む
+version = "0.0.0"
 edition = "2021"
 publish = false
 

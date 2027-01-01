@@ -3,7 +3,8 @@ use std::path::{Path, PathBuf};
 
 pub const APP_ID: &str = "CoilPackagingSpec";
 pub const DISPLAY_NAME: &str = "コイル包装仕様表示";
-pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+/// 版。src-tauri/Cargo.toml の version だけで決める(build.rs が読む)
+pub const VERSION: &str = env!("COIL_VERSION");
 pub const HOST: &str = "127.0.0.1";
 /// 同じフォルダに置く exe の名前
 pub const EXE_NAMES: [&str; 2] = ["コイル包装仕様表示.exe", "CoilPackagingSpec.exe"];

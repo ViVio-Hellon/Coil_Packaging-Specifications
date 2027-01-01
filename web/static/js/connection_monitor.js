@@ -2,7 +2,7 @@
  * ブラウザー ⇔ バックエンドの接続監視（共通基盤）
  *
  *  - 心拍（heartbeat）を定期送信。表示中は heartbeat_ms、非表示中は hidden_heartbeat_ms 間隔
- *  - バックグラウンド移行（visibilitychange:hidden / pagehide(bfcache) / freeze）で信号送信
+ *  - バックグラウンド移行（visibilitychange:hidden / freeze）で信号送信。ページを離れたら「閉じた」、「戻る」で戻ったら復帰
  *    ※ 非表示タブはブラウザーがタイマーを間引く・凍結するため心拍が止まることがある。
  *      サーバーは background 信号を受けたクライアントを、心拍が止まっても切断扱いにしない。
  *  - フォアグラウンド復帰（visible / pageshow / resume / online）で信号＋即時心拍
@@ -59,10 +59,15 @@
   /* 保存していない変更の知らせ（外からの停止を断る判断に使う）。
      sheet は、このタブがマスタ整備で取り込んだデータの番号（未保存かどうかはサーバーが持つ） */
   var dirty = false;
+  /* 合図の通し番号と、ページを離れる途中か。「閉じた」のあとに「裏に回った」が届いても（順番が逆でも）、
+     サーバーが閉じた画面を数え直さないための印。戻ってきたら leaving を下ろす */
+  var seq = 0;
+  var leaving = false;
   function body(more) {
     var sheet = '';
     try { sheet = sessionStorage.getItem('maintenance.sheet') || ''; } catch (e) { /* noop */ }
-    var b = { client_id: clientId, visibility: visibility(), page: cfg.page, dirty: dirty, sheet: sheet };
+    var b = { client_id: clientId, visibility: visibility(), page: cfg.page, dirty: dirty, sheet: sheet,
+      seq: ++seq, leaving: leaving };
     Object.keys(more || {}).forEach(function (k) { b[k] = more[k]; });
     return b;
   }
@@ -225,10 +230,11 @@
       }
     });
     window.addEventListener('pagehide', function (e) {
-      beacon(e.persisted ? 'pagehide-persisted' : 'closed', { reason: 'pagehide', persisted: !!e.persisted });
+      beacon('closed', { reason: 'pagehide', persisted: !!e.persisted });
+      leaving = true;
     });
     window.addEventListener('pageshow', function (e) {
-      if (e.persisted) { resetTick(); onResume('bfcache', {}); }
+      if (e.persisted) { leaving = false; resetTick(); onResume('bfcache', {}); }
     });
     document.addEventListener('freeze', function () {
       beacon('freeze', { reason: 'freeze' });

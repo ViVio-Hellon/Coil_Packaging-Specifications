@@ -84,6 +84,7 @@ EXE ─ cscript.exe ─ VBScript ─ ADODB.Connection ─ ACE OLE DB ─ 梱包�
 cd core && cargo test                 業務の処理（前の版の答えとの突き合わせ）
 cd src-tauri && cargo build --release  EXE（target/release/CoilPackagingSpec.exe）
 node e2e/screen.js <exe> browser       画面の操作
+node e2e/life.js <exe>                 本物のブラウザでの休止・閉じたあとの終了・起動直後の停止
 ```
 
 Windows での確認は Actions の `desktop-windows` を手で流します（窓の操作・連携契約・前の版からの引き継ぎ・Python の無い状態での起動）。
